@@ -39,3 +39,13 @@
 - `_smoke.py` 37 项、`_smoke5.py` 12 项在改 favicon 后重跑全通过（含无 JS 错误），页面其余部分未动。
 - 图标资产核验：`icons/app-icon.svg` 22,312 B、`icons/app-icon-maskable.svg` 22,220 B，均为纯 LF 无 BOM；Chromium 以 `file://` 实渲染核验 40 / 48 / 56 / 72 / 96 / 120 / 150 / 220 px 在浅色、深色、浅壁纸、深壁纸下的观感；自适应前景在 72dp 圆形与圆角方形遮罩、单色前景在深绿主题底上合成核验，均无裁切；15 张 PNG 尺寸 / 通道（RGBA，alpha 0–255）逐一核对。
 - 未跑真机安装与启动器实机观感确认（待安装 APK 后在系统桌面复核）。
+
+## 发布后核验记录（2026-12-27）
+
+- tag `v2.5.0`（附注标签，对象 `97660814`）→ `11544f2d`；提交链 `f33bf5dc`（design 图标重设计 + 安卓自适应图标 + favicon）→ `c8c24a5f`（docs README）→ `11544f2d`（chore 升版与发版说明）；Release APK CI run `52115153492` completed success；Release ID `499579029`；Pages 部署 `11544f2d` built。
+- APK：`random-picker-v2.5.0.apk`，378,717 B，SHA-256 `a6bd16f192aebea1b17265f766445bf89a50affcbbcc03d15e798441b07961bd`（与 Release asset digest 及 `.sha256` 文件一致）。
+- 签名：APK Signature Scheme v2 块存在；v1 `MANIFEST.MF` 中 `assets/random-picker.html` 摘要 `RWF/Yr9wUdTqWCAM5ZRVo3QzU9YT/fHic64DFWIKE9I=` 与实算一致；签名证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`，与 v2.3.0 / v2.4.x 同一密钥，可直接覆盖安装。
+- 包信息：包名 `io.github.qqq80.randompicker`，`versionName=2.5.0`（`android/version.env` 中 `VERSION_CODE=12` / `VERSION_NAME=2.5.0`）。
+- APK 资源核对：`res/mipmap-anydpi-v26/ic_launcher.xml` 在包内；`mipmap-{m,h,xh,xxh,xxxh}dpi-v4/` 下 `ic_launcher.png`、`ic_launcher_foreground.png`、`ic_launcher_monochrome.png` 共 15 张全部在包内（aapt2 对 foreground / monochrome 做了 PNG 重压缩，尺寸略小于源文件）。
+- 页面一致性：tag `v2.5.0:random-picker.html`、Release `random-picker.html`（372,294 B）与 APK 内 `assets/random-picker.html` 三者 SHA-256 均为 `45617f62bf7051d4ea58200ce59455a3743353d613fdf1e273ae0315620a13d2`；线上 `https://qqq80.github.io/random-picker/random-picker.html` 实测 200 / 372,294 B / 同哈希；线上 `icons/app-icon.svg`（22,312 B，`3b9c3f0c…`）、`icons/app-icon-maskable.svg`（22,220 B，`5b59fc75…`）与本地一致。
+- 发布前门禁：改 favicon 后重跑 `_smoke.py` 37 项、`_smoke5.py` 12 项全通过（含无 JS 错误）；图标实渲染核验（40–220px、浅 / 深 / 两种壁纸、maskable 圆形与圆角方形、自适应 72dp 圆形与圆角方形遮罩、单色主题底）无裁切；15 张 PNG 尺寸与 RGBA 通道核对通过；纯 LF 无 BOM。未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
