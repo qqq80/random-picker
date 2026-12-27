@@ -30,3 +30,13 @@
 - 单文件网页版：`random-picker.html`（335,615 B，纯 LF、UTF-8 无 BOM、零外链）
 - Android APK：`random-picker-v2.1.1.apk`，附 `.apk.sha256`
 - 在线体验：https://qqq80.github.io/random-picker/
+
+## 发布后核验记录（2026-12-27）
+
+- tag `v2.1.1`（附注标签，对象 `d8cec94d`）→ `43343233`；Release APK CI run `52101377541` completed success；Release ID `499470325`。
+- APK：`random-picker-v2.1.1.apk`，172,912 B，SHA-256 `d110bded51530d1722c57fa6375fd445809c8453032853f776b7c72f5c6b255c`（与 Release asset digest 一致）。
+- 签名：APK Signature Scheme v2 块存在；v1 `MANIFEST.MF` 中 `assets/random-picker.html` 摘要 `GBALSKIRjdHQI2s25H183+9RgoyhkJKPSgcYD10NyJ0=` 与实算一致；证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`，与 v2.1.0 同一密钥，可直接覆盖安装。
+- 包信息：包名 `io.github.qqq80.randompicker`，`versionName=2.1.1`（`android/version.env` 中 `VERSION_CODE=6` / `VERSION_NAME=2.1.1`）。
+- 页面一致性：tag `v2.1.1:random-picker.html`、Release `random-picker.html`（335,615 B）与 APK 内 `assets/random-picker.html` 三者 SHA-256 均为 `18100b48a2118dd1d0236b36e47d7cdfef51828ca190928f4a07180f5d0dc89d`。
+- 备注：首次构建 run `52100763105` 对应轻量标签，随后改为附注标签并重建（run `52101377541`），APK 哈希以本次 `d110bded…255c` 为准。
+- 发布前门禁：Edge 无头冒烟通过（四页切换、设置页文案与外观联动、设置页项目地址链接、候选项操作条 500px 窄卡无溢出、权重 +1 生效、无横向溢出零 JS 错误）；未跑 E1–E6 全量回归与真机覆盖安装演练。
