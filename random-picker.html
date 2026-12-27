@@ -1254,7 +1254,67 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
 .rp-prize-add { margin-top: var(--ui-space-12); }
 .rp-prize-tip { margin: var(--ui-space-8) 0 0; font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
 /* ---------- 本次抽：手动指定档位 ---------- */
-.rp-prize-pick { width: auto; max-width: 62%; flex: none; padding: var(--ui-space-8) var(--ui-space-12); }
+.rp-prize-pick {
+  display: inline-flex; align-items: center; gap: var(--ui-space-4);
+  min-height: 36px; max-width: 62%; flex: none;
+  padding: 0 var(--ui-space-8) 0 var(--ui-space-16);
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius-full);
+  background: var(--ui-surface); color: var(--ui-primary-strong);
+  font-family: inherit; font-size: var(--ui-fs-caption); font-weight: 700;
+  cursor: pointer;
+  transition: transform var(--ui-dur-press) var(--ui-ease-standard), border-color var(--ui-dur-fast) var(--ui-ease-standard), background var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-prize-pick:active { transform: scale(.96); }
+.rp-prize-pick:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.rp-prize-pick-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-prize-pick svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) and (pointer: fine) {
+  .rp-prize-pick:hover { border-color: var(--ui-line-strong); background: var(--ui-surface-muted); }
+}
+/* 「本次抽」选择抽屉：与奖项层级弹层同一套浮起卡片，选项为单选列表 */
+#pickScrim { padding: 0 var(--ui-gutter) calc(var(--ui-space-16) + env(safe-area-inset-bottom)); }
+#pickScrim .rp-sheet-wrap { max-height: calc(100vh - var(--ui-space-32)); overflow-y: auto; }
+#pickSheet {
+  border-radius: var(--ui-radius-lg);
+  padding-top: var(--ui-space-20);
+  box-shadow: 0 18px 60px color-mix(in srgb, var(--ui-ink) 20%, transparent);
+}
+#pickSheet .sc-sheet-bar { display: none; }
+@media (min-width: 900px) {
+  #pickScrim { align-items: center; padding-bottom: var(--ui-space-16); }
+}
+.rp-pick-list { display: flex; flex-direction: column; gap: var(--ui-space-8); margin-top: var(--ui-space-16); }
+.rp-pick-opt {
+  display: flex; align-items: center; gap: var(--ui-space-12);
+  width: 100%; padding: var(--ui-space-12) var(--ui-space-16);
+  border: 0; border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-muted); color: var(--ui-ink);
+  font-family: inherit; text-align: left; cursor: pointer;
+  transition: transform var(--ui-dur-press) var(--ui-ease-standard), background var(--ui-dur-fast) var(--ui-ease-standard), color var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-pick-opt:active { transform: scale(.985); }
+.rp-pick-opt:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.rp-pick-opt.on {
+  background: var(--ui-primary-soft); color: var(--ui-primary-strong);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 40%, transparent);
+}
+.rp-pick-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rp-pick-txt b { font-size: var(--ui-fs-body); font-weight: 700; line-height: 1.3; }
+.rp-pick-txt small { font-size: var(--ui-fs-caption); color: var(--ui-ink-3); line-height: 1.4; }
+.rp-pick-opt.is-off .rp-pick-txt b { color: var(--ui-ink-3); }
+.rp-pick-opt.on .rp-pick-txt small { color: color-mix(in srgb, var(--ui-primary-strong) 80%, var(--ui-ink)); }
+.rp-pick-dot {
+  flex: none; width: 24px; height: 24px; border-radius: var(--ui-radius-full);
+  border: 1.5px solid var(--ui-line-strong);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background var(--ui-dur-fast) var(--ui-ease-standard), border-color var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-pick-dot svg { width: 14px; height: 14px; fill: none; stroke: var(--ui-on-primary); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.6); transition: opacity var(--ui-dur-fast) var(--ui-ease-standard), transform var(--ui-dur-base) var(--ui-ease-spring); }
+.rp-pick-opt.on .rp-pick-dot { background: var(--ui-primary-strong); border-color: var(--ui-primary-strong); }
+.rp-pick-opt.on .rp-pick-dot svg { opacity: 1; transform: scale(1); }
+@media (hover: hover) and (pointer: fine) {
+  .rp-pick-opt:not(.on):hover { background: color-mix(in srgb, var(--ui-line) 60%, var(--ui-surface-muted)); }
+}
 .rp-prize-stats { display: flex; flex-direction: column; gap: 2px; margin: var(--ui-space-8) 0 0; font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
 .rp-prize-stat { line-height: 1.5; }
 
@@ -1456,7 +1516,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         </div>
         <div class="rp-setting hidden" id="prizePickRow">
           <span>本次抽</span>
-          <select class="sc-input rp-prize-pick" id="prizePick" aria-label="选择本次抽取的奖项"></select>
+          <button class="rp-prize-pick" id="prizePickBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pickScrim" aria-label="选择本次抽取的奖项">
+            <span class="rp-prize-pick-label" id="prizePickLabel">自动</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
         </div>
         <button class="rp-fold" id="btnPrefs" type="button" aria-expanded="false" aria-controls="prefsPanel">
           <span>偏好设置</span>
@@ -1583,6 +1646,20 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         <button class="sc-btn-warn" id="btnPrizeClear" type="button">清除奖项</button>
         <button class="sc-btn-ghost" id="btnPrizeClose" type="button">关闭</button>
         <button class="sc-btn-primary" id="btnPrizeSave" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="rp-scrim" id="pickScrim" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <div class="rp-sheet-wrap">
+    <div class="sc-sheet" id="pickSheet">
+      <div class="sc-sheet-bar" aria-hidden="true"></div>
+      <h3 id="pickTitle">本次抽哪个奖项</h3>
+      <p>选好后这一轮按指定档位抽；指定档位抽满会提示，不会自动换档</p>
+      <div class="rp-pick-list" id="pickList" role="listbox" aria-label="奖项选项"></div>
+      <div class="rp-sheet-actions">
+        <button class="sc-btn-ghost" id="btnPickClose" type="button">关闭</button>
       </div>
     </div>
   </div>
@@ -2706,23 +2783,61 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     syncPrizePick();
     updateHint();
   }
+  function prizePickText(){
+    if(state.prizeSel === 'none') return '不分奖项';
+    if(typeof state.prizeSel === 'number' && state.prizes[state.prizeSel]) return state.prizes[state.prizeSel].name;
+    return '自动 · 按顺序进档';
+  }
+  function prizePickOpts(){
+    return [
+      { v:'auto', t:'自动', d:'按奖项顺序进档，抽满自动下一档' },
+      { v:'none', t:'不分奖项', d:'普通抽取，不占奖项名额' }
+    ].concat(state.prizes.map((p,i)=>{
+      const left = state.prizeLeft[i] || 0, q = p.quota || 1;
+      return { v:String(i), t:p.name, d:'共 ' + q + ' 名 · 已抽 ' + Math.max(0, q - left) + ' · 剩 ' + left, off:left <= 0 };
+    }));
+  }
+  function renderPrizePickList(){
+    const box = $('pickList');
+    if(!state.prizes.length){ box.innerHTML = ''; return; }
+    const cur = String(state.prizeSel);
+    box.innerHTML = prizePickOpts().map(o=>
+      '<button class="rp-pick-opt' + (o.v === cur ? ' on' : '') + (o.off ? ' is-off' : '') + '" type="button" role="option" aria-selected="' + (o.v === cur) + '" data-pv="' + o.v + '">' +
+        '<span class="rp-pick-txt"><b>' + esc(o.t) + '</b><small>' + esc(o.d) + '</small></span>' +
+        '<span class="rp-pick-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' +
+      '</button>'
+    ).join('');
+  }
+  function openPick(){
+    renderPrizePickList();
+    $('pickScrim').classList.add('open');
+    $('pickSheet').parentNode.classList.add('open');
+    $('prizePickBtn').setAttribute('aria-expanded', 'true');
+    const cur = $('pickList').querySelector('.rp-pick-opt.on') || $('pickList').querySelector('.rp-pick-opt');
+    if(cur) cur.focus({ preventScroll: true });
+  }
+  function closePick(){
+    if(!$('pickScrim').classList.contains('open')) return;
+    $('pickScrim').classList.remove('open');
+    $('pickSheet').parentNode.classList.remove('open');
+    $('prizePickBtn').setAttribute('aria-expanded', 'false');
+  }
+  function setPrizeSel(v){
+    if(v === 'auto' || v === 'none') state.prizeSel = v;
+    else state.prizeSel = Math.max(0, Math.min(state.prizes.length - 1, parseInt(v, 10) || 0));
+    savePrize(); syncPrizeBadge(); closePick();
+    toast(state.prizeSel === 'auto' ? '本次抽：自动按顺序进档'
+      : (state.prizeSel === 'none' ? '本次抽：不分奖项'
+      : '本次抽：「' + state.prizes[state.prizeSel].name + '」'));
+    $('prizePickBtn').focus({ preventScroll: true });
+  }
   function syncPrizePick(){
-    const row = $('prizePickRow'), sel = $('prizePick');
+    const row = $('prizePickRow');
     row.classList.toggle('hidden', !(state.mode === 'lottery' && state.prizes.length > 0));
     if(!state.prizes.length) return;
-    const opts = [
-      '<option value="auto">自动 · 按顺序进档</option>',
-      '<option value="none">不分奖项 · 普通抽取</option>'
-    ].concat(state.prizes.map((p,i)=>{
-      const left = state.prizeLeft[i] || 0;
-      return '<option value="' + i + '">' + esc(p.name) + (left > 0
-        ? ' · 剩 ' + left + ' / ' + (p.quota || 1) + ' 名'
-        : ' · 已抽完') + '</option>';
-    }));
-    sel.innerHTML = opts.join('');
-    const want = String(state.prizeSel);
-    sel.value = want;
-    if(sel.value !== want){ state.prizeSel = 'auto'; sel.value = 'auto'; }
+    if(typeof state.prizeSel === 'number' && !state.prizes[state.prizeSel]) state.prizeSel = 'auto';
+    $('prizePickLabel').textContent = prizePickText();
+    if($('pickScrim').classList.contains('open')) renderPrizePickList();
   }
   function renderPrizeStats(){
     const box = $('prizeStats');
@@ -2934,14 +3049,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     renderPrizeRows();
   });
   $('prizeScrim').addEventListener('click',e=>{ if(e.target === $('prizeScrim')) closePrize(); });
-  $('prizePick').addEventListener('change',()=>{
-    const v = $('prizePick').value;
-    if(v === 'auto' || v === 'none') state.prizeSel = v;
-    else state.prizeSel = Math.max(0, Math.min(state.prizes.length - 1, parseInt(v, 10) || 0));
-    savePrize(); syncPrizeBadge();
-    toast(state.prizeSel === 'auto' ? '本次抽：自动按顺序进档'
-      : (state.prizeSel === 'none' ? '本次抽：不分奖项'
-      : '本次抽：「' + state.prizes[state.prizeSel].name + '」'));
+  $('prizePickBtn').addEventListener('click',openPick);
+  $('btnPickClose').addEventListener('click',closePick);
+  $('pickScrim').addEventListener('click',e=>{ if(e.target === $('pickScrim')) closePick(); });
+  $('pickList').addEventListener('click',e=>{
+    const btn = e.target.closest('[data-pv]'); if(!btn) return;
+    setPrizeSel(btn.dataset.pv);
   });
   // 导出
   $('btnExportCsv').addEventListener('click',exportCsv);
@@ -2996,6 +3109,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   $('scrim').addEventListener('click',e=>{ if(e.target===$('scrim')) closeSheet(); });
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){
+      if($('pickScrim').classList.contains('open')){ closePick(); return; }
       if($('prizeScrim').classList.contains('open')){ closePrize(); return; }
       if($('scrim').classList.contains('open')){ closeSheet(); return; }
       if(document.documentElement.hasAttribute('data-stage')){ exitStage(); return; }
