@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要打包并发布到的 tag，例如 v1.3.0'
+        required: true
+        default: 'v1.3.0'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    name: Windows 便携版
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 解析版本号
+        shell: bash
+        run: echo "TAG=${{ github.event.inputs.tag || github.ref_name }}" >> "$GITHUB_ENV"
+
+      - name: 准备应用文件
+        shell: bash
+        run: |
+          mkdir -p desktop/app
+          cp random-picker.html desktop/app/random-picker.html
+
+      - name: 同步版本号
+        working-directory: desktop
+        shell: bash
+        run: |
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.TAG.replace(/^v/,'');fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
+
+      - name: 安装依赖
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: 生成应用图标
+        working-directory: desktop
+        run: npm run icon
+
+      - name: 打包
+        working-directory: desktop
+        run: npm run dist
+
+      - name: 挂到 Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          ls -l desktop/dist
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --notes "自动打包发布"
+          fi
+          gh release upload "$TAG" desktop/dist/*.exe random-picker.html --clobber
