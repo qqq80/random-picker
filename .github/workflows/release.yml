@@ -1,76 +1,145 @@
-name: Release
+name: Release APK
 
+# 打 tag v* 推送即自动出安卓 APK；也可手动 dispatch 指定已有 tag 重打包。
+# 无 Gradle：aapt2 + javac + d8 + zipalign + apksigner，整条流水线约 1 分钟。
 on:
   push:
-    tags: [ 'v*' ]
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: '要打包并发布到的 tag，例如 v1.3.0'
+        description: "要打包的 tag（如 v1.3.0）"
         required: true
-        default: 'v1.3.0'
+        default: "v1.3.0"
 
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  windows:
-    name: Windows 便携版
-    runs-on: windows-latest
+  apk:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          fetch-depth: 0
 
-      - name: 解析版本号
-        shell: bash
-        run: echo "TAG=${{ github.event.inputs.tag || github.ref_name }}" >> "$GITHUB_ENV"
-
-      - name: 准备应用文件
-        shell: bash
+      - name: 确定版本
+        id: meta
         run: |
-          set -e
-          mkdir -p desktop/app
-          git fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG" || true
-          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
-            git show "$TAG:random-picker.html" > desktop/app/random-picker.html
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            TAG="${{ inputs.tag }}"
           else
-            cp random-picker.html desktop/app/random-picker.html
+            TAG="${GITHUB_REF_NAME}"
           fi
-          wc -c desktop/app/random-picker.html
+          set -a; . ./android/version.env; set +a
+          if [[ "$TAG" != "v${VERSION_NAME}" ]]; then
+            echo "::error::tag $TAG 与 android/version.env 的 VERSION_NAME=$VERSION_NAME 不一致"
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
 
-      - name: 同步版本号
-        working-directory: desktop
-        shell: bash
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 准备 Android SDK（platform 34 + build-tools 34.0.0）
         run: |
-          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));p.version=process.env.TAG.replace(/^v/,'');fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n')"
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDKM="$(command -v sdkmanager || true)"
+          for c in "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/cmdline-tools/bin/sdkmanager" "$SDK/tools/bin/sdkmanager"; do
+            [[ -z "$SDKM" && -x "$c" ]] && SDKM="$c"
+          done
+          [[ -n "$SDKM" ]] || { echo "::error::找不到 sdkmanager"; exit 1; }
+          yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+          need=()
+          [[ -f "$SDK/platforms/android-34/android.jar" ]] || need+=("platforms;android-34")
+          [[ -x "$SDK/build-tools/34.0.0/aapt2" ]] || need+=("build-tools;34.0.0")
+          if [[ ${#need[@]} -gt 0 ]]; then "$SDKM" "${need[@]}" | tail -3; else echo "已具备所需 SDK 组件"; fi
 
-      - name: 安装依赖
-        working-directory: desktop
-        run: npm install --no-audit --no-fund
+      - name: 写入签名密钥（仓库 Secrets，PKCS12 → JKS）
+        env:
+          P12_B64: ${{ secrets.RP_KEYSTORE_P12_B64 }}
+          STORE_PASS: ${{ secrets.RP_STORE_PASS }}
+          KEY_ALIAS: ${{ secrets.RP_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$P12_B64" || -z "$STORE_PASS" ]]; then
+            echo "::error::缺少仓库 Secrets：RP_KEYSTORE_P12_B64 / RP_STORE_PASS"
+            exit 1
+          fi
+          umask 077
+          mkdir -p android/keystore
+          printf '%s' "$P12_B64" | base64 -d > android/keystore/key.p12
+          keytool -importkeystore -noprompt \
+            -srckeystore android/keystore/key.p12 -srcstoretype PKCS12 -srcstorepass "$STORE_PASS" \
+            -destkeystore android/keystore/randompicker.jks -deststoretype JKS \
+            -deststorepass "$STORE_PASS" -destkeypass "$STORE_PASS" >/dev/null
+          rm -f android/keystore/key.p12
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\n' \
+            "$STORE_PASS" "$STORE_PASS" "${KEY_ALIAS:-randompicker}" > android/keystore/keystore.properties
 
-      - name: 生成应用图标
-        working-directory: desktop
-        run: npm run icon
+      - name: 放入应用页面（取 tag 上的原始字节，避免换行符被改写）
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p android/app/assets
+          git show "$TAG:random-picker.html" > android/app/assets/random-picker.html
+          wc -c android/app/assets/random-picker.html
+          sha256sum android/app/assets/random-picker.html
 
-      - name: 打包
-        working-directory: desktop
-        run: npm run dist
+      - name: 构建 APK
+        env:
+          VERSION_CODE: ${{ steps.meta.outputs.code }}
+          VERSION_NAME: ${{ steps.meta.outputs.name }}
+        run: |
+          set -euo pipefail
+          chmod +x android/build.sh
+          RP_REQUIRE_EXISTING_KEY=1 ./android/build.sh
+          mv "android/随机抽取-v${VERSION_NAME}.apk" "random-picker-v${VERSION_NAME}.apk"
+          sha256sum "random-picker-v${VERSION_NAME}.apk" > "random-picker-v${VERSION_NAME}.apk.sha256"
+          ls -lh random-picker-v*.apk*
+
+      - name: 校验签名与包信息
+        env:
+          VN: ${{ steps.meta.outputs.name }}
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          BT="$SDK/build-tools/34.0.0"
+          "$BT/apksigner" verify --print-certs "random-picker-v${VN}.apk" | head -6
+          "$BT/aapt" dump badging "random-picker-v${VN}.apk" | head -4
+          unzip -l "random-picker-v${VN}.apk" | grep -E 'assets/random-picker.html|classes.dex|AndroidManifest.xml'
 
       - name: 挂到 Release
-        shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VN: ${{ steps.meta.outputs.name }}
         run: |
-          set -e
-          ls -l desktop/dist
-          # Windows 检出会把 LF 转成 CRLF，用 git show 取原始字节，保证资产与仓库一致
-          mkdir -p release-assets
-          git show "HEAD:random-picker.html" > release-assets/random-picker.html
-          wc -c release-assets/random-picker.html
-          if ! gh release view "$TAG" > /dev/null 2>&1; then
-            gh release create "$TAG" --title "$TAG" --notes "自动打包发布"
+          set -euo pipefail
+          git show "$TAG:random-picker.html" > random-picker.html
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "random-picker-v${VN}.apk" "random-picker-v${VN}.apk.sha256" random-picker.html --clobber
+          else
+            gh release create "$TAG" "random-picker-v${VN}.apk" "random-picker-v${VN}.apk.sha256" random-picker.html \
+              --title "随机抽取 $TAG" --notes "安卓 APK（离线可用）与单文件网页版。" --verify-tag
           fi
-          gh release upload "$TAG" desktop/dist/*.exe release-assets/random-picker.html --clobber
+          echo "下载页: https://github.com/${{ github.repository }}/releases/tag/$TAG"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: random-picker-apk-${{ steps.meta.outputs.name }}
+          path: |
+            random-picker-v${{ steps.meta.outputs.name }}.apk
+            random-picker-v${{ steps.meta.outputs.name }}.apk.sha256
+          if-no-files-found: error
