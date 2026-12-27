@@ -19,8 +19,6 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - uses: actions/setup-node@v4
         with:
@@ -33,8 +31,15 @@ jobs:
       - name: 准备应用文件
         shell: bash
         run: |
+          set -e
           mkdir -p desktop/app
-          cp random-picker.html desktop/app/random-picker.html
+          git fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG" || true
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            git show "$TAG:random-picker.html" > desktop/app/random-picker.html
+          else
+            cp random-picker.html desktop/app/random-picker.html
+          fi
+          wc -c desktop/app/random-picker.html
 
       - name: 同步版本号
         working-directory: desktop
