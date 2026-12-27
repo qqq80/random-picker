@@ -2662,7 +2662,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       const aliveKeys = new Set(state.keys);
       state.multiSel.forEach(k=>{ if(!aliveKeys.has(k)) state.multiSel.delete(k); });
     }
-    if(resetPool){ state.pool = state.items.slice(); state.drawn.clear(); state.drawnKeys.clear(); state._frozen = null; }
+    if(resetPool){ state.pool = state.items.filter((x,i)=>!state.absentKeys.has(state.keys[i])); state.drawn.clear(); state.drawnKeys.clear(); state._frozen = null; }
     else{
       // 只增补新项：已抽走的项按规范化唯一键记录，编辑名单不会让它们回到池里
       const keys = new Set(state.keys);
@@ -3592,20 +3592,21 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   }
 
   /* ---------- 抽取核心（GSAP + random-js） ---------- */
-  // 加权不放回抽样：无权重时走 rng.sample，保证与原行为完全一致
-  // 每个标签的名额（tagCap）：本轮已抽出的同名标签计数，达到上限就不再进池
-  function pickWeighted(source, qty){
-    const weights = new Map(state.entries.map(e=>[e.name, e.weight]));
-    const tags = new Map(state.entries.filter(e=>e.tag).map(e=>[e.name, e.tag]));
+  // 加权不放回抽样：按唯一键（姓名 + #标签）识别候选项，同名不同标签 / 不同权重互不干扰
+  // 每个标签的名额（tagCap）：本轮已抽出的该标签人数达到上限就不再进池
+  function pickWeighted(sourceEntries, qty){
     const cap = Math.max(1, Math.min(99, (parseInt($('tagCap').value, 10) || 99)));
-    const useCap = tags.size > 0 && cap < 99;
+    const useCap = sourceEntries.some(e=>e.tag) && cap < 99;
     const used = new Map();
-    if(useCap) state.drawn.forEach(n=>{ const t = tags.get(n); if(t) used.set(t, (used.get(t)||0) + 1); });
-    const ok = x => { const t = tags.get(x); return !t || (used.get(t) || 0) < cap; };
-    if(!useCap && !source.some(x=>(weights.get(x) || 1) > 1)) return rng.sample(source, qty);
-    let rest = source.filter(ok);
+    if(useCap){
+      const byKey = new Map(state.entries.map(e=>[e.key, e]));
+      state.drawnKeys.forEach(k=>{ const e = byKey.get(k); if(e && e.tag) used.set(e.tag, (used.get(e.tag) || 0) + 1); });
+    }
+    const ok = e => !useCap || !e.tag || (used.get(e.tag) || 0) < cap;
+    if(!useCap && !sourceEntries.some(e=>e.weight > 1)) return rng.sample(sourceEntries, qty);
+    let rest = sourceEntries.filter(ok);
     if(!rest.length){
-      rest = source.slice();
+      rest = sourceEntries.slice();
       if(useCap) toast('每个标签的名额都满了，本次不再按标签限制');
     }
     const out = [];
@@ -3616,12 +3617,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         rest = av;
       }
       let idx = 0;
-      if(rest.some(x=>(weights.get(x) || 1) > 1)){
+      if(rest.some(e=>e.weight > 1)){
         let total = 0;
-        rest.forEach(x=>{ total += weights.get(x) || 1; });
+        rest.forEach(e=>{ total += e.weight; });
         let t = rng.integer(1, total);
         for(let i=0;i<rest.length;i++){
-          t -= weights.get(rest[i]) || 1;
+          t -= rest[i].weight;
           if(t <= 0){ idx = i; break; }
         }
       }else{
@@ -3629,8 +3630,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       }
       const pick = rest.splice(idx,1)[0];
       out.push(pick);
-      const tg = tags.get(pick);
-      if(tg) used.set(tg, (used.get(tg) || 0) + 1);
+      if(pick.tag) used.set(pick.tag, (used.get(pick.tag) || 0) + 1);
     }
     return out;
   }
@@ -3640,7 +3640,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(state.rollTween){ state.rollTween.kill(); state.rollTween = null; }
     gsap.killTweensOf($('display'));
     const picked = state._pending || [];
+    const pickedKeys = state._pendingKeys || [];
     state._pending = null;
+    state._pendingKeys = null;
     $('btnGo').disabled = false;
     $('btnGo').textContent = state.mode==='decide' ? '帮我决定' : '开始抽取';
 
@@ -3709,7 +3711,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         + c.resultSequenceHash.slice(0,10) + '…｜UTC ' + new Date(c.ts).toISOString();
     }else state._credential = null;
     state._preDraw = null; state._resultKeys = null;
-    state.lastAction = { kind:'draw', picked:picked.slice(), frozen:state._frozen, frozenQty:state._frozenQty || 0,
+    state.lastAction = { kind:'draw', picked:picked.slice(), keys:pickedKeys.slice(), frozen:state._frozen, frozenQty:state._frozenQty || 0,
       prize: pz ? { i:pz.i, n:pz.n } : null, auditId };
     state._frozen = null; state._frozenQty = 0;
     syncPrizeBadge();
@@ -3719,7 +3721,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   function startDraw(){
     if(state.rolling){ stopRoll(true); return; }
     const noRepeat = $('swNoRepeat').getAttribute('aria-checked')==='true' && state.mode==='lottery';
-    const source = noRepeat ? state.pool : state.items.filter((x,i)=>!state.absentKeys.has(state.keys[i]));
+    // 候选池一律按唯一键过滤：缺席者永不进池；不放回时排除本轮已抽中的键（同名不同标签互不牵连）
+    const source = state.entries.filter(e=>!state.absentKeys.has(e.key) && !(noRepeat && state.drawnKeys.has(e.key)));
     if(!source.length){
       toast(noRepeat && state.items.length ? '本轮已抽完，点重置不放回' : '请先在名单页输入候选项');
       return;
@@ -3742,19 +3745,23 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const simplePool = noRepeat && state.engine
       && !state.entries.some(e=>e.weight > 1)
       && !(state.entries.some(e=>e.tag) && cap < 99);
-    let picked, frozen = null;
+    let picked, pickedKeys = [], frozen = null;
     if(simplePool){
       frozen = state.engine.peek(qty);
       picked = frozen.map(f=>f.name);
+      pickedKeys = frozen.map(f=>f.key);
       state.engine.commit(picked.length);
       state._frozen = frozen;
       state._frozenQty = picked.length;
     }else{
       state._frozen = null;
       state._frozenQty = 0;
-      picked = pickWeighted(source, qty);
+      const chosen = pickWeighted(source, qty);
+      picked = chosen.map(e=>e.name);
+      pickedKeys = chosen.map(e=>e.key);
     }
     state._pending = picked;
+    state._pendingKeys = pickedKeys;
     state._pendingPrize = cur ? { i:cur.i, n:picked.length } : null;
     // E4：开奖前锁定名单指纹 + 规则快照 + UTC 时间戳 + 熵源（不含事后结果序列哈希）
     const activeKeys = (noRepeat ? state.keys.filter(k=>!state.drawnKeys.has(k)) : state.keys.slice())
@@ -3771,7 +3778,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     state._preDraw = (state.mode === 'lottery' || state.mode === 'decide') && entropyOK
       ? RP.Audit.makePreDraw({ activeKeys, ruleSnapshot, entropySource:'WebCrypto', ts:Date.now() })
       : null;
-    state._resultKeys = frozen ? frozen.map(f=>f.key) : picked;
+    state._resultKeys = frozen ? frozen.map(f=>f.key) : pickedKeys.slice();
     if(state._preDraw){
       $('credBox').classList.remove('hidden');
       $('credVerify').textContent = '开奖前已锁定';
@@ -3790,8 +3797,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         frozen.forEach(f=>{ state.drawn.add(f.name); state.drawnKeys.add(f.key); });
       }else{
         picked.forEach(x=>state.drawn.add(x));
+        pickedKeys.forEach(k=>state.drawnKeys.add(k));
       }
-      state.pool = state.items.filter((x,i)=>!state.drawnKeys.has(state.keys[i]));
+      state.pool = state.items.filter((x,i)=>!state.drawnKeys.has(state.keys[i]) && !state.absentKeys.has(state.keys[i]));
     }
     RP.Engine.clearObservability($('display'));
     $('display').setAttribute('data-rp-phase','rolling');
@@ -3850,7 +3858,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       if(a.frozen && state.engine) state.engine.rewind(a.frozenQty || a.frozen.length);
       a.picked.forEach(x=>state.drawn.delete(x));
       if(a.frozen) a.frozen.forEach(f=>state.drawnKeys.delete(f.key));
-      state.pool = state.items.filter((x,i)=>!state.drawnKeys.has(state.keys[i]));
+      if(Array.isArray(a.keys)) a.keys.forEach(k=>state.drawnKeys.delete(k));
+      state.pool = state.items.filter((x,i)=>!state.drawnKeys.has(state.keys[i]) && !state.absentKeys.has(state.keys[i]));
       state._pending = null;
       RP.Engine.clearObservability($('display'));
       if(a.auditId){
@@ -4410,8 +4419,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     onDiceCountChange();
   });
   $('btnReset').addEventListener('click',()=>{
-    state.pool=state.items.slice(); state.drawn.clear(); state.drawnKeys.clear();
-    state.engine = RP.Engine.buildPool(state.entries, rng);
+    state.pool = state.items.filter((x,i)=>!state.absentKeys.has(state.keys[i]));
+    state.drawn.clear(); state.drawnKeys.clear();
+    state.engine = RP.Engine.buildPool(state.entries, rng, new Set(state.absentKeys));
     RP.Engine.clearObservability($('display'));
     state.lastAction = null; renderChips(); updateHint(); syncUndo(); toast('已重置不放回池');
   });
