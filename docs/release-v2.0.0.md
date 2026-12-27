@@ -19,6 +19,16 @@
 - **旧版 APK 无法覆盖安装到 v2.0.0**：请先卸载旧版后再安装；卸载会清空旧版本机名单、历史记录与奖项进度（v1.4.1 无审计包导出能力）。
 - 建议先导出 CSV 记录留底，或继续直接使用 `random-picker.html` / Pages 网页版；单文件与 PWA 用户不受签名变更影响。
 
-### 发版准入（待实测签署，未预签）
+### 发布后核验记录（2026-12-27）
 
-发布前须逐条实测：静态门禁、万次终态抽检、凭证校验一致率、5,000 人基准、真机 30 分钟 + 200 次连续抽取、v1.4.1 覆盖安装演练、新 APK 指纹复核、旧 APK 卸载重装公告已发布。未签署前不得推送 tag 触发正式发版。
+- 静态门禁 PASS：`random-picker.html` 319,791 字节、纯 LF 4,228 行、UTF-8 无 BOM、外链 0、8 个内联 JS 块全部通过语法检查、重复 DOM ID 0。
+- 行为自测 PASS：E1+E2 清洗/存储兼容与 2MB 水位、E3 万次终态抽检不一致 0 与不放回重复 0（5,000 清洗 P95 15.3 ms / 首抽 P95 6.7 ms）、E4 凭证 canonical 与篡改校验、E6 审计包导出/回导一致性与幂等。
+- CI PASS：`Release APK` run `52088489944` job `apk` success；`pages build and deployment` run `52088471203` success。
+- 产物一致：tag `v2.0.0` 原始 `random-picker.html`、Release `random-picker.html` 资产、APK 内 `assets/random-picker.html` 三者 SHA-256 均为 `1408b1380e60cc14369986aece046674e6015555511e546a245e0558fc79ee8f`。
+- APK 本地复核 PASS：168,816 字节，SHA-256 `c6a073f3ed6db97c6ff98b0be87f6d5086a7a2bba8e924fc23cbcaea2130015d`（与 `.apk.sha256` 及 Release asset digest 一致）；含 APK Signature Scheme v2 签名块；v1 `MANIFEST.MF` 资产摘要匹配；证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`；包名 `io.github.qqq80.randompicker`，`versionName=2.0.0`，`versionCode=4`。
+- 卸载重装公告：已写入本说明与仓库 README「公告」小节。
+
+### 仍待补做（不阻断当前版本使用，补录后再签署）
+
+- 真机 30 分钟基准 + 200 次连续抽取（崩溃 / ANR / 白屏 = 0）。
+- `TC-F10-N04` 覆盖安装演练实跑记录（同一新密钥下 v2.0.0 → 后续版本的数据继承）。

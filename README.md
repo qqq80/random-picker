@@ -135,7 +135,14 @@
 - **名单锁定与缺席切换**：开奖前锁定名单，临时排除缺席者不删除条目，有效名单指纹重算并留痕。
 - **持久化与审计**：2MB 存储水位、80% 提示、最近 3 份本地快照、逃生备份导出；JSON 审计包导出/回导；全屏与关键姓名 ≥ 内容区高度 1/15。
 
-> Android 签名密钥在 v2.0.0 变更：旧版 APK 无法覆盖安装，须卸载后重装（会清空旧版本机名单与记录）；`random-picker.html` 与 PWA 网页版不受影响。详见 `docs/release-v2.0.0.md`。
+### 公告：Android 旧版用户须卸载后重装（v2.0.0 签名密钥变更）
+
+原 Android 签名私钥本机丢失，v2.0.0 起启用新密钥（alias `randompicker`，RSA 2048，证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`）。
+
+- **旧版 APK 无法覆盖安装到 v2.0.0**，会报「签名冲突 / 应用未安装」，必须先卸载旧版再安装新包。
+- 卸载会清空旧版本机名单、历史记录与奖项进度；v1.4.1 无审计包导出能力，卸载前请先在「记录」页导出 CSV 留底，或把名单复制保存。
+- 不想丢数据可继续直接使用 `random-picker.html` 单文件或 Pages / PWA 网页版（cookie/storage 按 origin 隔离，网页版不受签名变更影响）。
+- 新签名密钥已离线备份并写入发版 Secrets，后续版本可正常覆盖安装。详见 `docs/release-v2.0.0.md`。
 
 ## 使用
 
@@ -153,7 +160,7 @@
 
 装好后从桌面图标启动即为独立窗口；「偏好设置 → 安装到桌面」里也有入口，浏览器不支持时给提示，不出现僵尸按钮。Service Worker 只缓存外壳，数据仍只存本机 `localStorage`，不上传任何服务器。
 
-本地开发：直接编辑 `random-picker.html`，CSS 令牌、设计规范样式与三个开源库均已内联在文件中。
+本地开发：直接编辑 `random-picker.html`，CSS 令牌、设计规范样式与七个开源库均已内联在文件中。
 
 ## 技术栈与开源致谢
 
@@ -165,6 +172,9 @@
 | [random-js](https://github.com/ckknight/random-js) | 2.1.0 | MIT | 随机引擎（优先 `crypto.getRandomValues`，回退 MT19937）：抽样、洗牌、抛硬币、骰子 |
 | [GSAP](https://gsap.com) | 3.12.5 | [GreenSock Standard License](https://gsap.com/standard-license/) | 滚动减速时间轴、硬币 / 骰盅 / 开盖与入场动效 |
 | [canvas-confetti](https://github.com/catdad/canvas-confetti) | 1.9.3 | ISC | 中奖 / 开盖彩带特效 |
+| [Papa Parse](https://github.com/mholt/PapaParse) | 5.7.2 | MIT | Excel 整列粘贴与 UTF-8 BOM CSV 模板解析、CSV 生成 |
+| [jsSHA](https://github.com/Caligatio/jsSHA) | 3.3.3 | BSD-3-Clause | 纯 JS SHA-256，用于公信力凭证与名单指纹（不依赖 `crypto.subtle`） |
+| [Clusterize.js](https://github.com/NeXTs/Clusterize.js) | 1.0.0 | MIT | 大名单虚拟滚动，可视 DOM ≤60 节点 |
 
 > 设计参考（未使用其代码）：加权抽取的「名字 + 权重」写法参考 [clevr.tools](https://www.clevr.tools/wheel) 与 [spin-wheel](https://github.com/CrazyTim/spin-wheel)；大屏演示与「先定结果、动画落到结果」的做法参考 [wheelofnames](https://wheelofnames.com/faq)；奖项分层与「同组不重复」的思路参考 [random.org](https://www.random.org/) 的分层抽样与常见年会抽奖工具。
 
@@ -188,4 +198,4 @@ Chrome / Edge / Safari / Firefox 近两年版本，以及主流 Android / iOS �
 
 ## License
 
-本仓库代码采用 [MIT License](LICENSE)。内联第三方库许可：random-js、soft-card-design-system 为 MIT，canvas-confetti 为 ISC，GSAP 为 [GreenSock Standard License](https://gsap.com/standard-license/)（免费使用，条款见官网）。各库版权均归原作者所有，相应版权与许可声明已随文件保留。
+本仓库代码采用 [MIT License](LICENSE)。内联第三方库许可：random-js、soft-card-design-system、Papa Parse、Clusterize.js 为 MIT，jsSHA 为 BSD-3-Clause，canvas-confetti 为 ISC，GSAP 为 [GreenSock Standard License](https://gsap.com/standard-license/)（免费使用，条款见官网）。各库版权均归原作者所有，相应版权与许可声明已随文件保留。
