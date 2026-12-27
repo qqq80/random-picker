@@ -4,7 +4,7 @@
 界面按 [soft-card-design-system](https://github.com/qqq80/soft-card-design-system)（v4.1）实现：浅灰底 + 大圆角白卡片 + 单一翡翠绿主色 + 悬浮毛玻璃胶囊；自带深色模式、大字模式与投影用大屏模式，结果落定时有一次舞台聚光（表现层 Expressive Tier）。
 
 **在线体验**：https://qqq80.github.io/random-picker/
-**直接下载**：`random-picker.html`（约 363 KB，双击打开即可，可微信/网盘直接分享）
+**直接下载**：`random-picker.html`（约 364 KB，双击打开即可，可微信/网盘直接分享）
 **装成 App**：在线地址支持「安装到桌面」，独立窗口 + 离线可用，见[下文](#安装成-apppwa)
 
 | 抽奖结果（桌面双栏） | 奖项层级 | 摇骰子开盖 |
@@ -148,6 +148,18 @@
 - 390px / 320px 移动端无横向溢出，深浅色 × 标准 / 大字六种组合均通过
 - 桌面宽屏（≥900px）自动切换双栏布局：抽取页舞台 + 设置并排、名单页候选 + 结果并排、记录页限宽居中；奖项弹层在桌面居中、手机为浮起底卡
 
+## v2.5.0 新增（图标重设计：黑底点阵 R）
+
+参照音乐项目 [Melody](https://github.com/Haif-07/Melody) 的图标语言（纯黑底 + 点阵丝带 + 荧绿渐变），把桌面图标从「绿底三白点」换成「黑底 + 点阵 R」：
+
+- **一枚 R 记号**：纯黑 `#030504` 打底，大写 R 由 500 余颗半调圆点沿一条连续笔画铺成（竖、碗上弧、碗下弧、右腿四段参数化笔画，点径随笔画粗细与边界距离变化）；点的颜色沿对角线从右上亮黄绿 `#E4FFA6` 渐变到左下深翡翠 `#0F6249`，右上起光、左下收暗，与 Melody 的 M 同一套家族语言。
+- **碗里一颗金球**：R 的字腔正好是一只「碗」，把主色板里的金色（`--ui-gold`）做成一颗带辉光的金球放在碗中 —— 抽奖碗里那颗被抽中的球，也是整张图唯一的暖色。
+- **笔尖散粒**：右腿越收越细，末端散成一小把粒子（半径、偏移按确定性随机衰减），取「随机散落、抽中一个」的意象；缩到 40px 仍读得出 R 与金球。
+- **Android 自适应图标**：新增 `mipmap-anydpi-v26/ic_launcher.xml`（背景 `#030504` 颜色资源 + 前景点阵 R + monochrome 单色层），5 个密度各补 `ic_launcher_foreground.png`（108dp 画布，内容收进 72dp 安全圆）与 `ic_launcher_monochrome.png`（Android 13+ 主题图标）；旧版 `ic_launcher.png` 同步换成新版。项目 `minSdk 26`，所有设备都走自适应图标，圆形 / 方形 / 圆角方形遮罩下都不裁到字。
+- **网页图标与 favicon**：`icons/app-icon.svg` 改为圆角黑底（rx 116），`icons/app-icon-maskable.svg` 改为满幅黑底 + 内容缩进 80% 安全圆；`random-picker.html` 内联 favicon 同步换成「实心 R + 金球」简化版（16px 仍可辨）。
+- 应用界面、抽取算法、数据结构与 v2.4.1 完全一致；仅图标资产与 favicon 变化。
+- **PWA 缓存升 `rp-v2.5.0`**，确保已安装用户拿到新图标。
+
 ## v2.4.1 修复（抽取设置焦点与名单卡片移除按钮）
 
 - **打开抽取设置不再自动聚焦数字框**：以前抽屉里第一个可操作控件是「每次抽取数量」的输入框，一点摘要条手机就弹起输入法；现在焦点落在抽屉容器本身（不显示焦点框），手机打开设置不再被键盘顶起来，键盘用户按 `Tab` 仍可正常进入控件，`Esc` 关闭后焦点回到摘要条。
@@ -247,7 +259,7 @@
 | [jsSHA](https://github.com/Caligatio/jsSHA) | 3.3.3 | BSD-3-Clause | 纯 JS SHA-256，用于公信力凭证与名单指纹（不依赖 `crypto.subtle`） |
 | [Clusterize.js](https://github.com/NeXTs/Clusterize.js) | 1.0.0 | MIT | 大名单虚拟滚动，可视 DOM ≤60 节点 |
 
-> 设计参考（未使用其代码）：加权抽取的「名字 + 权重」写法参考 [clevr.tools](https://www.clevr.tools/wheel) 与 [spin-wheel](https://github.com/CrazyTim/spin-wheel)；大屏演示与「先定结果、动画落到结果」的做法参考 [wheelofnames](https://wheelofnames.com/faq)；奖项分层与「同组不重复」的思路参考 [random.org](https://www.random.org/) 的分层抽样与常见年会抽奖工具。
+> 设计参考（未使用其代码）：加权抽取的「名字 + 权重」写法参考 [clevr.tools](https://www.clevr.tools/wheel) 与 [spin-wheel](https://github.com/CrazyTim/spin-wheel)；大屏演示与「先定结果、动画落到结果」的做法参考 [wheelofnames](https://wheelofnames.com/faq)；奖项分层与「同组不重复」的思路参考 [random.org](https://www.random.org/) 的分层抽样与常见年会抽奖工具；桌面图标（黑底 + 点阵字母丝带）的视觉语言参考音乐项目 [Melody](https://github.com/Haif-07/Melody)，未使用其素材。
 
 ## 项目结构
 
@@ -257,7 +269,8 @@ random-picker/
 ├── index.html             # GitHub Pages 入口，跳转到 random-picker.html
 ├── manifest.webmanifest   # PWA 清单：名称、图标、独立窗口、主题色
 ├── sw.js                  # Service Worker：外壳离线缓存（版本号 rp-vN）
-├── icons/                 # 应用图标（SVG，any + maskable 两种用途）
+├── icons/                 # 应用图标（SVG：黑底点阵 R，any 圆角底 + maskable 满幅底）
+├── android/app/res/       # 桌面图标 PNG（旧版 + 自适应前景 / 单色）与自适应图标 XML
 ├── docs/                  # README 预览图与发版说明
 ├── LICENSE              # MIT
 └── README.md
