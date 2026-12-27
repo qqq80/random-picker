@@ -991,11 +991,13 @@ body { margin: 0; }
   border-color: var(--ui-primary);
   box-shadow: 0 0 0 2px var(--ui-primary-soft), 0 6px 18px color-mix(in srgb, var(--ui-primary) 16%, transparent);
 }
+/* 选中卡片展开的快捷操作条：缺席切换、移除固定两列，权重步进单独占满一行不再被挤到右边错位 */
 .rp-cand-ops {
-  display: flex; align-items: center; gap: var(--ui-space-4); flex-wrap: wrap;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-4);
   margin-top: var(--ui-space-8); padding-top: var(--ui-space-8);
   border-top: 1px solid var(--ui-line);
 }
+.rp-cand-ops > .rp-cand-op { width: 100%; padding-left: 0; padding-right: 0; text-align: center; }
 .rp-cand-op {
   border: 1px solid var(--ui-line-strong); background: var(--ui-surface);
   color: var(--ui-ink-2); border-radius: 7px; min-height: 30px;
@@ -1005,8 +1007,12 @@ body { margin: 0; }
 .rp-cand-op:hover { border-color: var(--ui-primary); color: var(--ui-primary-strong); }
 .rp-cand-op.on { border-color: var(--ui-warn); background: color-mix(in srgb, var(--ui-warn) 12%, var(--ui-surface)); color: var(--ui-warn-ink); }
 .rp-cand-op.is-arm { border-color: var(--ui-alert-ink); background: var(--ui-alert-soft); color: var(--ui-alert-ink); }
-.rp-wstep { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
-.rp-wstep .rp-cand-op { min-width: 26px; padding: 3px 5px; text-align: center; }
+.rp-wstep {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--ui-space-4);
+  width: 100%; margin-left: 0;
+}
+.rp-wstep .rp-cand-op { min-width: 0; width: 100%; padding: 3px 0; text-align: center; }
 .rp-wstep b { min-width: 28px; text-align: center; font-size: var(--ui-fs-caption); color: var(--ui-gold-ink); font-variant-numeric: tabular-nums; }
 .rp-cand-tip { margin-top: var(--ui-space-8); font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
 .rp-vop {
@@ -1167,6 +1173,7 @@ body { margin: 0; }
   #view-list .rp-textarea { min-height: 220px; }
 
   #view-history { max-width: 780px; margin: 0 auto; }
+  #view-settings { max-width: 780px; margin: 0 auto; }
 }
 
 /* 权重标记 */
@@ -1192,7 +1199,6 @@ html[data-stage] #btnTheme,
 html[data-stage] #btnFont,
 html[data-stage] .rp-toppill-wrap,
 html[data-stage] .rp-tabwrap,
-html[data-stage] .rp-origin-note,
 html[data-stage] .rp-store-warn,
 html[data-stage] .sc-head,
 html[data-stage] #view-draw > .sc-card:not(.rp-stage),
@@ -1429,18 +1435,26 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
   font-size: var(--ui-fs-micro);
 }
 
-/* v2.0 · F-10 离线与存储水位提示（固定可见） */
-.rp-origin-note {
-  position: fixed; left: 0; right: 0;
-  bottom: calc(var(--ui-space-12) + env(safe-area-inset-bottom) + 62px);
-  z-index: var(--ui-z-tabbar);
-  text-align: center;
-  font-size: var(--ui-fs-micro);
-  line-height: 1.4;
+/* v2.1 · 设置页：本机与数据说明（原底部常驻「离线单机」提示移入设置页） */
+.rp-about-note {
+  margin-top: var(--ui-space-12);
+  padding: var(--ui-space-12);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-muted);
+  font-size: var(--ui-fs-caption);
+  line-height: 1.6;
   color: var(--ui-ink-3);
-  pointer-events: none;
-  padding: 0 var(--ui-gutter);
+  overflow-wrap: anywhere;
 }
+.rp-link {
+  min-width: 0; text-align: right;
+  font-size: var(--ui-fs-caption); font-weight: 700;
+  color: var(--ui-primary-strong);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.rp-link:active { opacity: .65; }
 .rp-store-warn {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(var(--ui-space-12) + env(safe-area-inset-bottom) + 82px);
@@ -1888,13 +1902,57 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     </div>
     <p class="rp-privacy-note">审计包含名单指纹与结果，仅限本机留存、勿公开分享；涉及未成年人名单请先取得监护人授权并最小化录入。</p>
   </div>
+
+  <!-- 设置页 -->
+  <div class="rp-view hidden" id="view-settings">
+    <section class="sc-card rp-card-enter">
+      <b>外观与显示</b>
+      <p>深浅色与字号只影响本机显示，随时可切换</p>
+      <div class="rp-setting-list">
+        <div class="rp-setting">
+          <span>深色模式</span>
+          <button class="sc-btn-ghost rp-mini-btn" id="setTheme" type="button">深色</button>
+        </div>
+        <div class="rp-setting">
+          <span>大字模式</span>
+          <button class="sc-btn-ghost rp-mini-btn" id="setFont" type="button">大字</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="sc-card rp-card-enter">
+      <b>本机与数据</b>
+      <p>数据只保存在本机浏览器，不上传任何服务器</p>
+      <div class="rp-about-note" id="rpOriginNote"></div>
+      <div class="rp-setting-list">
+        <div class="rp-setting">
+          <span>网络请求</span>
+          <span>零外链，离线可用</span>
+        </div>
+        <div class="rp-setting">
+          <span>数据存储</span>
+          <span>仅本机浏览器</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sc-card rp-card-enter">
+      <b>关于</b>
+      <p>单文件、零外链、离线可用；代码与更新发布在 GitHub</p>
+      <div class="rp-setting-list">
+        <div class="rp-setting">
+          <span>项目地址</span>
+          <a class="rp-link" href="https://github.com/qqq80/random-picker" target="_blank" rel="noopener noreferrer">github.com/qqq80/random-picker</a>
+        </div>
+      </div>
+    </section>
+  </div>
 </main>
 
 <div class="rp-store-warn hidden" id="rpStoreWarn" role="alert">
   <span id="rpStoreMsg"></span>
   <button type="button" id="btnStoreExport">导出备份</button>
 </div>
-<div class="rp-origin-note" id="rpOriginNote"></div>
 
 <div class="rp-tabwrap">
   <nav class="sc-tabbar" id="tabbar" aria-label="主导航">
@@ -1907,6 +1965,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     </button>
     <button type="button" data-view="history">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>记录
+    </button>
+    <button type="button" data-view="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.9a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.88 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.88.34h.08a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.88v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>设置
     </button>
   </nav>
 </div>
@@ -2772,7 +2833,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   }
 
   /* ---------- 底栏与页面切换 ---------- */
-  const VIEW_NAMES = { draw:'抽取', list:'名单', history:'记录' };
+  const VIEW_NAMES = { draw:'抽取', list:'名单', history:'记录', settings:'设置' };
   function placeIndicator(btn, animate){
     const ind = $('tabbar').querySelector('.sc-tab-ind');
     if(!animate) ind.style.transition = 'none';
@@ -2803,7 +2864,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       if(on){ b.setAttribute('aria-current','page'); placeIndicator(b,true); }
       else b.removeAttribute('aria-current');
     });
-    ['draw','list','history'].forEach(k=>$('view-'+k).classList.toggle('hidden', k!==v));
+    ['draw','list','history','settings'].forEach(k=>$('view-'+k).classList.toggle('hidden', k!==v));
     if(v === 'list' && state.clusterize){
       // 隐藏态无法测量行高，切回名单页时重算 Clusterize 行高
       try{ state.clusterize.refresh(true); }catch(e){}
@@ -3642,6 +3703,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const root = document.documentElement;
     $('btnTheme').textContent = root.getAttribute('data-theme')==='dark' ? '浅色' : '深色';
     $('btnFont').textContent = root.hasAttribute('data-bigfont') ? '标准字' : '大字';
+    if($('setTheme')) $('setTheme').textContent = $('btnTheme').textContent;
+    if($('setFont')) $('setFont').textContent = $('btnFont').textContent;
   }
   function bindSwitch(id, onChange){
     const el = $(id);
@@ -4206,6 +4269,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     syncUiLabels();
     try{ RP.Store.set(STORAGE.ui, JSON.stringify({theme:root.getAttribute('data-theme'), big:root.hasAttribute('data-bigfont')})); }catch(e){}
   });
+  // 设置页里的外观按钮复用顶栏动作，状态由 syncUiLabels 保持一致
+  $('setTheme').addEventListener('click', ()=> $('btnTheme').click());
+  $('setFont').addEventListener('click', ()=> $('btnFont').click());
 
   /* ---------- v2.0 · F-10 存储水位与逃生导出 ---------- */
   function downloadText(name, text){
