@@ -918,10 +918,6 @@ body { margin: 0; }
 .rp-dice-presets .sc-chip {
   padding-left: var(--ui-space-8); padding-right: var(--ui-space-8);
 }
-#modeSeg button { white-space: nowrap; }
-@media (max-width: 360px) {
-  #modeSeg button { font-size: var(--ui-fs-caption); }
-}
 .rp-textarea { min-height: 152px; resize: vertical; margin-top: var(--ui-space-12); font-size: max(16px, var(--ui-fs-body)); }
 
 .rp-tools {
@@ -1216,6 +1212,9 @@ html[data-stage] #view-draw .rp-stage {
   background: transparent; box-shadow: none; border: 0; border-radius: 0;
 }
 html[data-stage] #view-draw .rp-stage .sc-seg { max-width: 760px; width: 100%; }
+html[data-stage] .rp-modebar { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; justify-content: center; }
+html[data-stage] .rp-modeswipe, html[data-stage] .rp-modedots { display: none; }
+html[data-stage] .rp-modebtn { font-size: clamp(15px, 1.6vw, 22px); min-height: 48px; }
 html[data-stage] #view-draw .rp-stage .rp-display-wrap { flex: 0 1 auto; padding: 4vh 0 3vh; }
 /* F-07 轻量基线：关键姓名 ≥ letterbox 后内容展示区高度 / 15（以 7.2vh 下限兜底） */
 html[data-stage] #view-draw .rp-display { font-size: max(clamp(52px, 10.5vw, 156px), 7.2vh); line-height: .96; letter-spacing: -.04em; }
@@ -1234,13 +1233,6 @@ html[data-stage] .rp-dice-scene {
 /* ---------- 表现层 · 组件微交互（一次性单向，时长/曲线只走 --ex-*，不覆盖 --ui-*） ---------- */
 /* 1 分段：磁吸 pill 用 glide 滑到新选项（与底栏指示器同一套位移语言），选中态只换色不闪底 */
 .sc-seg { position: relative; }
-.rp-seg-pill {
-  position: absolute; left: var(--ui-space-4); top: var(--ui-space-4);
-  width: 0; height: 0; border-radius: var(--ui-radius-full);
-  background: var(--ui-surface); z-index: 0; pointer-events: none;
-  box-shadow: var(--ui-shadow-sm), 0 6px 18px color-mix(in srgb, var(--ui-primary) 12%, transparent);
-  transition: left var(--ex-dur-scene) var(--ex-ease-glide), width var(--ex-dur-scene) var(--ex-ease-glide), top var(--ex-dur-scene) var(--ex-ease-glide), height var(--ex-dur-scene) var(--ex-ease-glide);
-}
 .sc-seg button { position: relative; z-index: 1; }
 .sc-seg button.active { background: none; box-shadow: none; }
 /* 2 开关：圆点过冲落位 + 轨道外环单向扩散（JS 每次切换加 .is-pulse，与核心 spring 不混算） */
@@ -1524,24 +1516,46 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
 .rp-privacy-note { margin-top: var(--ui-space-12); font-size: var(--ui-fs-micro); line-height: 1.6; color: var(--ui-ink-3); }
 
 /* ===== v2.2 · 抽取页收拢（设置进抽屉 / 凭证折叠）+ 六模式 + 候选项多选 ===== */
-/* 六模式分段：字数变多，收紧字号与内边距保证一行放下 */
-#modeSeg button { padding: 11px 0; font-size: var(--ui-fs-sm); letter-spacing: -.02em; white-space: nowrap; }
-@media (max-width: 400px) {
-  #modeSeg button { font-size: var(--ui-fs-caption); letter-spacing: -.03em; }
+/* 模式切换：一个当前模式按钮（点开底部六选一）+ 指示点（左右滑切换） */
+.rp-modebar { display: flex; align-items: center; gap: var(--ui-space-8); margin: 0 0 var(--ui-space-4); }
+.rp-modebtn {
+  display: inline-flex; align-items: center; gap: 2px;
+  min-height: 40px; flex: none;
+  padding: 0 var(--ui-space-8) 0 var(--ui-space-16);
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius-full);
+  background: var(--ui-surface); color: var(--ui-ink);
+  font-family: inherit; font-size: var(--ui-fs-body); font-weight: 800; letter-spacing: -.01em;
+  cursor: pointer;
+  transition: transform var(--ui-dur-press) var(--ui-ease-standard), border-color var(--ui-dur-fast) var(--ui-ease-standard), background var(--ui-dur-fast) var(--ui-ease-standard);
 }
-@media (max-width: 380px) {
-  #modeSeg button { font-size: var(--ui-fs-micro); letter-spacing: -.03em; }
+.rp-modebtn:active { transform: scale(.96); }
+.rp-modebtn:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+.rp-modebtn-chev { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--ui-ink-3); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) and (pointer: fine) {
+  .rp-modebtn:hover { border-color: var(--ui-line-strong); background: var(--ui-surface-muted); }
 }
-/* 大字模式：令牌会放大到 13.5px，分段六项放不下，单独压回 12px */
-html[data-bigfont] #modeSeg button { font-size: 12px; }
-@media (max-width: 380px) {
-  html[data-bigfont] #modeSeg button { font-size: var(--ui-fs-micro); }
+.rp-modeswipe { font-size: var(--ui-fs-micro); color: var(--ui-ink-3); letter-spacing: .01em; white-space: nowrap; }
+.rp-modedots { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
+.rp-modedots i { width: 6px; height: 6px; border-radius: var(--ui-radius-full); background: var(--ui-line-strong); transition: width var(--ex-dur-fast) var(--ex-ease-glide), background var(--ui-dur-fast) var(--ui-ease-standard); }
+.rp-modedots i.on { width: 18px; background: var(--ui-primary); }
+html[data-bigfont] .rp-modebtn { font-size: var(--ui-fs-sm); }
+@media (max-width: 360px) {
+  .rp-modeswipe { display: none; }
 }
-/* 超窄屏（≤340px）两行 3+3，胶囊指示器跟着换行 */
-@media (max-width: 340px) {
-  #modeSeg { flex-wrap: wrap; }
-  #modeSeg button { flex: 1 0 33.333%; }
+/* 模式选择弹层：与「本次抽奖项」同一套浮起卡片，选项为六选一 */
+#modeScrim { padding: 0 var(--ui-gutter) calc(var(--ui-space-16) + env(safe-area-inset-bottom)); }
+#modeScrim .rp-sheet-wrap { max-height: calc(100vh - var(--ui-space-32)); overflow-y: auto; }
+#modeSheet {
+  border-radius: var(--ui-radius-lg);
+  padding-top: var(--ui-space-20);
+  box-shadow: 0 18px 60px color-mix(in srgb, var(--ui-ink) 20%, transparent);
 }
+#modeSheet .sc-sheet-bar { display: none; }
+@media (min-width: 900px) {
+  #modeScrim { align-items: center; padding-bottom: var(--ui-space-16); }
+}
+.rp-mode-list { gap: var(--ui-space-4); margin-top: var(--ui-space-4); }
+.rp-mode-list .rp-pick-opt { padding: var(--ui-space-8) var(--ui-space-16); }
 /* 窄屏顶部工具栏：文字不折行，收紧内边距，避免「大 屏」竖排 */
 @media (max-width: 360px) {
   .rp-topbar { gap: 6px; }
@@ -1773,14 +1787,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   <!-- 抽取页 -->
   <div class="rp-view" id="view-draw">
     <section class="sc-card rp-stage rp-card-enter">
-      <div class="sc-seg" id="modeSeg" role="tablist" aria-label="抽取方式">
-        <span class="rp-seg-pill" aria-hidden="true"></span>
-        <button class="active" type="button" data-mode="lottery" role="tab" aria-selected="true">抽奖</button>
-        <button type="button" data-mode="decide" role="tab" aria-selected="false">选择困难</button>
-        <button type="button" data-mode="coin" role="tab" aria-selected="false">抛硬币</button>
-        <button type="button" data-mode="dice" role="tab" aria-selected="false">摇骰子</button>
-        <button type="button" data-mode="shuffle" role="tab" aria-selected="false" title="随机排序：打乱名单顺序">随机排序</button>
-        <button type="button" data-mode="group" role="tab" aria-selected="false" title="随机分组：把名单均匀分成若干组">随机分组</button>
+      <div class="rp-modebar" id="modeBar">
+        <button class="rp-modebtn" id="modePick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="modeScrim" aria-label="抽取模式：抽奖，点击切换">
+          <span class="rp-modebtn-label" id="modePickLabel">抽奖</span>
+          <svg class="rp-modebtn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <span class="rp-modeswipe" aria-hidden="true">左右滑切换</span>
+        <div class="rp-modedots" id="modeDots" aria-hidden="true"></div>
       </div>
       <div class="rp-display-wrap">
         <span class="sc-badge" id="stageBadge">候选 10 项</span>
@@ -2046,6 +2059,20 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   </div>
 </div>
 
+
+<div class="rp-scrim" id="modeScrim" role="dialog" aria-modal="true" aria-labelledby="modeTitle">
+  <div class="rp-sheet-wrap">
+    <div class="sc-sheet" id="modeSheet">
+      <div class="sc-sheet-bar" aria-hidden="true"></div>
+      <h3 id="modeTitle">选择抽取模式</h3>
+      <p>选一个模式开始；在抽取页左右滑动也能切换</p>
+      <div class="rp-pick-list rp-mode-list" id="modeList" role="listbox" aria-label="抽取模式"></div>
+      <div class="rp-sheet-actions">
+        <button class="sc-btn-ghost" id="btnModeClose" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="rp-scrim" id="setScrim" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="rp-sheet-wrap">
@@ -3129,18 +3156,47 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     ind.style.width = btn.offsetWidth + 'px';
     if(!animate) requestAnimationFrame(()=>{ ind.style.transition = ''; });
   }
-  function placeSegPill(animate){
-    const seg = $('modeSeg'), pill = seg.querySelector('.rp-seg-pill');
-    const b = seg.querySelector('button.active');
-    if(!pill) return;
-    if(!b || !b.offsetWidth){ pill.style.opacity = '0'; return; }
-    pill.style.opacity = '1';
-    if(!animate) pill.style.transition = 'none';
-    pill.style.left = b.offsetLeft + 'px';
-    pill.style.top = b.offsetTop + 'px';
-    pill.style.width = b.offsetWidth + 'px';
-    pill.style.height = b.offsetHeight + 'px';
-    if(!animate) requestAnimationFrame(()=>{ pill.style.transition = ''; });
+  /* ---------- 模式切换：当前模式按钮（点开底部六选一）+ 左右滑动 + 指示点 ---------- */
+  const MODES = [
+    ['lottery','抽奖','随机抽 1–99 个，可设奖项与标签名额'],
+    ['decide','选择困难','从名单里随机挑一个替你拿主意'],
+    ['coin','抛硬币','正反面抛起翻转，结果自动累计'],
+    ['dice','摇骰子','1–6 颗骰子，开盖揭晓点数与合计'],
+    ['shuffle','随机排序','打乱当前名单顺序，可复制'],
+    ['group','随机分组','把名单均匀分成 2–50 组']
+  ];
+  const modeInfo = m => MODES.find(x=>x[0]===m) || MODES[0];
+  function buildModeUi(){
+    $('modeDots').innerHTML = MODES.map(x=>'<i></i>').join('');
+    $('modeList').innerHTML = MODES.map(([m,label,desc])=>
+      '<button class="rp-pick-opt" type="button" role="option" aria-selected="false" data-mode="'+m+'">'
+      + '<span class="rp-pick-txt"><b>'+label+'</b><small>'+desc+'</small></span>'
+      + '<span class="rp-pick-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
+      + '</button>').join('');
+  }
+  let modeFocus = null;
+  function openMode(){
+    if(state.rolling) return;
+    modeFocus = document.activeElement;
+    $('modeScrim').classList.add('open');
+    $('modeSheet').parentNode.classList.add('open');
+    $('modePick').setAttribute('aria-expanded','true');
+    const cur = $('modeList').querySelector('.rp-pick-opt.on') || $('modeList').querySelector('.rp-pick-opt');
+    if(cur) cur.focus({ preventScroll:true });
+  }
+  function closeMode(restore){
+    if(!$('modeScrim').classList.contains('open')) return;
+    $('modeScrim').classList.remove('open');
+    $('modeSheet').parentNode.classList.remove('open');
+    $('modePick').setAttribute('aria-expanded','false');
+    if(restore !== false && modeFocus && modeFocus.focus) modeFocus.focus();
+  }
+  function stepMode(dir){
+    const i = MODES.findIndex(x=>x[0]===state.mode);
+    const next = MODES[(i + dir + MODES.length) % MODES.length][0];
+    if(next === state.mode) return;
+    setMode(next);
+    toast(modeInfo(next)[1]);
   }
   function setView(v){
     if(state.rolling) return;
@@ -3169,12 +3225,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(state.rolling) return;
     clearFx();
     state.mode = m;
-    $('modeSeg').querySelectorAll('button').forEach(b=>{
+    const mi = modeInfo(m);
+    $('modePickLabel').textContent = mi[1];
+    $('modePick').setAttribute('aria-label', '抽取模式：' + mi[1] + '，点击切换');
+    $('modeDots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on', MODES[i][0]===m));
+    $('modeList').querySelectorAll('.rp-pick-opt').forEach(b=>{
       const on = b.dataset.mode===m;
-      b.classList.toggle('active',on);
+      b.classList.toggle('on', on);
       b.setAttribute('aria-selected', on?'true':'false');
     });
-    placeSegPill(true);
     const isCoin = m==='coin';
     const isDice = m==='dice';
     const isShuffle = m==='shuffle';
@@ -4335,10 +4394,44 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   });
   $('toppill').addEventListener('click',()=>window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'}));
   window.addEventListener('scroll',()=>$('toppillWrap').classList.toggle('show', scrollY>120),{passive:true});
-  window.addEventListener('resize',()=>{ placeIndicator($('tabbar').querySelector('.active'),false); placeSegPill(false); });
-  if(window.ResizeObserver) new ResizeObserver(()=>placeSegPill(false)).observe($('modeSeg'));
+  window.addEventListener('resize',()=>{ placeIndicator($('tabbar').querySelector('.active'),false); });
 
-  $('modeSeg').addEventListener('click',e=>{ const b=e.target.closest('button[data-mode]'); if(b) setMode(b.dataset.mode); });
+  // 模式：点击当前模式按钮 → 底部六选一；弹层选项直接切换并收起
+  $('modePick').addEventListener('click', openMode);
+  $('btnModeClose').addEventListener('click', ()=>closeMode());
+  $('modeScrim').addEventListener('click', e=>{ if(e.target === $('modeScrim')) closeMode(); });
+  $('modeList').addEventListener('click', e=>{
+    const b = e.target.closest('.rp-pick-opt[data-mode]');
+    if(!b) return;
+    const m = b.dataset.mode;
+    closeMode(false);
+    if(state.mode !== m) setMode(m);
+    if(modeFocus && modeFocus.focus) modeFocus.focus();
+  });
+  // 抽取舞台左右滑动切上一个 / 下一个模式（横向位移为主才生效，纵向滚动不受影响）
+  (function bindModeSwipe(){
+    const el = $('view-draw');
+    let sx=0, sy=0, pid=null, t0=0, tracking=false;
+    el.addEventListener('pointerdown', e=>{
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      if(state.rolling) return;
+      if(e.target.closest('button, input, textarea, a, #stageOut')) return;
+      tracking = true; pid = e.pointerId; sx = e.clientX; sy = e.clientY; t0 = Date.now();
+    });
+    el.addEventListener('pointerup', e=>{
+      if(!tracking || e.pointerId !== pid) return;
+      tracking = false;
+      const dx = e.clientX - sx, dy = e.clientY - sy, dt = Date.now() - t0;
+      if(Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.6 || dt > 800) return;
+      if(document.querySelector('.rp-scrim.open')) return;
+      const dir = dx < 0 ? 1 : -1;
+      stepMode(dir);
+      if(!reduceMotion()){
+        gsap.fromTo($('display'), { x: dir * 14, opacity:.5 }, { x:0, opacity:1, duration:.26, ease:'power2.out', overwrite:true });
+      }
+    });
+    el.addEventListener('pointercancel', ()=>{ tracking = false; });
+  })();
   // 偏好折叠
   $('btnPrefs').addEventListener('click',()=>{
     const open = $('btnPrefs').getAttribute('aria-expanded') === 'true';
@@ -4521,6 +4614,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(e.key==='Escape'){
       if($('pickScrim').classList.contains('open')){ closePick(); return; }
       if($('prizeScrim').classList.contains('open')){ closePrize(); return; }
+      if($('modeScrim').classList.contains('open')){ closeMode(); return; }
       if($('setScrim').classList.contains('open')){ closeSet(); return; }
       if(state.multi){ exitMulti(); return; }
       if($('scrim').classList.contains('open')){ closeSheet(); return; }
@@ -4833,9 +4927,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     Array.from({length:7},(_,i)=>'<i class="rp-coin-rim" style="transform:translateZ('+(i-3)+'px)"></i>').join(''));
 
   syncUiLabels(); syncStage(); syncPrizeBadge();
+  buildModeUi();
   loadList(); renderHistory(); setMode('lottery');
   lastSaved = $('input').value;
-  requestAnimationFrame(()=>{ placeIndicator($('tabbar').querySelector('.active'),false); placeSegPill(false); });
+  requestAnimationFrame(()=>{ placeIndicator($('tabbar').querySelector('.active'),false); });
 
   /* ---------- 应用外壳：状态栏配色 / 安装到桌面 / 离线缓存 ---------- */
   (function appShell(){
