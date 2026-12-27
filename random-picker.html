@@ -644,8 +644,11 @@ body { margin: 0; }
   font-size: var(--ui-fs-caption); color: var(--ui-ink-3);
 }
 .rp-winners { justify-content: center; margin-top: var(--ui-space-16); }
-/* 多选中奖名单：按 --ex-stagger 错峰落位，过冲控制在 pop 曲线内 */
-.rp-winners .sc-chip { animation: rp-chip-in var(--ex-dur-scene) var(--ex-ease-pop) both; }
+/* 多选中奖名单：按 --ex-stagger 错峰落位，过冲控制在 pop 曲线内；每枚贴纸带一点微倾，像随手贴上去的 */
+.rp-winners .sc-chip { --rp-tilt: -2.4deg; animation: rp-chip-in var(--ex-dur-scene) var(--ex-ease-pop) both; }
+.rp-winners .sc-chip:nth-child(even) { --rp-tilt: 2.2deg; }
+.rp-winners .sc-chip:nth-child(3n) { --rp-tilt: -1.2deg; }
+.rp-winners .sc-chip:nth-child(5n) { --rp-tilt: 1.4deg; }
 .rp-winners .sc-chip:nth-child(2) { animation-delay: calc(var(--ex-stagger) * 1); }
 .rp-winners .sc-chip:nth-child(3) { animation-delay: calc(var(--ex-stagger) * 2); }
 .rp-winners .sc-chip:nth-child(4) { animation-delay: calc(var(--ex-stagger) * 3); }
@@ -653,8 +656,8 @@ body { margin: 0; }
 .rp-winners .sc-chip:nth-child(6) { animation-delay: calc(var(--ex-stagger) * 5); }
 .rp-winners .sc-chip:nth-child(n+7) { animation-delay: calc(var(--ex-stagger) * 6); }
 @keyframes rp-chip-in {
-  from { transform: translateY(8px) scale(.86); opacity: 0; }
-  to { transform: none; opacity: 1; }
+  from { transform: translateY(8px) rotate(calc(var(--rp-tilt) * 2.4)) scale(.86); opacity: 0; }
+  to { transform: rotate(var(--rp-tilt)) scale(1); opacity: 1; }
 }
 .rp-actions { display: flex; flex-direction: column; align-items: center; gap: var(--ui-space-12); }
 .rp-main {
@@ -1214,7 +1217,9 @@ html[data-stage] #view-draw .rp-stage {
 html[data-stage] #view-draw .rp-stage .sc-seg { max-width: 760px; width: 100%; }
 html[data-stage] .rp-modebar { width: 100%; max-width: 760px; margin-left: auto; margin-right: auto; justify-content: center; }
 html[data-stage] .rp-modeswipe, html[data-stage] .rp-modedots { display: none; }
-html[data-stage] .rp-modebtn { font-size: clamp(15px, 1.6vw, 22px); min-height: 48px; }
+html[data-stage] .rp-modebtn { font-size: clamp(15px, 1.6vw, 22px); min-height: 48px; gap: 10px; padding: 0 var(--ui-space-12) 0 8px; }
+html[data-stage] .rp-modebtn-ico { width: 34px; height: 34px; }
+html[data-stage] .rp-modebtn-ico .rp-ico { width: 22px; height: 22px; }
 html[data-stage] #view-draw .rp-stage .rp-display-wrap { flex: 0 1 auto; padding: 4vh 0 3vh; }
 /* F-07 轻量基线：关键姓名 ≥ letterbox 后内容展示区高度 / 15（以 7.2vh 下限兜底） */
 html[data-stage] #view-draw .rp-display { font-size: max(clamp(52px, 10.5vw, 156px), 7.2vh); line-height: .96; letter-spacing: -.04em; }
@@ -1554,8 +1559,89 @@ html[data-bigfont] .rp-modebtn { font-size: var(--ui-fs-sm); }
 @media (min-width: 900px) {
   #modeScrim { align-items: center; padding-bottom: var(--ui-space-16); }
 }
-.rp-mode-list { gap: var(--ui-space-4); margin-top: var(--ui-space-4); }
-.rp-mode-list .rp-pick-opt { padding: var(--ui-space-8) var(--ui-space-16); }
+/* ===== v2.4 · 模式图标卡片化 + 俏皮动效（借 Soft Card Expressive：.sc-r-ico 图标块 / pop / sheen） ===== */
+/* 线性图标：统一 24 视窗、圆头圆角、1.9 笔触，颜色走 currentColor */
+.rp-ico { display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* 当前模式按钮左侧图标块：仿 .sc-r-ico（28×28、圆角 12、primary-soft 底 + primary 笔触） */
+.rp-modebtn { gap: 6px; padding: 0 var(--ui-space-8) 0 6px; }
+.rp-modebtn-ico {
+  flex: none; width: 28px; height: 28px; border-radius: var(--ui-radius-sm);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--ui-primary-soft); color: var(--ui-primary-strong);
+}
+.rp-modebtn-ico .rp-ico { width: 18px; height: 18px; }
+.rp-mode-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-space-8); margin-top: var(--ui-space-12); }
+/* 模式弹层：2 列 × 3 行图标卡片（.sc-r-ico 图标块 34×34 + 名称 + 一句说明） */
+.rp-mode-card {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--ui-space-8); row-gap: var(--ui-space-4);
+  align-items: center; align-content: start;
+  padding: var(--ui-space-12);
+}
+.rp-mode-card .rp-pick-txt { display: contents; }
+.rp-mode-card .rp-pick-txt b { grid-column: 2; grid-row: 1; align-self: center; }
+.rp-mode-card .rp-pick-txt small { grid-column: 1 / -1; grid-row: 2; line-height: 1.35; }
+.rp-mode-ico {
+  grid-column: 1; grid-row: 1; align-self: center;
+  width: 34px; height: 34px; border-radius: var(--ui-radius-sm);
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--ui-primary-soft); color: var(--ui-primary-strong);
+  transition: background var(--ui-dur-fast) var(--ui-ease-standard), color var(--ui-dur-fast) var(--ui-ease-standard), transform var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-mode-ico .rp-ico { width: 19px; height: 19px; }
+.rp-mode-card.on .rp-mode-ico { background: var(--ui-primary-strong); color: var(--ui-on-primary); }
+.rp-mode-card.on { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-primary) 46%, transparent), var(--ui-shadow-sm); }
+@media (hover: hover) and (pointer: fine) {
+  .rp-mode-card:not(.on):hover .rp-mode-ico { background: color-mix(in srgb, var(--ui-primary) 16%, var(--ui-surface)); }
+}
+/* 选中勾：像贴纸一样骑在卡片右上角，不占文字宽度 */
+.rp-mode-card .rp-pick-dot {
+  position: absolute; top: -6px; right: -6px; width: 20px; height: 20px;
+  background: var(--ui-surface); border-color: var(--ui-line-strong);
+  box-shadow: 0 0 0 2px var(--ui-surface);
+  opacity: 0; transform: scale(.4);
+  transition: opacity var(--ui-dur-fast) var(--ui-ease-standard), transform var(--ex-dur-step) var(--ex-ease-pop), background var(--ui-dur-fast) var(--ui-ease-standard), border-color var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-mode-card .rp-pick-dot svg { width: 12px; height: 12px; }
+.rp-mode-card.on .rp-pick-dot { opacity: 1; transform: scale(1); }
+@media (max-width: 380px) {
+  .rp-mode-card { padding: var(--ui-space-8); column-gap: 6px; }
+  .rp-mode-ico { width: 30px; height: 30px; }
+  .rp-mode-ico .rp-ico { width: 17px; height: 17px; }
+}
+/* 俏皮动效：只在允许动态时启用；减弱动态下直接是终态（无循环、无漂浮） */
+@media (prefers-reduced-motion: no-preference) {
+  /* 切模式：图标块弹一下（单次过冲） */
+  .rp-modebtn-ico.is-pop { animation: rp-ico-pop var(--ex-dur-scene) var(--ex-ease-pop) both; }
+  @keyframes rp-ico-pop { from { transform: scale(.55) rotate(-12deg); } to { transform: scale(1) rotate(0); } }
+  /* 弹层卡片：按 --ex-stagger 错峰入场 */
+  .rp-mode-list.is-in .rp-mode-card {
+    animation: rp-modecard-in var(--ex-dur-step) var(--ex-ease-glide) both;
+    animation-delay: calc(var(--ex-stagger) * var(--i, 0));
+  }
+  @keyframes rp-modecard-in { from { opacity: 0; transform: translateY(10px) scale(.94); } to { opacity: 1; transform: none; } }
+  /* 中奖徽标：弹入一次 */
+  .sc-badge.is-pop { animation: rp-badge-pop var(--ex-dur-scene) var(--ex-ease-pop) both; }
+  @keyframes rp-badge-pop { 0% { transform: scale(.7); opacity: .35; } 65% { transform: scale(1.07); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+}
+/* 结果文字扫光：单程一次，只动 background-position，结束即回到纯色（--ui-gold-ink） */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rp-display.sheen {
+      background-image: linear-gradient(105deg,
+        var(--ui-gold-ink) 0%, var(--ui-gold-ink) 43%,
+        color-mix(in srgb, var(--ui-gold-ink) 16%, #fff) 50%,
+        var(--ui-gold-ink) 57%, var(--ui-gold-ink) 100%);
+      background-size: 260% 100%;
+      background-position: 100% 0;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+      animation: rp-sheen var(--ex-dur-hero) var(--ex-ease-sweep) 1 both;
+    }
+    @keyframes rp-sheen { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+  }
+}
 /* 窄屏顶部工具栏：文字不折行，收紧内边距，避免「大 屏」竖排 */
 @media (max-width: 360px) {
   .rp-topbar { gap: 6px; }
@@ -1789,6 +1875,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     <section class="sc-card rp-stage rp-card-enter">
       <div class="rp-modebar" id="modeBar">
         <button class="rp-modebtn" id="modePick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="modeScrim" aria-label="抽取模式：抽奖，点击切换">
+          <span class="rp-modebtn-ico" id="modePickIco" aria-hidden="true"></span>
           <span class="rp-modebtn-label" id="modePickLabel">抽奖</span>
           <svg class="rp-modebtn-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
@@ -3137,6 +3224,23 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     // 舞台光只在结果落定时点亮，开始新一轮滚动会立刻熄灭
     const stageEl = d.closest('.rp-stage');
     if(stageEl) stageEl.classList.toggle('is-won', !!cls);
+    if(cls === 'won') sheenText(d);
+  }
+  /* 结果文字扫光：单程一次（--ex-dur-hero / --ex-ease-sweep），结束即摘掉 .sheen 回到纯色；
+     减弱动态或旧内核不支持 background-clip:text 时直接不启用，文字始终可见 */
+  function sheenText(el){
+    if(reduceMotion()) return;
+    if(!(window.CSS && CSS.supports && CSS.supports('background-clip','text'))) return;
+    el.classList.remove('sheen'); void el.offsetWidth; el.classList.add('sheen');
+    clearTimeout(sheenText._t);
+    sheenText._t = setTimeout(()=>el.classList.remove('sheen'), 820);
+  }
+  /* 中奖徽标弹入一次（--ex-ease-pop / --ex-dur-scene）；重复中奖也能重新触发 */
+  function popBadge(el){
+    if(!el) return;
+    el.classList.remove('is-pop');
+    if(reduceMotion()) return;
+    void el.offsetWidth; el.classList.add('is-pop');
   }
   function revealAnimate(el){
     if(reduceMotion()) return;
@@ -3157,19 +3261,30 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(!animate) requestAnimationFrame(()=>{ ind.style.transition = ''; });
   }
   /* ---------- 模式切换：当前模式按钮（点开底部六选一）+ 左右滑动 + 指示点 ---------- */
+  const MODE_ICONS = {
+    // 线性图标（24 视窗、1.9 笔触、圆头圆角），与规范 .sc-r-ico 的笔触一致
+    lottery:'<path d="M12 3.2l2.3 5.5 5.9.5-4.5 3.9 1.3 5.8L12 15.8 7 18.9l1.3-5.8L3.8 9.2l5.9-.5z"/>',
+    decide:'<path d="M12 20.4v-5.2"/><path d="M12 15.2L6.6 9.8"/><path d="M12 15.2l5.4-5.4"/><path d="M10 9.8H6.6v3.4"/><path d="M14 9.8h3.4v3.4"/>',
+    coin:'<circle cx="12" cy="12" r="8.5"/><path d="M9.4 9.4l2.6 3 2.6-3"/><path d="M12 12.4v3.8"/><path d="M9.8 13.3h4.4"/>',
+    dice:'<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4"/><circle cx="8.6" cy="8.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.05" fill="currentColor" stroke="none"/>',
+    shuffle:'<path d="M3.6 7h3.2c3.9 0 6.6 10 10.5 10h2.9"/><path d="M3.6 17h3.2c1.4 0 2.6-1.3 3.6-3"/><path d="M13.6 9.5c1-1.5 2.2-2.5 3.7-2.5h2.9"/><path d="M18.1 4.3L20.8 7l-2.7 2.7"/><path d="M18.1 14.3l2.7 2.7-2.7 2.7"/>',
+    group:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>'
+  };
   const MODES = [
-    ['lottery','抽奖','随机抽 1–99 个，可设奖项与标签名额'],
-    ['decide','选择困难','从名单里随机挑一个替你拿主意'],
-    ['coin','抛硬币','正反面抛起翻转，结果自动累计'],
-    ['dice','摇骰子','1–6 颗骰子，开盖揭晓点数与合计'],
-    ['shuffle','随机排序','打乱当前名单顺序，可复制'],
-    ['group','随机分组','把名单均匀分成 2–50 组']
+    ['lottery','抽奖','随机抽 1–99 个'],
+    ['decide','选择困难','随机挑一个拿主意'],
+    ['coin','抛硬币','正反面翻转累计'],
+    ['dice','摇骰子','1–6 颗骰子开盖'],
+    ['shuffle','随机排序','打乱名单顺序'],
+    ['group','随机分组','均匀分成多组']
   ];
   const modeInfo = m => MODES.find(x=>x[0]===m) || MODES[0];
+  const modeIcoHtml = m => '<svg class="rp-ico" viewBox="0 0 24 24" aria-hidden="true">' + (MODE_ICONS[m] || MODE_ICONS.lottery) + '</svg>';
   function buildModeUi(){
     $('modeDots').innerHTML = MODES.map(x=>'<i></i>').join('');
-    $('modeList').innerHTML = MODES.map(([m,label,desc])=>
-      '<button class="rp-pick-opt" type="button" role="option" aria-selected="false" data-mode="'+m+'">'
+    $('modeList').innerHTML = MODES.map(([m,label,desc],i)=>
+      '<button class="rp-pick-opt rp-mode-card" type="button" role="option" aria-selected="false" data-mode="'+m+'" style="--i:'+i+'">'
+      + '<span class="rp-mode-ico" aria-hidden="true">' + modeIcoHtml(m) + '</span>'
       + '<span class="rp-pick-txt"><b>'+label+'</b><small>'+desc+'</small></span>'
       + '<span class="rp-pick-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>'
       + '</button>').join('');
@@ -3181,6 +3296,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('modeScrim').classList.add('open');
     $('modeSheet').parentNode.classList.add('open');
     $('modePick').setAttribute('aria-expanded','true');
+    // 卡片错峰入场：每次打开都从头播一遍（减弱动态时 CSS 直接关掉动画，卡片就是终态）
+    const list = $('modeList');
+    list.classList.remove('is-in'); void list.offsetWidth; list.classList.add('is-in');
     const cur = $('modeList').querySelector('.rp-pick-opt.on') || $('modeList').querySelector('.rp-pick-opt');
     if(cur) cur.focus({ preventScroll:true });
   }
@@ -3228,6 +3346,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const mi = modeInfo(m);
     $('modePickLabel').textContent = mi[1];
     $('modePick').setAttribute('aria-label', '抽取模式：' + mi[1] + '，点击切换');
+    // 图标块跟着换图，并轻弹一下（单次；减弱动态下只是换图）
+    const ico = $('modePickIco');
+    ico.innerHTML = modeIcoHtml(m);
+    ico.classList.remove('is-pop');
+    if(!reduceMotion()){ void ico.offsetWidth; ico.classList.add('is-pop'); }
     $('modeDots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on', MODES[i][0]===m));
     $('modeList').querySelectorAll('.rp-pick-opt').forEach(b=>{
       const on = b.dataset.mode===m;
@@ -3369,6 +3492,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     }
     $('stageBadge').className = 'sc-badge gold';
     setDisplay(label, 'won');
+    popBadge($('stageBadge'));
     revealAnimate($('display'));
     burst($('coinScene'));
     playCoin();
@@ -3630,6 +3754,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('btnGo').textContent = '再摇一次';
     $('stageBadge').className = 'sc-badge gold';
     setDisplay(d.sum + ' 点', 'won');
+    popBadge($('stageBadge'));
     $('stageTip').textContent = '点数：' + vals + '（共 ' + d.values.length + ' 颗）';
     $('btnCopy').classList.remove('hidden');
     revealAnimate($('display'));
@@ -3743,8 +3868,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       $('winners').style.setProperty('--rp-wcols', cols);
       $('winners').classList.toggle('is-grid', n >= 5);
       $('winners').classList.remove('hidden');
-      if(!reduceMotion()) gsap.from('#winners .sc-chip',{y:12,opacity:0,duration:.3,stagger:.045,ease:'power2.out'});
     }
+    popBadge($('stageBadge'));
     revealAnimate($('display'));
     if(state._frozen && state._frozen.length) RP.Engine.markRevealed($('display'), state._frozen, picked);
     else RP.Engine.clearObservability($('display'));
