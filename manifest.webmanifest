@@ -1,0 +1,28 @@
+{
+  "id": "./random-picker.html",
+  "name": "随机抽取 · 抽奖与选择",
+  "short_name": "随机抽取",
+  "description": "抽奖、选择困难、抛硬币、摇骰子、随机排序与随机分组，单文件、离线可用。",
+  "lang": "zh-CN",
+  "start_url": "./random-picker.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#F4F6F5",
+  "theme_color": "#F4F6F5",
+  "categories": ["utilities", "productivity", "entertainment"],
+  "icons": [
+    { "src": "./icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "./icons/app-icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    {
+      "src": "./docs/preview-draw.jpg",
+      "sizes": "1440x960",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "抽取结果"
+    }
+  ]
+}
