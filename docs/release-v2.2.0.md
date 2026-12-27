@@ -37,3 +37,12 @@
 - 单文件网页版：`random-picker.html`（356,788 B，纯 LF、UTF-8 无 BOM、零外链）
 - Android APK：`random-picker-v2.2.0.apk`，附 `.apk.sha256`
 - 在线体验：https://qqq80.github.io/random-picker/
+
+## 发布后核验记录（2026-12-27）
+
+- tag `v2.2.0`（附注标签，对象 `390d947d`）→ `dfd001bc`；提交链 `0403fe69`（feat 页面）→ `112f9269`（docs README）→ `dfd001bc`（chore 升版与发版说明）；Release APK CI run `52104517436` completed success；Release ID `499497515`。
+- APK：`random-picker-v2.2.0.apk`，177,008 B，SHA-256 `bcfd07736412e64b1609b1582f2f516c8f5a8a2de5730732537f81885ecfbf7f`（与 Release asset digest 一致）。
+- 签名：APK Signature Scheme v2 块存在；v1 `MANIFEST.MF` 中 `assets/random-picker.html` 摘要 `PTTdwQF8ShZZMejI4E3qUNo18Krvf9UazGULS68hkng=` 与实算一致；证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`，与 v2.0.0 / v2.1.x 同一密钥，可直接覆盖安装。
+- 包信息：包名 `io.github.qqq80.randompicker`，`versionName=2.2.0`（`android/version.env` 中 `VERSION_CODE=7` / `VERSION_NAME=2.2.0`）。
+- 页面一致性：tag `v2.2.0:random-picker.html`、Release `random-picker.html`（356,788 B）与 APK 内 `assets/random-picker.html` 三者 SHA-256 均为 `3d34ddc1017c4a165931e8c8e04dea50da35f0aaef7fd51acc650b4baf219278`。
+- 发布前门禁：Edge 无头冒烟 46 项全通过（`_smoke.py` 38 项：六模式分段不溢出、抽取页高度 441px、设置摘要与抽屉同步、凭证默认折叠可展开、随机排序/分组结果落舞台、切回抽奖清空、名单长按多选与全选/缺席/返场/权重 +1/移除二次确认/退出、桌面无横向滚动；`_smoke2.py` 8 项：390/360/320 分段不溢出、≤340px 两行回退且指示器跟随、大字模式不溢出、多选态提示条在批量条上方且批量条不压底栏、零 JS 错误）；未跑 E1–E6 全量回归与真机覆盖安装演练。
