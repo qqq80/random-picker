@@ -1,12 +1,12 @@
-# 一次性 v1.4.0 补丁流水线：应用 tools/patch_v140.py 生成新页面 -> 校验哈希 -> 提交 main -> 打 tag -> 触发 Release APK。
-# 发版完成后本文件与 tools/patch_v140.py 随清理提交删除。
+# 一次性 v1.4.0 补丁流水线：解码 base64 补丁脚本 -> 校验哈希 -> 应用补丁生成新页面 -> 校验产物 -> 提交 main -> 打 tag -> 触发 Release APK。
+# 发版完成后本文件、tools/patch_v140.py、tools/patch_v140.b64 随清理提交删除。
 name: Patch v1.4.0
 
 on:
   push:
     branches: [main]
     paths:
-      - tools/patch_v140.py
+      - tools/patch_v140.b64
 
 permissions:
   contents: write
@@ -34,6 +34,23 @@ jobs:
             exit 0
           fi
           echo "tag v1.4.0 不存在，继续。"
+
+      - name: 解码补丁脚本并校验哈希
+        run: |
+          set -euo pipefail
+          base64 -d tools/patch_v140.b64 > tools/patch_v140.py
+          python3 - <<'PY'
+          import hashlib, pathlib, sys
+          p = pathlib.Path("tools/patch_v140.py")
+          data = p.read_bytes()
+          want = "e79d4f39c88e0c19fdbb8c5bbe859d9f105e90fcc410b18e423d4c87af085324"
+          got = hashlib.sha256(data).hexdigest()
+          print("patch bytes:", len(data))
+          print("patch sha256:", got)
+          if got != want:
+              sys.exit("补丁脚本 sha256 不符: %s" % got)
+          print("补丁脚本校验通过")
+          PY
 
       - name: 应用补丁生成新页面
         run: |
@@ -63,16 +80,16 @@ jobs:
           print("校验通过")
           PY
 
-      - name: 提交补丁页面到 main
+      - name: 提交补丁页面与脚本到 main
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add random-picker.html
+          git add random-picker.html tools/patch_v140.py
           if git diff --cached --quiet; then
-            echo "页面无变更，跳过提交。"
+            echo "无变更，跳过提交。"
           else
             git commit -m "chore(release): v1.4.0 应用自由选档补丁"
             git push origin main
