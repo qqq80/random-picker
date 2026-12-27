@@ -23,3 +23,12 @@
 - 单文件网页版：`random-picker.html`（371,739 B，纯 LF、UTF-8 无 BOM、零外链）
 - Android APK：`random-picker-v2.4.1.apk`，附 `.apk.sha256`
 - 在线体验：https://qqq80.github.io/random-picker/
+
+## 发布后核验记录（2026-12-27）
+
+- tag `v2.4.1`（附注标签，对象 `b3122b55`）→ `50b6f109`；提交链 `0ba9ac84`（fix 焦点 + × 归位）→ `8a858c6f`（docs README）→ `50b6f109`（chore 升版与发版说明）；Release APK CI run `52111930259` completed success；Release ID `499554923`。
+- APK：`random-picker-v2.4.1.apk`，181,104 B，SHA-256 `a963ca6da21a5f6cb6c4af964a3eca1680b402463395c2affd6dad6524b7405d`（与 Release asset digest 及 `.sha256` 文件一致）。
+- 签名：APK Signature Scheme v2 块存在；v1 `MANIFEST.MF` 中 `assets/random-picker.html` 摘要 `N89hZaqResVQDHmAtle2wNrGK7JT3jbJwZs34+b6Mb4=` 与实算一致；签名证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`，与 v2.4.0 同一密钥，可直接覆盖安装。
+- 包信息：包名 `io.github.qqq80.randompicker`，`versionName=2.4.1`（`android/version.env` 中 `VERSION_CODE=11` / `VERSION_NAME=2.4.1`）。
+- 页面一致性：tag `v2.4.1:random-picker.html`、Release `random-picker.html`（371,739 B）与 APK 内 `assets/random-picker.html` 三者 SHA-256 均为 `37cf6165aa917ac5500c7980b657b6c0dac62bb253de36c9c19b37e3e6fa31be`。
+- 发布前门禁：`_smoke5.py` 12 项全通过（打开设置焦点落在抽屉容器 `#setSheet` 而非数字输入框、容器无焦点框、Tab 进入抽屉内可操作控件、Esc 关闭后焦点回到 `#btnOpenSet`；名单卡片 × 与状态点不重叠 / 在卡内 / 同一行 / 28×28；点 × 进「确认?」态不压名字、不改选中态；再点一次真正移除；360 与 320px 不重叠不横向溢出；桌面 1280 两栏不重叠；多选态无 ×、勾选框保留；无 JS 错误）；回归 `_smoke.py` 37 项、`_smoke2.py` 11 项、`_smoke3.py` 20 项、`_smoke_p1.py` 9 项、`_smoke4.py` 16 项全通过，共 105 项；目视核验设置抽屉、390 / 320px 卡片（普通 / 选中 / 确认态）、长名字省略号截断、标签与权重角标、多选态；静态门禁 ID 无重复、`$()` 引用完整、纯 LF 无 BOM（371,739 B）；未跑 E1–E6 全量回归与真机覆盖安装演练。
