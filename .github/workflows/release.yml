@@ -128,11 +128,19 @@ jobs:
         run: |
           set -euo pipefail
           git show "$TAG:random-picker.html" > random-picker.html
+          # 发版说明优先取 tag 上的 docs/release-v<版本>.md，没有才用固定文案
+          if git show "$TAG:docs/release-v${VN}.md" > release-notes.md 2>/dev/null && [[ -s release-notes.md ]]; then
+            echo "Release 说明取自 docs/release-v${VN}.md"
+          else
+            rm -f release-notes.md
+            printf '%s\n' '安卓 APK（离线可用）与单文件网页版。' > release-notes.md
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "random-picker-v${VN}.apk" "random-picker-v${VN}.apk.sha256" random-picker.html --clobber
+            gh release edit "$TAG" --notes-file release-notes.md
           else
             gh release create "$TAG" "random-picker-v${VN}.apk" "random-picker-v${VN}.apk.sha256" random-picker.html \
-              --title "随机抽取 $TAG" --notes "安卓 APK（离线可用）与单文件网页版。" --verify-tag
+              --title "随机抽取 $TAG" --notes-file release-notes.md --verify-tag
           fi
           echo "下载页: https://github.com/${{ github.repository }}/releases/tag/$TAG"
 
