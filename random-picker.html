@@ -1253,6 +1253,10 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
 .rp-prize-del { flex: none; }
 .rp-prize-add { margin-top: var(--ui-space-12); }
 .rp-prize-tip { margin: var(--ui-space-8) 0 0; font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
+/* ---------- 本次抽：手动指定档位 ---------- */
+.rp-prize-pick { width: auto; max-width: 62%; flex: none; padding: var(--ui-space-8) var(--ui-space-12); }
+.rp-prize-stats { display: flex; flex-direction: column; gap: 2px; margin: var(--ui-space-8) 0 0; font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
+.rp-prize-stat { line-height: 1.5; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1450,6 +1454,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
           <span>奖项层级</span>
           <button class="sc-btn-ghost rp-mini-btn" id="btnPrize" type="button">未设置</button>
         </div>
+        <div class="rp-setting hidden" id="prizePickRow">
+          <span>本次抽</span>
+          <select class="sc-input rp-prize-pick" id="prizePick" aria-label="选择本次抽取的奖项"></select>
+        </div>
         <button class="rp-fold" id="btnPrefs" type="button" aria-expanded="false" aria-controls="prefsPanel">
           <span>偏好设置</span>
           <svg class="rp-fold-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -1567,7 +1575,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     <div class="sc-sheet" id="prizeSheet">
       <div class="sc-sheet-bar" aria-hidden="true"></div>
       <h3 id="prizeTitle">奖项层级</h3>
-      <p>按奖项顺序抽，抽满一个自动进入下一个；全部清除则不启用奖项</p>
+      <p>默认按顺序自动进档；也可在抽奖设置「本次抽」里指定这一轮抽哪一档；全部清除则不启用奖项</p>
+      <div class="rp-prize-stats" id="prizeStats" aria-label="各奖项名额统计"></div>
       <div class="rp-prize-rows" id="prizeRows"></div>
       <button class="sc-chip rp-prize-add" id="btnPrizeAdd" type="button">＋ 加一个奖项</button>
       <div class="rp-sheet-actions">
@@ -1607,7 +1616,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     coin:{ n:0, heads:0, tails:0 },
     dice:{ count:3, phase:'idle', values:[], sum:0 },
     lastResult:null, lastText:'', history:[], histFilter:'all', histFold:{},
-    prizes:[], prizeLeft:[], prizeIdx:0, filter:''
+    prizes:[], prizeLeft:[], prizeIdx:0, prizeSel:'auto', filter:''
   };
 
   /* ---------- 名单 ---------- */
@@ -1792,6 +1801,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const lottery = state.mode === 'lottery';
     $('tagCapRow').classList.toggle('hidden', !(lottery && state.entries.some(e=>e.tag)));
     $('prizeRow').classList.toggle('hidden', !lottery);
+    $('prizePickRow').classList.toggle('hidden', !(lottery && state.prizes.length));
   }
   function updateHint(){
     if(state.mode==='coin'){
@@ -1816,7 +1826,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       ? state.pool.length : state.items.length;
     if(prizeActive()){
       const cur = curPrize();
-      $('stageBadge').textContent = cur ? (cur.name + ' · 剩 ' + cur.left + ' 名') : '奖项已抽完';
+      $('stageBadge').textContent = cur
+        ? (cur.left > 0 ? (cur.name + ' · 剩 ' + cur.left + ' 名') : (cur.name + ' · 已抽完'))
+        : (state.prizeSel === 'none' ? ('不分奖项 · 候选 ' + n + ' 项') : '奖项已抽完');
     }else{
       $('stageBadge').textContent = '候选 ' + n + ' 项';
     }
@@ -2361,11 +2373,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       state.prizeLeft[pz.i] = Math.max(0, (state.prizeLeft[pz.i] || 0) - pz.n);
       if(state.prizeLeft[pz.i] === 0){
         const next = state.prizeLeft.findIndex(n=>n > 0);
-        if(next > -1){
-          state.prizeIdx = next;
+        state.prizeIdx = next > -1 ? next : state.prizes.length;
+        if(typeof state.prizeSel === 'number'){
+          toast('「' + prizeName + '」已抽完，换一档或选「不分奖项」');
+        }else if(next > -1){
           toast('「' + prizeName + '」抽完，进入「' + state.prizes[next].name + '」');
         }else{
-          state.prizeIdx = state.prizes.length;
           toast('所有奖项都抽完了');
         }
       }
@@ -2410,9 +2423,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       toast(noRepeat && state.items.length ? '本轮已抽完，点重置不放回' : '请先在名单页输入候选项');
       return;
     }
-    const cur = prizeActive() ? curPrize() : null;
-    if(prizeActive() && !cur){
+    const cur = prizeActive() && state.prizeSel !== 'none' ? curPrize() : null;
+    if(prizeActive() && state.prizeSel !== 'none' && !cur){
       toast('所有奖项都抽完了，改奖项或清除奖项后再抽');
+      return;
+    }
+    if(cur && cur.left <= 0){
+      toast('「' + cur.name + '」名额已抽完，换一档或选「不分奖项」');
       return;
     }
     const asked = Math.max(1, parseInt($('qty').value,10)||1);
@@ -2656,12 +2673,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 
   /* ---------- 奖项层级 ---------- */
   const prizeActive = () => state.mode === 'lottery' && state.prizes.length > 0;
-  const curPrize = () => state.prizes[state.prizeIdx]
-    ? { i:state.prizeIdx, name:state.prizes[state.prizeIdx].name, left:state.prizeLeft[state.prizeIdx] || 0 }
-    : null;
+  const curPrize = () => {
+    if(state.prizeSel === 'none') return null;
+    const i = typeof state.prizeSel === 'number' ? state.prizeSel : state.prizeIdx;
+    return state.prizes[i]
+      ? { i, name:state.prizes[i].name, left:state.prizeLeft[i] || 0 }
+      : null;
+  };
   function savePrize(){
     try{
-      localStorage.setItem(STORAGE.prize, JSON.stringify({ prizes:state.prizes, left:state.prizeLeft, idx:state.prizeIdx }));
+      localStorage.setItem(STORAGE.prize, JSON.stringify({ prizes:state.prizes, left:state.prizeLeft, idx:state.prizeIdx, sel:state.prizeSel }));
     }catch(e){}
   }
   function syncPrizeBadge(){
@@ -2669,15 +2690,47 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(!state.prizes.length){
       btn.textContent = '未设置';
       btn.removeAttribute('title');
+      syncPrizePick();
       updateHint();
       return;
     }
     const total = state.prizes.reduce((s,p)=>s + (p.quota || 0), 0);
     const left = state.prizeLeft.reduce((s,n)=>s + n, 0);
     const cur = curPrize();
-    btn.textContent = left ? (cur ? cur.name + ' · 剩 ' + cur.left + ' 名' : '剩 ' + left + ' 名') : '已全部抽完';
+    btn.textContent = state.prizeSel === 'none'
+      ? ('不分奖项 · 奖池剩 ' + left + ' 名')
+      : (cur
+        ? (cur.left > 0 ? cur.name + ' · 剩 ' + cur.left + ' 名' : cur.name + ' · 已抽完')
+        : (left ? '剩 ' + left + ' 名' : '已全部抽完'));
     btn.title = state.prizes.length + ' 个奖项 · 共 ' + total + ' 名';
+    syncPrizePick();
     updateHint();
+  }
+  function syncPrizePick(){
+    const row = $('prizePickRow'), sel = $('prizePick');
+    row.classList.toggle('hidden', !(state.mode === 'lottery' && state.prizes.length > 0));
+    if(!state.prizes.length) return;
+    const opts = [
+      '<option value="auto">自动 · 按顺序进档</option>',
+      '<option value="none">不分奖项 · 普通抽取</option>'
+    ].concat(state.prizes.map((p,i)=>{
+      const left = state.prizeLeft[i] || 0;
+      return '<option value="' + i + '">' + esc(p.name) + (left > 0
+        ? ' · 剩 ' + left + ' / ' + (p.quota || 1) + ' 名'
+        : ' · 已抽完') + '</option>';
+    }));
+    sel.innerHTML = opts.join('');
+    const want = String(state.prizeSel);
+    sel.value = want;
+    if(sel.value !== want){ state.prizeSel = 'auto'; sel.value = 'auto'; }
+  }
+  function renderPrizeStats(){
+    const box = $('prizeStats');
+    if(!state.prizes.length){ box.innerHTML = ''; return; }
+    box.innerHTML = state.prizes.map((p,i)=>{
+      const left = state.prizeLeft[i] || 0, drawn = Math.max(0, (p.quota || 1) - left);
+      return '<div class="rp-prize-stat">' + esc(p.name) + '：共 ' + (p.quota || 1) + ' 名 · 已抽 ' + drawn + ' · 剩 ' + left + '</div>';
+    }).join('');
   }
   let prizeDraft = [];
   function renderPrizeRows(){
@@ -2698,7 +2751,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     prizeDraft = (state.prizes.length ? state.prizes : [
       { name:'一等奖', quota:1 }, { name:'二等奖', quota:3 }, { name:'三等奖', quota:5 }
     ]).map(p=>({ name:p.name, quota:p.quota || 1 }));
-    renderPrizeRows();
+    renderPrizeRows(); renderPrizeStats();
     $('prizeScrim').classList.add('open');
     $('prizeSheet').parentNode.classList.add('open');
   }
@@ -2713,6 +2766,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     state.prizes = list;
     state.prizeLeft = list.map(p=>p.quota);
     state.prizeIdx = 0;
+    state.prizeSel = 'auto';
     state.lastAction = null;
     savePrize(); closePrize(); syncPrizeBadge(); syncUndo();
     toast(list.length ? '已启用 ' + list.length + ' 个奖项 · 共 ' + list.reduce((s,p)=>s+p.quota,0) + ' 名' : '已清除奖项');
@@ -2859,7 +2913,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   $('btnPrizeClose').addEventListener('click',closePrize);
   $('btnPrizeSave').addEventListener('click',applyPrize);
   $('btnPrizeClear').addEventListener('click',()=>{
-    prizeDraft = []; state.prizes = []; state.prizeLeft = []; state.prizeIdx = 0;
+    prizeDraft = []; state.prizes = []; state.prizeLeft = []; state.prizeIdx = 0; state.prizeSel = 'auto';
     state.lastAction = null; savePrize(); closePrize(); syncPrizeBadge(); syncUndo(); toast('已清除奖项');
   });
   $('btnPrizeAdd').addEventListener('click',()=>{
@@ -2880,6 +2934,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     renderPrizeRows();
   });
   $('prizeScrim').addEventListener('click',e=>{ if(e.target === $('prizeScrim')) closePrize(); });
+  $('prizePick').addEventListener('change',()=>{
+    const v = $('prizePick').value;
+    if(v === 'auto' || v === 'none') state.prizeSel = v;
+    else state.prizeSel = Math.max(0, Math.min(state.prizes.length - 1, parseInt(v, 10) || 0));
+    savePrize(); syncPrizeBadge();
+    toast(state.prizeSel === 'auto' ? '本次抽：自动按顺序进档'
+      : (state.prizeSel === 'none' ? '本次抽：不分奖项'
+      : '本次抽：「' + state.prizes[state.prizeSel].name + '」'));
+  });
   // 导出
   $('btnExportCsv').addEventListener('click',exportCsv);
   $('btnExportImg').addEventListener('click',exportImage);
@@ -2939,7 +3002,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       return;
     }
     const t = e.target;
-    if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.isContentEditable)) return;
+    if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.tagName==='SELECT' || t.isContentEditable)) return;
     if(e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     if(e.code==='Space' || e.key===' '){ e.preventDefault(); if(state.view==='draw') onMainAction(); return; }
     const map = { '1':'lottery', '2':'decide', '3':'coin', '4':'dice' };
@@ -3078,6 +3141,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       state.prizes = pz.prizes.map(p=>({ name:String(p.name||'').slice(0,12), quota:Math.max(1, Math.min(99, Number(p.quota)||1)) })).filter(p=>p.name);
       state.prizeLeft = state.prizes.map((p,i)=>Math.max(0, Math.min(p.quota, Number((pz.left||[])[i])) || 0));
       state.prizeIdx = Math.max(0, Math.min(state.prizes.length, Number(pz.idx)||0));
+      if(pz.sel === 'auto' || pz.sel === 'none') state.prizeSel = pz.sel;
+      else if(typeof pz.sel === 'number' && pz.sel >= 0 && pz.sel < state.prizes.length) state.prizeSel = pz.sel;
     }
     const u=JSON.parse(localStorage.getItem(STORAGE.ui)||'{}');
     if(u.theme==='dark'||u.theme==='light') document.documentElement.setAttribute('data-theme',u.theme);
