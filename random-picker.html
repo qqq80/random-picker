@@ -1239,7 +1239,7 @@ html[data-stage] .rp-dice-scene {
   width: 0; height: 0; border-radius: var(--ui-radius-full);
   background: var(--ui-surface); z-index: 0; pointer-events: none;
   box-shadow: var(--ui-shadow-sm), 0 6px 18px color-mix(in srgb, var(--ui-primary) 12%, transparent);
-  transition: left var(--ex-dur-scene) var(--ex-ease-glide), width var(--ex-dur-scene) var(--ex-ease-glide);
+  transition: left var(--ex-dur-scene) var(--ex-ease-glide), width var(--ex-dur-scene) var(--ex-ease-glide), top var(--ex-dur-scene) var(--ex-ease-glide), height var(--ex-dur-scene) var(--ex-ease-glide);
 }
 .sc-seg button { position: relative; z-index: 1; }
 .sc-seg button.active { background: none; box-shadow: none; }
@@ -1523,6 +1523,111 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
 .rp-absent-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rp-privacy-note { margin-top: var(--ui-space-12); font-size: var(--ui-fs-micro); line-height: 1.6; color: var(--ui-ink-3); }
 
+/* ===== v2.2 · 抽取页收拢（设置进抽屉 / 凭证折叠）+ 六模式 + 候选项多选 ===== */
+/* 六模式分段：字数变多，收紧字号与内边距保证一行放下 */
+#modeSeg button { padding: 11px 0; font-size: var(--ui-fs-sm); letter-spacing: -.02em; white-space: nowrap; }
+@media (max-width: 400px) {
+  #modeSeg button { font-size: var(--ui-fs-caption); letter-spacing: -.03em; }
+}
+@media (max-width: 380px) {
+  #modeSeg button { font-size: var(--ui-fs-micro); letter-spacing: -.03em; }
+}
+/* 大字模式：令牌会放大到 13.5px，分段六项放不下，单独压回 12px */
+html[data-bigfont] #modeSeg button { font-size: 12px; }
+@media (max-width: 380px) {
+  html[data-bigfont] #modeSeg button { font-size: var(--ui-fs-micro); }
+}
+/* 超窄屏（≤340px）两行 3+3，胶囊指示器跟着换行 */
+@media (max-width: 340px) {
+  #modeSeg { flex-wrap: wrap; }
+  #modeSeg button { flex: 1 0 33.333%; }
+}
+/* 窄屏顶部工具栏：文字不折行，收紧内边距，避免「大 屏」竖排 */
+@media (max-width: 360px) {
+  .rp-topbar { gap: 6px; }
+  .rp-topbar .sc-chip, .rp-topbar .sc-badge { white-space: nowrap; padding: 7px 9px; font-size: var(--ui-fs-micro); }
+}
+/* 分组数量：只在「随机分组」模式出现 */
+.rp-groups-row {
+  display: flex; align-items: center; justify-content: center; gap: var(--ui-space-8);
+  margin: var(--ui-space-8) 0 0; font-size: var(--ui-fs-caption); color: var(--ui-ink-3);
+}
+/* 随机排序 / 随机分组结果：直接落在舞台展示区 */
+.rp-stage-out {
+  width: 100%; max-width: 620px; max-height: min(46vh, 380px); overflow: auto;
+  margin: var(--ui-space-12) auto 0; text-align: left;
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm); background: var(--ui-surface);
+}
+.rp-stage-out .sc-list { gap: 0; }
+.rp-stage-out .sc-row { min-height: 0; padding: var(--ui-space-8) var(--ui-space-12); }
+html[data-stage] .rp-stage-out { max-height: 50vh; }
+/* 抽取设置摘要条（点开底部抽屉） */
+.rp-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-space-12); width: 100%; text-align: left; font-family: inherit; cursor: pointer; border: 0; }
+.rp-summary-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rp-summary-main b { font-size: var(--ui-fs-body); font-weight: 800; color: var(--ui-ink); }
+.rp-summary-sub { font-size: var(--ui-fs-caption); color: var(--ui-ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-summary-chev { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--ui-ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rp-summary:active { transform: scale(.995); }
+/* 设置抽屉：内容多时内部滚动 */
+#setScrim .rp-sheet-wrap { max-height: calc(100vh - var(--ui-space-32)); overflow-y: auto; }
+#setSheet .rp-setting-list { margin-top: var(--ui-space-4); }
+#setScrim.open .sc-sheet { animation: rpSheetUp var(--ui-dur-enter) var(--ui-ease-emphasized) both; }
+#setSheet .rp-sheet-actions .sc-btn-primary { flex: 1; }
+/* 公信力凭证：默认折成一行，点开看明细 */
+.rp-cred { padding: 0; overflow: hidden; }
+.rp-cred-head { width: 100%; padding: var(--ui-space-12) var(--ui-space-16); border: 0; background: transparent; font-family: inherit; cursor: pointer; }
+.rp-cred-head-r { display: inline-flex; align-items: center; gap: var(--ui-space-8); }
+.rp-cred-head .rp-fold-chev { width: 16px; height: 16px; }
+.rp-cred-body { padding: 0 var(--ui-space-16) var(--ui-space-12); }
+.rp-cred-body .rp-cred-sum { margin-top: 0; }
+/* 候选项多选 */
+.rp-candidate-chips .rp-cand-check {
+  flex: none; width: 20px; height: 20px; margin-bottom: var(--ui-space-8);
+  border-radius: 50%; border: 1.5px solid var(--ui-line-strong); background: var(--ui-surface);
+  display: grid; place-items: center;
+  transition: border-color var(--ui-dur-fast) var(--ui-ease-standard), background-color var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-candidate-chips .rp-cand-check::after {
+  content: ''; width: 9px; height: 5px; opacity: 0;
+  border-left: 2px solid #fff; border-bottom: 2px solid #fff;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.rp-candidate-chips .rp-cand-check.on { border-color: var(--ui-primary); background: var(--ui-primary); }
+.rp-candidate-chips .rp-cand-check.on::after { opacity: 1; }
+.rp-candidate-chips .rp-cand.picked { border-color: var(--ui-primary); background: color-mix(in srgb, var(--ui-primary) 8%, var(--ui-surface)); box-shadow: 0 0 0 1px var(--ui-primary) inset; }
+.rp-candidate-chips .rp-cand.picked .rp-cand-name { color: var(--ui-primary-strong); }
+.rp-candidate-chips .rp-cand.multi { min-height: 76px; }
+.rp-candidate-chips .rp-cand.multi:hover { transform: none; }
+/* 底部批量操作条：压在胶囊底栏之上 */
+.rp-batchbar {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--ui-space-12) + 64px + var(--ui-space-8) + env(safe-area-inset-bottom));
+  z-index: calc(var(--ui-z-tabbar) + 1);
+  width: min(calc(100vw - 24px), 560px);
+  display: flex; flex-direction: column; gap: var(--ui-space-8);
+  padding: var(--ui-space-12);
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface); box-shadow: var(--ui-shadow-md);
+}
+.rp-batch-head { display: flex; align-items: center; gap: var(--ui-space-8); }
+.rp-batch-count { margin-right: auto; font-size: var(--ui-fs-sm); font-weight: 700; color: var(--ui-ink); }
+.rp-batch-link { border: 0; background: none; padding: var(--ui-space-4) var(--ui-space-12); border-radius: var(--ui-radius-full); font-family: inherit; font-size: var(--ui-fs-caption); font-weight: 700; color: var(--ui-primary-strong); cursor: pointer; }
+.rp-batch-link:active { background: var(--ui-primary-soft); }
+.rp-batch-ops { display: flex; gap: var(--ui-space-4); overflow-x: auto; }
+.rp-batch-op {
+  flex: 1 0 auto; min-height: 36px; padding: 0 var(--ui-space-8);
+  border: 1px solid var(--ui-line-strong); border-radius: var(--ui-radius-full);
+  background: var(--ui-surface); color: var(--ui-ink-2);
+  font-family: inherit; font-size: var(--ui-fs-caption); font-weight: 700; white-space: nowrap; cursor: pointer;
+}
+.rp-batch-op:disabled { opacity: .42; cursor: not-allowed; }
+.rp-batch-op.is-warn { color: var(--ui-alert-ink); border-color: color-mix(in srgb, var(--ui-alert) 40%, var(--ui-line)); }
+.rp-batch-op.is-arm { border-color: transparent; background: var(--ui-alert); color: #fff; }
+/* 多选态下给底部批量操作条留出空间，避免最后一行卡片被压住 */
+.rp-multi-on .sc-wrap { padding-bottom: calc(var(--ui-space-40) * 2 + 200px); }
+/* 多选态下提示条抬到批量操作条上方，避免互相遮挡 */
+.rp-multi-on .rp-toast { bottom: calc(var(--ui-space-12) + 64px + var(--ui-space-8) + 108px + var(--ui-space-12) + env(safe-area-inset-bottom)); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
@@ -1674,6 +1779,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         <button type="button" data-mode="decide" role="tab" aria-selected="false">选择困难</button>
         <button type="button" data-mode="coin" role="tab" aria-selected="false">抛硬币</button>
         <button type="button" data-mode="dice" role="tab" aria-selected="false">摇骰子</button>
+        <button type="button" data-mode="shuffle" role="tab" aria-selected="false" title="随机排序：打乱名单顺序">随机排序</button>
+        <button type="button" data-mode="group" role="tab" aria-selected="false" title="随机分组：把名单均匀分成若干组">随机分组</button>
       </div>
       <div class="rp-display-wrap">
         <span class="sc-badge" id="stageBadge">候选 10 项</span>
@@ -1701,6 +1808,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         <p class="rp-stage-tip" id="stageTip">点击下方按钮开始抽取</p>
         <p class="rp-stage-ratio hidden" id="stageRatio"></p>
         <div class="sc-chips rp-winners hidden" id="winners"></div>
+        <div class="rp-stage-out hidden" id="stageOut" aria-live="polite"></div>
+      </div>
+      <div class="rp-groups-row hidden" id="groupsRow">
+        <span>分成</span>
+        <div class="rp-stepper rp-stepper-sm" role="group" aria-label="分组数量">
+          <button class="rp-step-btn" id="groups-minus" type="button" aria-label="减少组数">−</button>
+          <input class="rp-step-input" id="groups" type="number" inputmode="numeric" min="2" max="50" value="3" aria-label="分组数量">
+          <button class="rp-step-btn plus" id="groups-plus" type="button" aria-label="增加组数">+</button>
+        </div>
+        <span>组</span>
       </div>
       <div class="rp-actions">
         <button class="sc-btn-primary rp-main" id="btnGo" type="button">开始抽取</button>
@@ -1712,119 +1829,30 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         </div>
       </div>
       <div class="rp-cred hidden" id="credBox">
-        <div class="rp-cred-head"><b>公信力凭证</b><span class="sc-badge" id="credVerify">待生成</span></div>
-        <div class="rp-cred-sum" id="credSum"></div>
-        <p class="rp-cred-copy">结果在动画前由 crypto 确定并锁定，动画仅为呈现，凭证证明结果未被事后替换。</p>
-        <p class="rp-cred-limit" id="credLimit">能证明：名单、规则与结果序列未被事后改写；不能证明：设备未被篡改或线下名单录入无误。</p>
-        <div class="rp-tools rp-cred-tools">
-          <button class="sc-btn-ghost rp-mini-btn" id="btnCopyCred" type="button">复制凭证</button>
-          <button class="sc-btn-ghost rp-mini-btn" id="btnDistCheck" type="button">随机性自检 10,000 次</button>
+        <button class="rp-cred-head" id="credToggle" type="button" aria-expanded="false" aria-controls="credBody">
+          <b>公信力凭证</b>
+          <span class="rp-cred-head-r"><span class="sc-badge" id="credVerify">待生成</span><svg class="rp-fold-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+        </button>
+        <div class="rp-cred-body hidden" id="credBody">
+          <div class="rp-cred-sum" id="credSum"></div>
+          <p class="rp-cred-copy">结果在动画前由 crypto 确定并锁定，动画仅为呈现，凭证证明结果未被事后替换。</p>
+          <p class="rp-cred-limit" id="credLimit">能证明：名单、规则与结果序列未被事后改写；不能证明：设备未被篡改或线下名单录入无误。</p>
+          <div class="rp-tools rp-cred-tools">
+            <button class="sc-btn-ghost rp-mini-btn" id="btnCopyCred" type="button">复制凭证</button>
+            <button class="sc-btn-ghost rp-mini-btn" id="btnDistCheck" type="button">随机性自检 10,000 次</button>
+          </div>
+          <div class="rp-dist" id="distOut" hidden></div>
         </div>
-        <div class="rp-dist" id="distOut" hidden></div>
       </div>
     </section>
 
-    <section class="sc-card rp-card-enter">
-      <b>抽取设置</b>
-      <p>调整数量与抽取规则</p>
-      <div class="rp-setting-list">
-        <div id="qtyBlock">
-          <div class="rp-setting rp-setting-qty">
-            <label for="qty">每次抽取数量</label>
-            <div class="rp-stepper" role="group" aria-label="每次抽取数量">
-              <button class="rp-step-btn" id="qty-minus" type="button" aria-label="减少抽取数量">−</button>
-              <input class="rp-step-input" id="qty" type="number" inputmode="numeric" min="1" max="99" value="1">
-              <button class="rp-step-btn plus" id="qty-plus" type="button" aria-label="增加抽取数量">+</button>
-            </div>
-          </div>
-          <div class="sc-chips rp-qty-presets" id="qtyPresets" role="group" aria-label="快速选择抽取数量">
-            <button class="sc-chip on" type="button" data-qty="1">1 个</button>
-            <button class="sc-chip" type="button" data-qty="2">2 个</button>
-            <button class="sc-chip" type="button" data-qty="3">3 个</button>
-            <button class="sc-chip" type="button" data-qty="5">5 个</button>
-            <button class="sc-chip" type="button" data-qty="10">10 个</button>
-          </div>
-        </div>
-        <div id="diceCountBlock" class="hidden">
-          <div class="rp-setting rp-setting-qty">
-            <label for="diceCount">骰子数量</label>
-            <div class="rp-stepper" role="group" aria-label="骰子数量">
-              <button class="rp-step-btn" id="diceCount-minus" type="button" aria-label="减少骰子数量">−</button>
-              <input class="rp-step-input" id="diceCount" type="number" inputmode="numeric" min="1" max="6" value="3">
-              <button class="rp-step-btn plus" id="diceCount-plus" type="button" aria-label="增加骰子数量">+</button>
-            </div>
-          </div>
-          <div class="sc-chips rp-qty-presets rp-dice-presets" id="dicePresets" role="group" aria-label="快速选择骰子数量">
-            <button class="sc-chip" type="button" data-qty="1" aria-label="1 颗骰子">1</button>
-            <button class="sc-chip" type="button" data-qty="2" aria-label="2 颗骰子">2</button>
-            <button class="sc-chip" type="button" data-qty="3" aria-label="3 颗骰子">3</button>
-            <button class="sc-chip" type="button" data-qty="4" aria-label="4 颗骰子">4</button>
-            <button class="sc-chip" type="button" data-qty="5" aria-label="5 颗骰子">5</button>
-            <button class="sc-chip" type="button" data-qty="6" aria-label="6 颗骰子">6</button>
-          </div>
-        </div>
-        <div class="rp-setting" id="noRepeatRow">
-          <span>抽过的不再抽</span>
-          <button class="sc-switch" id="swNoRepeat" type="button" role="switch" aria-checked="true" aria-label="抽过的不再抽"></button>
-        </div>
-        <div class="rp-setting hidden" id="tagCapRow">
-          <span>每个标签最多</span>
-          <div class="rp-tagcap-ctrl">
-            <div class="rp-stepper rp-stepper-sm" role="group" aria-label="每个标签最多抽取人数">
-              <button class="rp-step-btn" id="tagCap-minus" type="button" aria-label="减少每个标签上限">−</button>
-              <input class="rp-step-input" id="tagCap" type="number" inputmode="numeric" min="1" max="99" value="99" aria-label="每个标签最多抽取人数" title="99 表示不限">
-              <button class="rp-step-btn plus" id="tagCap-plus" type="button" aria-label="增加每个标签上限">+</button>
-            </div>
-            <span class="rp-tagcap-unit" aria-hidden="true">人</span>
-          </div>
-        </div>
-        <div class="rp-setting" id="prizeRow">
-          <span>奖项层级</span>
-          <button class="sc-btn-ghost rp-mini-btn" id="btnPrize" type="button">未设置</button>
-        </div>
-        <div class="rp-setting hidden" id="prizePickRow">
-          <span>本次抽</span>
-          <button class="rp-prize-pick" id="prizePickBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pickScrim" aria-label="选择本次抽取的奖项">
-            <span class="rp-prize-pick-label" id="prizePickLabel">自动</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-        </div>
-        <button class="rp-fold" id="btnPrefs" type="button" aria-expanded="false" aria-controls="prefsPanel">
-          <span>偏好设置</span>
-          <svg class="rp-fold-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="rp-prefs hidden" id="prefsPanel">
-          <div class="rp-setting">
-            <span>音效</span>
-            <button class="sc-switch" id="swSound" type="button" role="switch" aria-checked="true" aria-label="音效"></button>
-          </div>
-          <div class="rp-setting">
-            <span>彩带特效</span>
-            <button class="sc-switch" id="swConfetti" type="button" role="switch" aria-checked="true" aria-label="彩带特效"></button>
-          </div>
-          <div class="rp-setting">
-            <span>语音播报中奖</span>
-            <button class="sc-switch" id="swVoice" type="button" role="switch" aria-checked="false" aria-label="语音播报中奖"></button>
-          </div>
-          <div class="rp-setting">
-            <span>自动保存名单</span>
-            <button class="sc-switch" id="swSave" type="button" role="switch" aria-checked="true" aria-label="自动保存名单"></button>
-          </div>
-          <div class="rp-setting">
-            <span>本机快照 / 备份</span>
-            <div class="rp-tools rp-store-tools">
-              <button class="sc-btn-ghost rp-mini-btn" id="btnSnapSave" type="button">存快照</button>
-              <button class="sc-btn-ghost rp-mini-btn" id="btnSnapRestore" type="button">恢复快照</button>
-              <button class="sc-btn-ghost rp-mini-btn" id="btnStoreBackup" type="button">导出备份</button>
-            </div>
-          </div>
-          <div class="rp-setting hidden" id="installRow">
-            <span>安装到桌面</span>
-            <button class="sc-btn-ghost rp-mini-btn" id="btnInstall" type="button">安装</button>
-          </div>
-        </div>
-      </div>
-    </section>
+    <button class="sc-card rp-summary rp-card-enter" id="btnOpenSet" type="button" aria-haspopup="dialog" aria-controls="setScrim">
+      <span class="rp-summary-main">
+        <b>抽取设置</b>
+        <span class="rp-summary-sub" id="setSummary">每次 1 个 · 抽过不再抽</span>
+      </span>
+      <svg class="rp-summary-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
 
     <div class="sc-banner rp-card-enter">
       <span id="listHint">当前名单 10 项，可在「名单」页编辑</span>
@@ -1850,7 +1878,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <div class="rp-list-head">
         <span>候选项</span><span class="sc-badge" id="countBadge">0 项</span>
       </div>
-      <div class="rp-cand-tip">点候选项卡片可直接切换缺席、调权重；移除需二次确认</div>
+      <div class="rp-cand-tip">点卡片展开缺席与权重；<b>长按卡片进入多选</b>，可批量缺席、返场、调权重或移除</div>
       <input class="sc-input rp-chip-search" id="chipSearch" type="search" placeholder="搜索候选项" aria-label="搜索候选项" autocomplete="off">
       <div class="rp-candidate-chips rp-cards" id="chips"></div>
       <div class="rp-virtual hidden" id="virtualWrap">
@@ -1872,21 +1900,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       </div>
     </section>
 
-    <section class="sc-card rp-card-enter">
-      <b>随机列表</b>
-      <p>打乱名单，或把名单均匀分成若干组</p>
-      <div class="rp-tools">
-        <button class="sc-btn-ghost" id="btnShuffle" type="button">生成随机列表</button>
-        <button class="sc-btn-ghost" id="btnGroup" type="button">随机分组</button>
-        <button class="sc-btn-ghost hidden" id="btnCopyOut" type="button">复制结果</button>
-        <div class="rp-stepper" role="group" aria-label="分组数量">
-          <button class="rp-step-btn" id="groups-minus" type="button" aria-label="减少组数">−</button>
-          <input class="rp-step-input" id="groups" type="number" inputmode="numeric" min="2" max="50" value="3" aria-label="分组数量">
-          <button class="rp-step-btn plus" id="groups-plus" type="button" aria-label="增加组数">+</button>
-        </div>
-      </div>
-    </section>
-    <div class="rp-output" id="output" hidden></div>
   </div>
 
   <!-- 记录页 -->
@@ -1954,6 +1967,21 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   <button type="button" id="btnStoreExport">导出备份</button>
 </div>
 
+<div class="rp-batchbar hidden" id="batchBar" role="region" aria-label="候选项批量操作">
+  <div class="rp-batch-head">
+    <span class="rp-batch-count" id="batchCount">已选 0 项</span>
+    <button class="rp-batch-link" id="batchAll" type="button">全选</button>
+    <button class="rp-batch-link" id="batchExit" type="button">完成</button>
+  </div>
+  <div class="rp-batch-ops">
+    <button class="rp-batch-op" type="button" data-batch="absent">缺席</button>
+    <button class="rp-batch-op" type="button" data-batch="back">返场</button>
+    <button class="rp-batch-op" type="button" data-batch="wminus">权重 −</button>
+    <button class="rp-batch-op" type="button" data-batch="wplus">权重 ＋</button>
+    <button class="rp-batch-op is-warn" type="button" data-batch="remove" id="batchRemove">移除</button>
+  </div>
+</div>
+
 <div class="rp-tabwrap">
   <nav class="sc-tabbar" id="tabbar" aria-label="主导航">
     <span class="sc-tab-ind" aria-hidden="true"></span>
@@ -2013,6 +2041,117 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <div class="rp-pick-list" id="pickList" role="listbox" aria-label="奖项选项"></div>
       <div class="rp-sheet-actions">
         <button class="sc-btn-ghost" id="btnPickClose" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="rp-scrim" id="setScrim" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="rp-sheet-wrap">
+    <div class="sc-sheet" id="setSheet">
+      <div class="sc-sheet-bar" aria-hidden="true"></div>
+      <h3 id="setTitle">抽取设置</h3>
+      <p>调整数量与抽取规则，改完点「完成」收起</p>
+    <div class="rp-setting-list">
+      <div id="qtyBlock">
+        <div class="rp-setting rp-setting-qty">
+          <label for="qty">每次抽取数量</label>
+          <div class="rp-stepper" role="group" aria-label="每次抽取数量">
+            <button class="rp-step-btn" id="qty-minus" type="button" aria-label="减少抽取数量">−</button>
+            <input class="rp-step-input" id="qty" type="number" inputmode="numeric" min="1" max="99" value="1">
+            <button class="rp-step-btn plus" id="qty-plus" type="button" aria-label="增加抽取数量">+</button>
+          </div>
+        </div>
+        <div class="sc-chips rp-qty-presets" id="qtyPresets" role="group" aria-label="快速选择抽取数量">
+          <button class="sc-chip on" type="button" data-qty="1">1 个</button>
+          <button class="sc-chip" type="button" data-qty="2">2 个</button>
+          <button class="sc-chip" type="button" data-qty="3">3 个</button>
+          <button class="sc-chip" type="button" data-qty="5">5 个</button>
+          <button class="sc-chip" type="button" data-qty="10">10 个</button>
+        </div>
+      </div>
+      <div id="diceCountBlock" class="hidden">
+        <div class="rp-setting rp-setting-qty">
+          <label for="diceCount">骰子数量</label>
+          <div class="rp-stepper" role="group" aria-label="骰子数量">
+            <button class="rp-step-btn" id="diceCount-minus" type="button" aria-label="减少骰子数量">−</button>
+            <input class="rp-step-input" id="diceCount" type="number" inputmode="numeric" min="1" max="6" value="3">
+            <button class="rp-step-btn plus" id="diceCount-plus" type="button" aria-label="增加骰子数量">+</button>
+          </div>
+        </div>
+        <div class="sc-chips rp-qty-presets rp-dice-presets" id="dicePresets" role="group" aria-label="快速选择骰子数量">
+          <button class="sc-chip" type="button" data-qty="1" aria-label="1 颗骰子">1</button>
+          <button class="sc-chip" type="button" data-qty="2" aria-label="2 颗骰子">2</button>
+          <button class="sc-chip" type="button" data-qty="3" aria-label="3 颗骰子">3</button>
+          <button class="sc-chip" type="button" data-qty="4" aria-label="4 颗骰子">4</button>
+          <button class="sc-chip" type="button" data-qty="5" aria-label="5 颗骰子">5</button>
+          <button class="sc-chip" type="button" data-qty="6" aria-label="6 颗骰子">6</button>
+        </div>
+      </div>
+      <div class="rp-setting" id="noRepeatRow">
+        <span>抽过的不再抽</span>
+        <button class="sc-switch" id="swNoRepeat" type="button" role="switch" aria-checked="true" aria-label="抽过的不再抽"></button>
+      </div>
+      <div class="rp-setting hidden" id="tagCapRow">
+        <span>每个标签最多</span>
+        <div class="rp-tagcap-ctrl">
+          <div class="rp-stepper rp-stepper-sm" role="group" aria-label="每个标签最多抽取人数">
+            <button class="rp-step-btn" id="tagCap-minus" type="button" aria-label="减少每个标签上限">−</button>
+            <input class="rp-step-input" id="tagCap" type="number" inputmode="numeric" min="1" max="99" value="99" aria-label="每个标签最多抽取人数" title="99 表示不限">
+            <button class="rp-step-btn plus" id="tagCap-plus" type="button" aria-label="增加每个标签上限">+</button>
+          </div>
+          <span class="rp-tagcap-unit" aria-hidden="true">人</span>
+        </div>
+      </div>
+      <div class="rp-setting" id="prizeRow">
+        <span>奖项层级</span>
+        <button class="sc-btn-ghost rp-mini-btn" id="btnPrize" type="button">未设置</button>
+      </div>
+      <div class="rp-setting hidden" id="prizePickRow">
+        <span>本次抽</span>
+        <button class="rp-prize-pick" id="prizePickBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="pickScrim" aria-label="选择本次抽取的奖项">
+          <span class="rp-prize-pick-label" id="prizePickLabel">自动</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+      <button class="rp-fold" id="btnPrefs" type="button" aria-expanded="false" aria-controls="prefsPanel">
+        <span>偏好设置</span>
+        <svg class="rp-fold-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="rp-prefs hidden" id="prefsPanel">
+        <div class="rp-setting">
+          <span>音效</span>
+          <button class="sc-switch" id="swSound" type="button" role="switch" aria-checked="true" aria-label="音效"></button>
+        </div>
+        <div class="rp-setting">
+          <span>彩带特效</span>
+          <button class="sc-switch" id="swConfetti" type="button" role="switch" aria-checked="true" aria-label="彩带特效"></button>
+        </div>
+        <div class="rp-setting">
+          <span>语音播报中奖</span>
+          <button class="sc-switch" id="swVoice" type="button" role="switch" aria-checked="false" aria-label="语音播报中奖"></button>
+        </div>
+        <div class="rp-setting">
+          <span>自动保存名单</span>
+          <button class="sc-switch" id="swSave" type="button" role="switch" aria-checked="true" aria-label="自动保存名单"></button>
+        </div>
+        <div class="rp-setting">
+          <span>本机快照 / 备份</span>
+          <div class="rp-tools rp-store-tools">
+            <button class="sc-btn-ghost rp-mini-btn" id="btnSnapSave" type="button">存快照</button>
+            <button class="sc-btn-ghost rp-mini-btn" id="btnSnapRestore" type="button">恢复快照</button>
+            <button class="sc-btn-ghost rp-mini-btn" id="btnStoreBackup" type="button">导出备份</button>
+          </div>
+        </div>
+        <div class="rp-setting hidden" id="installRow">
+          <span>安装到桌面</span>
+          <button class="sc-btn-ghost rp-mini-btn" id="btnInstall" type="button">安装</button>
+        </div>
+      </div>
+    </div>
+      <div class="rp-sheet-actions">
+        <button class="sc-btn-primary" id="btnSetDone" type="button">完成</button>
       </div>
     </div>
   </div>
@@ -2470,7 +2609,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     dice:{ count:3, phase:'idle', values:[], sum:0 },
     lastResult:null, lastText:'', history:[], histFilter:'all', histFold:{},
     prizes:[], prizeLeft:[], prizeIdx:0, prizeSel:'auto', filter:'',
-    selKey:null, armKey:null, armTimer:null
+    selKey:null, armKey:null, armTimer:null,
+    multi:false, multiSel:new Set(), lpTimer:null, lpGuard:0, armBatch:false, armBatchTimer:null
   };
 
   /* ---------- 名单（统一走 RP.Roster 清洗管线） ---------- */
@@ -2518,6 +2658,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     state.entries = cleaned.entries;
     state.keys = state.entries.map(e=>e.key);
     state.items = state.entries.map(e=>e.name);
+    if(state.multi){
+      const aliveKeys = new Set(state.keys);
+      state.multiSel.forEach(k=>{ if(!aliveKeys.has(k)) state.multiSel.delete(k); });
+    }
     if(resetPool){ state.pool = state.items.slice(); state.drawn.clear(); state.drawnKeys.clear(); state._frozen = null; }
     else{
       // 只增补新项：已抽走的项按规范化唯一键记录，编辑名单不会让它们回到池里
@@ -2594,25 +2738,34 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       return;
     }
     const MAXC = 60;
+    const multiMode = state.multi;
     const list = hit.slice(0, MAXC).map(e=>{
-      const x = e.name, used = isUsed(e), absent = isAbsent(e), selected = state.selKey === e.key;
-      const armRemove = state.armKey === e.key;
+      const x = e.name, used = isUsed(e), absent = isAbsent(e);
+      const picked = multiMode && state.multiSel.has(e.key);
+      const selected = !multiMode && state.selKey === e.key;
+      const armRemove = !multiMode && state.armKey === e.key;
       const wTag = e.weight > 1 ? '<span class="rp-chip-w" aria-hidden="true">×'+e.weight+'</span>' : '';
       const tTag = e.tag ? '<span class="rp-chip-t" aria-hidden="true">'+esc(e.tag)+'</span>' : '';
       const aTag = absent ? '<span class="rp-chip-a" aria-hidden="true">缺席</span>' : '';
-      const cls = ['rp-cand', used?'used':'', absent?'absent':'', selected?'sel':''].filter(Boolean).join(' ');
+      const cls = ['rp-cand', used?'used':'', absent?'absent':'', selected?'sel':'', picked?'picked':'', multiMode?'multi':''].filter(Boolean).join(' ');
       const ops = selected ? '<span class="rp-cand-ops">'
         + '<button type="button" class="rp-cand-op'+(absent?' on':'')+'" data-abs-key="'+esc(e.key)+'">'+(absent?'返场':'缺席')+'</button>'
         + '<button type="button" class="rp-cand-op'+(armRemove?' is-arm':'')+'" data-rm-arm="'+esc(e.key)+'">'+(armRemove?'确认移除':'移除')+'</button>'
         + '<span class="rp-wstep"><button type="button" class="rp-cand-op" data-wstep="-1" data-wkey="'+esc(e.key)+'" aria-label="减少'+esc(x)+'权重">−</button><b>×'+e.weight+'</b><button type="button" class="rp-cand-op" data-wstep="1" data-wkey="'+esc(e.key)+'" aria-label="增加'+esc(x)+'权重">+</button></span>'
         + '</span>' : '';
-      return '<div class="'+cls+'" data-sel="'+esc(e.key)+'" tabindex="0" role="group" aria-label="'+esc(x)+(e.tag?'，标签 '+esc(e.tag):'')+(e.weight>1?'，权重 '+e.weight:'')+(absent?'，缺席':'')+'">'
-        + '<button type="button" class="rp-chip-remove'+(armRemove?' is-arm':'')+'" data-rm="'+esc(e.key)+'" aria-label="'+(armRemove?'确认移除 ':'移除 ')+esc(x)+'">'+(armRemove?'确认?':'×')+'</button>'
+      const lead = multiMode
+        ? '<span class="rp-cand-check'+(picked?' on':'')+'" aria-hidden="true"></span>'
+        : '<button type="button" class="rp-chip-remove'+(armRemove?' is-arm':'')+'" data-rm="'+esc(e.key)+'" aria-label="'+(armRemove?'确认移除 ':'移除 ')+esc(x)+'">'+(armRemove?'确认?':'×')+'</button>';
+      const roleAttr = multiMode ? ' role="checkbox" aria-checked="'+(picked?'true':'false')+'"' : ' role="group"';
+      return '<div class="'+cls+'" data-sel="'+esc(e.key)+'" tabindex="0"'+roleAttr+' aria-label="'+esc(x)
+        + (e.tag?'，标签 '+esc(e.tag):'')+(e.weight>1?'，权重 '+e.weight:'')+(absent?'，缺席':'')+(multiMode?(picked?'，已勾选':'，未勾选'):'')+'">'
+        + lead
         + '<span class="rp-cand-top"><span class="rp-cand-name">'+esc(x)+'</span><i class="rp-cand-dot" aria-hidden="true"></i></span>'
         + '<span class="rp-cand-foot">'+tTag+wTag+aTag+'</span>' + ops + '</div>';
     }).join('');
     box.innerHTML = (list || '<span class="rp-cand-more">没有匹配「'+esc(q)+'」的候选项</span>')
       + (hit.length > MAXC ? '<span class="rp-cand-more">其余 '+(hit.length-MAXC)+' 项请搜索查看</span>' : '');
+    syncBatchBar();
   }
   // 候选项卡片直接操作：缺席切换 / 权重微调 / 移除二次确认（与缺席面板共用同一状态与审计）
   function setAbsent(key, on){
@@ -2664,6 +2817,17 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   function handleCandAction(e){
     const tp = e.target.closest('[data-tpl-inline]');
     if(tp){ applyTemplate(tp.dataset.tplInline); return; }
+    if(state.multi){
+      // 长按松手后的那次 click 直接吞掉，避免刚勾上又被切掉
+      if(state.lpGuard && Date.now() - state.lpGuard < 380) return;
+      const c0 = e.target.closest('[data-sel]');
+      if(c0){
+        const k = c0.dataset.sel;
+        if(state.multiSel.has(k)) state.multiSel.delete(k); else state.multiSel.add(k);
+        renderChips();
+      }
+      return;
+    }
     const abs = e.target.closest('[data-abs-key]');
     if(abs){ setAbsent(abs.dataset.absKey, !state.absentKeys.has(abs.dataset.absKey)); return; }
     const w = e.target.closest('[data-wstep]');
@@ -2674,6 +2838,109 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(rm){ armRemove(rm.dataset.rm); return; }
     const c = e.target.closest('[data-sel]');
     if(c){ state.selKey = state.selKey === c.dataset.sel ? null : c.dataset.sel; state.armKey = null; renderChips(); }
+  }
+
+  /* ---------- 候选项多选（长按卡片进入）与批量操作 ---------- */
+  function filteredEntries(){
+    const q = String(state.filter || '').trim().toLowerCase();
+    return q ? state.entries.filter(e=>e.name.toLowerCase().includes(q) || (e.tag && e.tag.toLowerCase().includes(q))) : state.entries;
+  }
+  function batchKeys(){ return Array.from(state.multiSel).filter(k=>state.keys.indexOf(k) >= 0); }
+  function enterMulti(key){
+    if(state.entries.length > 200){ toast('大名单为虚拟列表，请用搜索定位后单项处理'); return; }
+    state.multi = true;
+    state.multiSel = new Set(key ? [key] : []);
+    state.selKey = null; state.armKey = null; state.armBatch = false;
+    clearTimeout(state.armBatchTimer);
+    renderChips();
+    toast('已进入多选：点卡片增减，底部批量处理');
+  }
+  function exitMulti(){
+    if(!state.multi) return;
+    clearTimeout(state.armBatchTimer);
+    state.multi = false; state.multiSel.clear(); state.armBatch = false;
+    renderChips();
+  }
+  function syncBatchBar(){
+    const bar = $('batchBar');
+    if(!bar) return;
+    bar.classList.toggle('hidden', !state.multi);
+    document.body.classList.toggle('rp-multi-on', state.multi);
+    if(!state.multi) return;
+    const n = state.multiSel.size;
+    $('batchCount').textContent = '已选 ' + n + ' 项';
+    const vis = filteredEntries();
+    const allOn = vis.length > 0 && vis.every(e=>state.multiSel.has(e.key));
+    $('batchAll').textContent = allOn ? '清空选择' : '全选';
+    bar.querySelectorAll('[data-batch]').forEach(b=>{ b.disabled = !n; });
+    if(!state.armBatch){ $('batchRemove').textContent = '移除'; $('batchRemove').classList.remove('is-arm'); }
+  }
+  function resetBatchArm(){
+    clearTimeout(state.armBatchTimer);
+    state.armBatch = false;
+    const b = $('batchRemove');
+    if(b){ b.classList.remove('is-arm'); b.textContent = '移除'; }
+  }
+  function batchAbsent(on){
+    const ks = batchKeys();
+    if(!ks.length){ toast('先选候选项'); return; }
+    ks.forEach(k=> on ? state.absentKeys.add(k) : state.absentKeys.delete(k));
+    saveLockState(); refreshList(false);
+    const hash = effectiveRosterHash();
+    RP.Audit.appendEvent({ id:'A-'+Date.now(), type:'ABSENT', ts:Date.now(), absentCount:state.absentKeys.size, rosterHash:hash });
+    toast((on ? '已标记缺席 ' : '已恢复返场 ') + ks.length + ' 项，有效名单指纹 ' + hash.slice(0,10) + '…');
+  }
+  function batchWeight(delta){
+    if(state.locked){ toast('名单已锁定，请先解锁后再改权重'); return; }
+    const ks = batchKeys();
+    if(!ks.length){ toast('先选候选项'); return; }
+    const set = new Set(ks);
+    const wmap = new Map(state.entries.map(e=>[e.key, e.weight]));
+    let changed = 0, hitLimit = 0;
+    const lines = parseList($('input').value).map(raw=>{
+      const p = weightOf(raw);
+      const h = p.name.indexOf('#');
+      const nm = h > 0 ? p.name.slice(0,h) : p.name;
+      const tg = h > 0 ? p.name.slice(h+1) : '';
+      const key = RP.Roster.keyOf(nm, tg);
+      if(!set.has(key)) return raw;
+      const cur = wmap.get(key) || 1;
+      const nw = Math.max(1, Math.min(99, cur + delta));
+      if(nw === cur){ hitLimit++; return raw; }
+      changed++;
+      const base = raw.replace(/\s*[*×]\s*\d{1,2}$/, '').trim();
+      return nw > 1 ? base + ' *' + nw : base;
+    });
+    if(!changed){ toast(hitLimit ? (delta > 0 ? '权重已是上限 99' : '权重已是下限 1') : '权重未变化'); return; }
+    $('input').value = lines.join('\n');
+    refreshList(false);
+    toast('已调整 ' + changed + ' 项权重 ' + (delta > 0 ? '+1' : '−1') + (hitLimit ? '（' + hitLimit + ' 项已到边界）' : ''));
+  }
+  function batchRemove(){
+    if(state.locked){ toast('名单已锁定，请先解锁后再移除'); return; }
+    const ks = batchKeys();
+    if(!ks.length){ toast('先选候选项'); return; }
+    if(!state.armBatch){
+      state.armBatch = true;
+      $('batchRemove').textContent = '确认移除 ' + ks.length + ' 项';
+      $('batchRemove').classList.add('is-arm');
+      clearTimeout(state.armBatchTimer);
+      state.armBatchTimer = setTimeout(resetBatchArm, 3000);
+      toast('再点一次「确认移除」才会删除这 ' + ks.length + ' 项');
+      return;
+    }
+    resetBatchArm();
+    const set = new Set(ks);
+    $('input').value = parseList($('input').value).filter(raw=>{
+      const p = weightOf(raw), h = p.name.indexOf('#');
+      const nm = h > 0 ? p.name.slice(0,h) : p.name;
+      const tg = h > 0 ? p.name.slice(h+1) : '';
+      return !set.has(RP.Roster.keyOf(nm, tg));
+    }).join('\n');
+    state.multiSel.clear();
+    refreshList(false);
+    if(!state.items.length) exitMulti();
+    toast('已移除 ' + ks.length + ' 项');
   }
 
   /* ---------- 音效（Web Audio 合成） ---------- */
@@ -2778,7 +3045,28 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('prizeRow').classList.toggle('hidden', !lottery);
     $('prizePickRow').classList.toggle('hidden', !(lottery && state.prizes.length));
   }
+  // 抽取设置摘要条：把设置卡折成一行，具体项在抽屉里改
+  function syncSetSummary(){
+    const el = $('setSummary');
+    if(!el) return;
+    const m = state.mode;
+    let txt;
+    if(m==='coin') txt = '抛硬币 · 正反面累计';
+    else if(m==='dice') txt = '骰子 ' + (parseInt($('diceCount').value,10)||3) + ' 颗 · 点数合计';
+    else if(m==='shuffle') txt = '打乱当前名单顺序';
+    else if(m==='group') txt = '分成 ' + (parseInt($('groups').value,10)||3) + ' 组';
+    else{
+      const qty = parseInt($('qty').value,10) || 1;
+      const rep = $('swNoRepeat').getAttribute('aria-checked')==='true';
+      txt = '每次 ' + qty + ' 个 · ' + (m==='lottery' ? (rep ? '抽过不再抽' : '可重复抽中') : '从名单选 1 个');
+      if(m==='lottery' && state.prizes.length) txt += ' · 奖项 ' + state.prizes.length + ' 档';
+      if(m==='lottery' && state.entries.some(e=>e.tag) && (parseInt($('tagCap').value,10)||99) < 99) txt += ' · 每标签≤' + (parseInt($('tagCap').value,10)||99);
+    }
+    el.textContent = txt;
+  }
+
   function updateHint(){
+    syncSetSummary();
     if(state.mode==='coin'){
       const c = state.coin;
       $('stageBadge').textContent = c.n ? ('正面 '+c.heads+' · 反面 '+c.tails) : '等待开抛';
@@ -2857,6 +3145,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   function setView(v){
     if(state.rolling) return;
     clearFx();
+    if(v !== 'list' && state.multi) exitMulti();
     state.view = v;
     $('tabbar').querySelectorAll('button').forEach(b=>{
       const on = b.dataset.view===v;
@@ -2888,17 +3177,23 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     placeSegPill(true);
     const isCoin = m==='coin';
     const isDice = m==='dice';
+    const isShuffle = m==='shuffle';
+    const isGroup = m==='group';
+    const isListOut = isShuffle || isGroup;
     $('coinScene').classList.toggle('hidden', !isCoin);
     $('diceScene').classList.toggle('hidden', !isDice);
-    $('qtyBlock').classList.toggle('hidden', isCoin || isDice);
+    $('qtyBlock').classList.toggle('hidden', isCoin || isDice || isListOut);
     $('diceCountBlock').classList.toggle('hidden', !isDice);
-    $('noRepeatRow').classList.toggle('hidden', isCoin || isDice);
+    $('noRepeatRow').classList.toggle('hidden', isCoin || isDice || isListOut);
+    $('groupsRow').classList.toggle('hidden', !isGroup);
     syncModeRows();
     setStepper('qty', 1, false, true);
+    clearStageOut();
     $('stageBadge').className = 'sc-badge';
     $('winners').classList.add('hidden');
     $('btnAgain').classList.add('hidden');
     $('btnCopy').classList.add('hidden');
+    $('display').classList.remove('hidden');
     state.lastAction = null;
     syncUndo();
     if(isCoin){
@@ -2910,6 +3205,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       setDisplay('');
     }else if(isDice){
       resetDiceIdle();
+    }else if(isListOut){
+      $('btnGo').disabled = false;
+      $('btnGo').textContent = isGroup ? '开始分组' : '打乱顺序';
+      $('stageTip').textContent = isGroup ? '把名单均匀分成几组，先在上方设好组数' : '把当前名单的顺序随机打乱';
+      setDisplay('准备开始');
     }else{
       $('btnGo').disabled = false;
       $('btnGo').textContent = m==='decide' ? '帮我决定' : '开始抽取';
@@ -2947,6 +3247,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         c.disabled = lock;
       });
     }
+    if(id === 'qty' || id === 'groups' || id === 'diceCount') syncSetSummary();
   }
   function setStepper(id, v, animate, quiet){
     const cfg = STEPPERS[id];
@@ -3589,22 +3890,33 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     toast('已撤销上一次');
   }
 
-  /* ---------- 随机列表 / 分组 ---------- */
-  function renderOutput(rows, title){
-    const out = $('output');
-    out.innerHTML = '<div class="sc-list" aria-label="'+esc(title)+'">' + rows + '</div>';
+  /* ---------- 随机排序 / 随机分组（抽取页模式，结果直接落在舞台展示区） ---------- */
+  function clearStageOut(){
+    const out = $('stageOut');
+    if(!out) return;
+    out.classList.add('hidden');
+    out.innerHTML = '';
+  }
+  function renderStageOut(rows, label){
+    const out = $('stageOut');
+    out.innerHTML = '<div class="sc-list" aria-label="'+esc(label)+'">' + rows + '</div>';
     out.classList.remove('hidden');
-    $('btnCopyOut').classList.remove('hidden');
-    if(!reduceMotion()) gsap.from('#output .sc-row',{y:8,opacity:0,duration:.3,stagger:.03,ease:'power2.out'});
+    $('display').classList.add('hidden');
+    if(!reduceMotion()) gsap.from('#stageOut .sc-row',{y:8,opacity:0,duration:.3,stagger:.03,ease:'power2.out'});
   }
   function doShuffle(){
     if(!state.items.length){ toast('请先输入候选名单'); return; }
     const ordered = shuffle(state.items);
     state.lastResult = ordered; state.lastText = ordered.join('\n');
-    renderOutput(ordered.map((x,i)=>
+    renderStageOut(ordered.map((x,i)=>
       '<div class="sc-row"><span class="rp-out-idx">'+(i+1)+'.</span><span class="sc-r-txt">'+esc(x)+'</span></div>'
-    ).join(''), '随机列表');
-    toast('已生成随机列表');
+    ).join(''), '随机排序');
+    $('stageBadge').textContent = '已打乱 ' + ordered.length + ' 项';
+    $('stageTip').textContent = '顺序由 crypto 随机源打乱，可复制或再打乱一次';
+    $('btnGo').textContent = '再打乱一次';
+    $('btnCopy').classList.remove('hidden');
+    $('btnAgain').classList.add('hidden');
+    toast('已打乱顺序');
     addHistory(ordered,'随机列表');
   }
   function doGroup(){
@@ -3615,10 +3927,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     shuffled.forEach((x,i)=>groups[i%g].push(x));
     state.lastResult = groups;
     state.lastText = groups.map((arr,i)=>'第'+(i+1)+'组：'+arr.join('、')).join('\n');
-    renderOutput(groups.map((arr,i)=>
+    renderStageOut(groups.map((arr,i)=>
       '<div class="sc-row"><span class="sc-r-txt"><span class="rp-group-title">第 '+(i+1)+' 组</span><small>'+(arr.length ? arr.map(esc).join('、') : '空组')+'</small></span></div>'
     ).join(''), '随机分组');
-    toast('已分成 '+g+' 组');
+    const sizes = groups.map(a=>a.length).join(' / ');
+    $('stageBadge').textContent = '已分成 ' + g + ' 组';
+    $('stageTip').textContent = '各组人数 ' + sizes + '，点上方步进器改组数后再分一次';
+    $('btnGo').textContent = '再分一次';
+    $('btnCopy').classList.remove('hidden');
+    $('btnAgain').classList.add('hidden');
+    toast('已分成 ' + g + ' 组');
     addHistory([groups.map((arr,i)=>'第'+(i+1)+'组（'+arr.length+'人）：'+arr.join('、')).join('；')],'随机分组');
   }
 
@@ -3696,6 +4014,23 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('scrim').classList.remove('open');
     $('sheet').parentNode.classList.remove('open');
     if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  /* ---------- 抽取设置抽屉（原「抽取设置」卡片收进底部弹层） ---------- */
+  let setFocus = null;
+  function openSet(){
+    setFocus = document.activeElement;
+    syncSetSummary();
+    $('setScrim').classList.add('open');
+    $('setSheet').parentNode.classList.add('open');
+    const first = $('setSheet').querySelector('button:not([disabled]), input:not([disabled])');
+    if(first) first.focus();
+  }
+  function closeSet(){
+    $('setScrim').classList.remove('open');
+    $('setSheet').parentNode.classList.remove('open');
+    syncSetSummary();
+    if(setFocus && setFocus.focus) setFocus.focus();
   }
 
   /* ---------- 主题 / 大字 / 顶栏胶囊 ---------- */
@@ -4058,8 +4393,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     r.readAsText(f, 'utf-8'); e.target.value = '';
   });
   const onMainAction = () => {
+    if(state.rolling) return;
     if(state.mode==='coin') flipCoin();
     else if(state.mode==='dice') diceAction();
+    else if(state.mode==='shuffle') doShuffle();
+    else if(state.mode==='group') doGroup();
     else startDraw();
   };
   $('btnGo').addEventListener('click', onMainAction);
@@ -4085,7 +4423,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     }
   }
   $('btnCopy').addEventListener('click',()=>{ if(state.lastText) copyText(state.lastText); });
-  $('btnCopyOut').addEventListener('click',()=>{ if(state.lastText) copyText(state.lastText); });
   $('btnUndo').addEventListener('click',undoLast);
   $('btnGoList').addEventListener('click',()=>setView('list'));
 
@@ -4098,7 +4435,68 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   $('chips').addEventListener('keydown', e=>{
     if(e.key !== 'Enter' && e.key !== ' ') return;
     const c = e.target.closest('[data-sel]'); if(!c) return;
-    e.preventDefault(); state.selKey = state.selKey === c.dataset.sel ? null : c.dataset.sel; renderChips();
+    e.preventDefault();
+    if(state.multi){
+      const k = c.dataset.sel;
+      if(state.multiSel.has(k)) state.multiSel.delete(k); else state.multiSel.add(k);
+      renderChips();
+      return;
+    }
+    state.selKey = state.selKey === c.dataset.sel ? null : c.dataset.sel; renderChips();
+  });
+  // 长按候选项卡片进入多选：Pointer Events 统一鼠标 / 触屏，按下 420ms 内移动不超过 10px 才算长按
+  let lpStart = null;
+  $('chips').addEventListener('pointerdown', e=>{
+    if(state.multi || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const c = e.target.closest('[data-sel]'); if(!c) return;
+    if(e.target.closest('button')) return;   // 卡片上的「×」等按钮不触发长按
+    const key = c.dataset.sel;
+    lpStart = { key, x:e.clientX, y:e.clientY };
+    clearTimeout(state.lpTimer);
+    state.lpTimer = setTimeout(()=>{
+      state.lpTimer = null;
+      if(!lpStart) return;
+      const k = lpStart.key; lpStart = null;
+      state.lpGuard = Date.now();
+      if(navigator.vibrate){ try{ navigator.vibrate(12); }catch(_){} }
+      enterMulti(k);
+    }, 420);
+  });
+  const cancelLp = e => {
+    if(!state.lpTimer || !lpStart) return;
+    if(e && e.type === 'pointermove' && Math.hypot(e.clientX - lpStart.x, e.clientY - lpStart.y) < 10) return;
+    clearTimeout(state.lpTimer); state.lpTimer = null; lpStart = null;
+  };
+  document.addEventListener('pointermove', cancelLp, { passive:true });
+  document.addEventListener('pointerup', cancelLp);
+  document.addEventListener('pointercancel', cancelLp);
+  $('chips').addEventListener('contextmenu', e=>{ if(e.target.closest('[data-sel]')) e.preventDefault(); });
+  // 批量操作条
+  $('batchExit').addEventListener('click', exitMulti);
+  $('batchAll').addEventListener('click', ()=>{
+    const vis = filteredEntries();
+    if(!vis.length){ toast('当前没有可选的候选项'); return; }
+    const allOn = vis.every(e=>state.multiSel.has(e.key));
+    if(allOn) state.multiSel.clear(); else vis.forEach(e=>state.multiSel.add(e.key));
+    renderChips();
+  });
+  $('batchBar').addEventListener('click', e=>{
+    const b = e.target.closest('[data-batch]'); if(!b || b.disabled) return;
+    const op = b.dataset.batch;
+    if(op === 'absent') batchAbsent(true);
+    else if(op === 'back') batchAbsent(false);
+    else if(op === 'wminus') batchWeight(-1);
+    else if(op === 'wplus') batchWeight(1);
+    else if(op === 'remove') batchRemove();
+  });
+  // 抽取设置抽屉 / 凭证折叠 / 项目摘要条
+  $('btnOpenSet').addEventListener('click', openSet);
+  $('btnSetDone').addEventListener('click', closeSet);
+  $('setScrim').addEventListener('click', e=>{ if(e.target === $('setScrim')) closeSet(); });
+  $('credToggle').addEventListener('click', ()=>{
+    const body = $('credBody');
+    const open = !body.classList.toggle('hidden');
+    $('credToggle').setAttribute('aria-expanded', open ? 'true' : 'false');
   });
   $('vScroll').addEventListener('click', e=>{
     const abs = e.target.closest('[data-abs-key]');
@@ -4113,6 +4511,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(e.key==='Escape'){
       if($('pickScrim').classList.contains('open')){ closePick(); return; }
       if($('prizeScrim').classList.contains('open')){ closePrize(); return; }
+      if($('setScrim').classList.contains('open')){ closeSet(); return; }
+      if(state.multi){ exitMulti(); return; }
       if($('scrim').classList.contains('open')){ closeSheet(); return; }
       if(document.documentElement.hasAttribute('data-stage')){ exitStage(); return; }
       return;
@@ -4121,7 +4521,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.tagName==='SELECT' || t.isContentEditable)) return;
     if(e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     if(e.code==='Space' || e.key===' '){ e.preventDefault(); if(state.view==='draw') onMainAction(); return; }
-    const map = { '1':'lottery', '2':'decide', '3':'coin', '4':'dice' };
+    const map = { '1':'lottery', '2':'decide', '3':'coin', '4':'dice', '5':'shuffle', '6':'group' };
     if(map[e.key] && state.mode !== map[e.key]) setMode(map[e.key]);
   });
   $('tplList').innerHTML = Object.keys(TEMPLATES).map(k=>'<button class="sc-chip" type="button" data-tpl="'+esc(k)+'">'+esc(k)+'</button>').join('');
@@ -4174,13 +4574,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   }
   armConfirm($('btnClear'), '清空名单', ()=>{
     RP.Store.snapshot();
-    $('input').value=''; refreshList(true); $('output').classList.add('hidden');
-    $('btnCopyOut').classList.add('hidden');
+    $('input').value=''; refreshList(true);
+    clearStageOut(); $('display').classList.remove('hidden');
+    $('btnCopy').classList.add('hidden'); $('btnAgain').classList.add('hidden');
     state.lastAction = null; syncUndo();
-    setDisplay((state.mode==='coin' || state.mode==='dice') ? '' : '准备开始'); toast('已清空名单');
+    setDisplay((state.mode==='coin' || state.mode==='dice') ? '' : '准备开始');
+    if(state.mode==='shuffle') $('btnGo').textContent = '打乱顺序';
+    if(state.mode==='group') $('btnGo').textContent = '开始分组';
+    toast('已清空名单');
   });
-  $('btnShuffle').addEventListener('click',doShuffle);
-  $('btnGroup').addEventListener('click',doGroup);
   armConfirm($('btnHistClear'), '清空记录', ()=>{
     state.history=[]; state.coin={n:0,heads:0,tails:0}; state.histFilter='all'; state.histFold={};
     state.lastAction = null; syncUndo();
