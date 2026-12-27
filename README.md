@@ -6,9 +6,13 @@
 **在线体验**：https://qqq80.github.io/random-picker/
 **直接下载**：`random-picker.html`（约 190 KB，双击打开即可，可微信/网盘直接分享）
 
-| 抽奖结果 | 摇骰子开盖 | 深色模式 |
+| 抽奖结果（桌面双栏） | 摇骰子开盖 | 深色模式 |
 |---|---|---|
 | ![抽奖结果](docs/preview-draw.jpg) | ![摇骰子](docs/preview-dice.jpg) | ![深色模式](docs/preview-dark.jpg) |
+
+大屏演示模式：顶栏点「大屏」即可投影，隐藏设置与导航、字号放大到整屏，`Esc` 退出。
+
+![大屏演示模式](docs/preview-stage.jpg)
 
 ## 功能
 
