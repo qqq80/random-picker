@@ -35,3 +35,13 @@
 - 图标实渲染核验：圆角底 32 / 40 / 48 / 64 / 72 / 120 / 150 / 220px 在浅底、深底、浅壁纸、深壁纸下观感；maskable 满幅在圆形 33 / 40 / 56 / 112 / 120px 与圆角方形 96px 下无裁切；自适应前景与背景位图按 72dp 圆形、圆角方形遮罩 1:1 合成核验；单色层在深绿主题底上合成核验；favicon 16 / 24 / 32 / 48 / 128px 核验。
 - 16 张 PNG（5 密度 × 3 类 + 1 张 432 背景）尺寸 / 通道逐一核对（前景与单色 RGBA alpha 0–255，背景 432×432 不透明）。
 - 未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
+
+## 发布后核验记录（2026-12-27）
+
+- tag `v2.5.1`（附注标签，对象 `2c661bc0`）→ `fe221e54`；提交链 `f622069d`（design 图标返工 + favicon + 安卓资源）→ `29694050`（docs README）→ `fe221e54`（chore 升版与发版说明）→ 核验提交；Release APK CI run `52116195023` completed success；Release ID `499587098`；Pages 部署 `fe221e54` built。
+- APK：`random-picker-v2.5.1.apk`，350,139 B，SHA-256 `1cb242ea8dae85f5714c1a4b293fe2c16038c2286a7e3a3b64841f2ed8687ea4`（与 Release asset digest 及 `.sha256` 文件一致）。
+- 签名：APK Signature Scheme v2 块存在；v1 `MANIFEST.MF` 中 `assets/random-picker.html` 摘要 `sb6La3EdBHvHfNFC2THU2XFNe9fbEnF5pmsyxT6pj7k=` 与实算一致；签名证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`，与 v2.3.0 以来各版同一密钥，可直接覆盖安装。
+- 包信息：包名 `io.github.qqq80.randompicker`，`versionName=2.5.1`（`android/version.env` 中 `VERSION_CODE=13` / `VERSION_NAME=2.5.1`）。
+- APK 资源核对：`res/mipmap-anydpi-v26/ic_launcher.xml`（548 B）、`res/drawable-nodpi-v4/ic_launcher_background.png`（96,742 B，aapt2 重压缩）、`res/mipmap-{m,h,xh,xxh,xxxh}dpi-v4/` 下 `ic_launcher.png`、`ic_launcher_foreground.png`、`ic_launcher_monochrome.png` 共 15 张全部在包内；`values/colors.xml` 已删除，包内无残留引用（aapt2 link 通过）。
+- 页面一致性：tag `v2.5.1:random-picker.html`、Release `random-picker.html`（372,034 B）与 APK 内 `assets/random-picker.html` 三者 SHA-256 均为 `b1be8b6b711d047bc77cd142d931d4d9714d7bd7db127179a66b32c53ea98fb9`；线上 `https://qqq80.github.io/random-picker/random-picker.html` 实测 200 / 372,034 B / 同哈希；线上 `icons/app-icon.svg`（1,610 B，`a847294d…`）、`icons/app-icon-maskable.svg`（1,496 B，`33753fe9…`）、`sw.js`（1,513 B，`5a63c1dd…`）与本地一致。
+- 发布前门禁：改 favicon 后重跑 `_smoke.py` 37 项、`_smoke5.py` 12 项全通过（含无 JS 错误）；图标实渲染核验（32–220px 浅 / 深 / 两种壁纸、maskable 圆形与圆角方形、自适应 72dp 圆与圆角方遮罩、单色主题底、favicon 16–128px）无裁切；16 张 PNG 尺寸与通道核对通过；纯 LF 无 BOM。未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
