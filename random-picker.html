@@ -938,7 +938,7 @@ body { margin: 0; }
 /* v2.1 · 名册卡阵：候选项由散落药丸改为等高卡片网格（方向 A） */
 .rp-candidate-chips.rp-cards {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-  gap: var(--ui-space-8); margin-top: var(--ui-space-8);
+  align-items: start; gap: var(--ui-space-8); margin-top: var(--ui-space-8);
 }
 .rp-candidate-chips .rp-cand {
   position: relative; display: flex; flex-direction: column; justify-content: space-between;
@@ -976,13 +976,45 @@ body { margin: 0; }
   color: var(--ui-warn-ink); font-size: var(--ui-fs-caption); font-weight: 700;
 }
 .rp-candidate-chips .rp-chip-remove {
-  position: absolute; top: 4px; right: 4px; width: 24px; height: 24px;
-  display: grid; place-items: center; padding: 0; border-radius: 6px;
-  font-size: 15px; color: var(--ui-ink-3); opacity: 0;
+  position: absolute; top: 4px; right: 4px; min-width: 24px; height: 24px;
+  display: grid; place-items: center; padding: 0 5px; border: 0; border-radius: 6px;
+  font-size: 12px; font-weight: 700; color: var(--ui-ink-3); opacity: .6;
+  background: transparent; cursor: pointer;
 }
 .rp-candidate-chips .rp-cand:hover .rp-chip-remove,
-.rp-candidate-chips .rp-cand:focus-within .rp-chip-remove { opacity: 1; }
+.rp-candidate-chips .rp-cand.sel .rp-chip-remove,
+.rp-candidate-chips .rp-chip-remove:focus { opacity: 1; }
 .rp-candidate-chips .rp-chip-remove:hover { background: var(--ui-alert-soft); color: var(--ui-alert-ink); }
+.rp-candidate-chips .rp-chip-remove.is-arm { opacity: 1; background: var(--ui-alert-soft); color: var(--ui-alert-ink); }
+/* 选中卡片展开的快捷操作条：缺席切换、权重步进、移除 */
+.rp-candidate-chips .rp-cand.sel {
+  border-color: var(--ui-primary);
+  box-shadow: 0 0 0 2px var(--ui-primary-soft), 0 6px 18px color-mix(in srgb, var(--ui-primary) 16%, transparent);
+}
+.rp-cand-ops {
+  display: flex; align-items: center; gap: var(--ui-space-4); flex-wrap: wrap;
+  margin-top: var(--ui-space-8); padding-top: var(--ui-space-8);
+  border-top: 1px solid var(--ui-line);
+}
+.rp-cand-op {
+  border: 1px solid var(--ui-line-strong); background: var(--ui-surface);
+  color: var(--ui-ink-2); border-radius: 7px; min-height: 30px;
+  padding: 3px 8px; font-size: var(--ui-fs-caption); font-weight: 700;
+  font-family: inherit; cursor: pointer; white-space: nowrap;
+}
+.rp-cand-op:hover { border-color: var(--ui-primary); color: var(--ui-primary-strong); }
+.rp-cand-op.on { border-color: var(--ui-warn); background: color-mix(in srgb, var(--ui-warn) 12%, var(--ui-surface)); color: var(--ui-warn-ink); }
+.rp-cand-op.is-arm { border-color: var(--ui-alert-ink); background: var(--ui-alert-soft); color: var(--ui-alert-ink); }
+.rp-wstep { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; }
+.rp-wstep .rp-cand-op { min-width: 26px; padding: 3px 5px; text-align: center; }
+.rp-wstep b { min-width: 28px; text-align: center; font-size: var(--ui-fs-caption); color: var(--ui-gold-ink); font-variant-numeric: tabular-nums; }
+.rp-cand-tip { margin-top: var(--ui-space-8); font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
+.rp-vop {
+  flex: none; border: 1px solid var(--ui-line-strong); background: var(--ui-surface);
+  color: var(--ui-ink-2); border-radius: 6px; min-height: 28px; padding: 2px 7px;
+  font-size: var(--ui-fs-caption); font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.rp-vop:hover { border-color: var(--ui-primary); color: var(--ui-primary-strong); }
 .rp-candidate-chips .rp-cand.used { background: var(--ui-surface-muted); border-color: var(--ui-line); }
 .rp-candidate-chips .rp-cand.used .rp-cand-name { text-decoration: line-through; color: var(--ui-ink-3); }
 .rp-candidate-chips .rp-cand.used .rp-cand-dot { background: var(--ui-primary-strong); }
@@ -1804,6 +1836,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <div class="rp-list-head">
         <span>候选项</span><span class="sc-badge" id="countBadge">0 项</span>
       </div>
+      <div class="rp-cand-tip">点候选项卡片可直接切换缺席、调权重；移除需二次确认</div>
       <input class="sc-input rp-chip-search" id="chipSearch" type="search" placeholder="搜索候选项" aria-label="搜索候选项" autocomplete="off">
       <div class="rp-candidate-chips rp-cards" id="chips"></div>
       <div class="rp-virtual hidden" id="virtualWrap">
@@ -2375,7 +2408,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     coin:{ n:0, heads:0, tails:0 },
     dice:{ count:3, phase:'idle', values:[], sum:0 },
     lastResult:null, lastText:'', history:[], histFilter:'all', histFold:{},
-    prizes:[], prizeLeft:[], prizeIdx:0, prizeSel:'auto', filter:''
+    prizes:[], prizeLeft:[], prizeIdx:0, prizeSel:'auto', filter:'',
+    selKey:null, armKey:null, armTimer:null
   };
 
   /* ---------- 名单（统一走 RP.Roster 清洗管线） ---------- */
@@ -2463,6 +2497,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       try{ state.clusterize.destroy(true); }catch(e){}
       state.clusterize = null;
     }
+    const alive = new Set(state.keys);
+    if(state.selKey && !alive.has(state.selKey)) state.selKey = null;
+    if(state.armKey && !state.entries.some(e=>e.key===state.armKey)) state.armKey = null;
     if(!state.items.length){
       box.innerHTML = '<div class="rp-empty-cta"><span class="sc-badge">还没有候选项</span>'
         + Object.keys(TEMPLATES).map(k=>'<button class="sc-chip" type="button" data-tpl-inline="'+esc(k)+'">'+esc(k)+'</button>').join('')
@@ -2475,13 +2512,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const isUsed = e => state.drawnKeys.has(e.key);
     const isAbsent = e => state.absentKeys.has(e.key);
     if(useVirtual){
-      $('virtualCap').textContent = cap.text + (q ? '；搜索匹配 ' + hit.length + ' 项' : '');
+      $('virtualCap').textContent = cap.text + (q ? '；搜索匹配 ' + hit.length + ' 项' : '') + '；行内可切缺席 / 权重 +1';
       const rows = hit.slice(0, RP.Engine.VISUAL_MAX).map(e=>{
         const wTag = e.weight > 1 ? '<span class="rp-chip-w" aria-hidden="true">×'+e.weight+'</span>' : '';
         const tTag = e.tag ? '<span class="rp-chip-t" aria-hidden="true">'+esc(e.tag)+'</span>' : '';
         const aTag = isAbsent(e) ? '<span class="rp-chip-a" aria-hidden="true">缺席</span>' : '';
         const cls = ['rp-vrow', isUsed(e)?'used':'', isAbsent(e)?'absent':''].filter(Boolean).join(' ');
-        return '<div class="'+cls+'"><i class="rp-vdot" aria-hidden="true"></i><span class="rp-vname">'+esc(e.name)+'</span>'+tTag+wTag+aTag+'</div>';
+        return '<div class="'+cls+'"><i class="rp-vdot" aria-hidden="true"></i><span class="rp-vname">'+esc(e.name)+'</span>'+tTag+wTag+aTag
+          + '<button type="button" class="rp-vop'+(isAbsent(e)?' on':'')+'" data-abs-key="'+esc(e.key)+'">'+(isAbsent(e)?'返场':'缺席')+'</button>'
+          + '<button type="button" class="rp-vop" data-wstep="1" data-wkey="'+esc(e.key)+'" aria-label="增加'+esc(e.name)+'权重">权+</button></div>';
       });
       if(!state.clusterize && window.Clusterize){
         state.clusterize = new window.Clusterize({
@@ -2495,18 +2534,85 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     }
     const MAXC = 60;
     const list = hit.slice(0, MAXC).map(e=>{
-      const x = e.name, used = isUsed(e), absent = isAbsent(e);
+      const x = e.name, used = isUsed(e), absent = isAbsent(e), selected = state.selKey === e.key;
+      const armRemove = state.armKey === e.key;
       const wTag = e.weight > 1 ? '<span class="rp-chip-w" aria-hidden="true">×'+e.weight+'</span>' : '';
       const tTag = e.tag ? '<span class="rp-chip-t" aria-hidden="true">'+esc(e.tag)+'</span>' : '';
       const aTag = absent ? '<span class="rp-chip-a" aria-hidden="true">缺席</span>' : '';
-      const cls = ['rp-cand', used?'used':'', absent?'absent':''].filter(Boolean).join(' ');
-      return '<button type="button" class="'+cls+'" data-rm="'+esc(x)+'" aria-label="移除 '+esc(x)+(e.tag?'，标签 '+esc(e.tag):'')+(e.weight>1?'，权重 '+e.weight:'')+(absent?'，缺席':'')+'">'
-        + '<span class="rp-chip-remove" aria-hidden="true">×</span>'
+      const cls = ['rp-cand', used?'used':'', absent?'absent':'', selected?'sel':''].filter(Boolean).join(' ');
+      const ops = selected ? '<span class="rp-cand-ops">'
+        + '<button type="button" class="rp-cand-op'+(absent?' on':'')+'" data-abs-key="'+esc(e.key)+'">'+(absent?'返场':'缺席')+'</button>'
+        + '<button type="button" class="rp-cand-op'+(armRemove?' is-arm':'')+'" data-rm-arm="'+esc(e.key)+'">'+(armRemove?'确认移除':'移除')+'</button>'
+        + '<span class="rp-wstep"><button type="button" class="rp-cand-op" data-wstep="-1" data-wkey="'+esc(e.key)+'" aria-label="减少'+esc(x)+'权重">−</button><b>×'+e.weight+'</b><button type="button" class="rp-cand-op" data-wstep="1" data-wkey="'+esc(e.key)+'" aria-label="增加'+esc(x)+'权重">+</button></span>'
+        + '</span>' : '';
+      return '<div class="'+cls+'" data-sel="'+esc(e.key)+'" tabindex="0" role="group" aria-label="'+esc(x)+(e.tag?'，标签 '+esc(e.tag):'')+(e.weight>1?'，权重 '+e.weight:'')+(absent?'，缺席':'')+'">'
+        + '<button type="button" class="rp-chip-remove'+(armRemove?' is-arm':'')+'" data-rm="'+esc(e.key)+'" aria-label="'+(armRemove?'确认移除 ':'移除 ')+esc(x)+'">'+(armRemove?'确认?':'×')+'</button>'
         + '<span class="rp-cand-top"><span class="rp-cand-name">'+esc(x)+'</span><i class="rp-cand-dot" aria-hidden="true"></i></span>'
-        + '<span class="rp-cand-foot">'+tTag+wTag+aTag+'</span></button>';
+        + '<span class="rp-cand-foot">'+tTag+wTag+aTag+'</span>' + ops + '</div>';
     }).join('');
     box.innerHTML = (list || '<span class="rp-cand-more">没有匹配「'+esc(q)+'」的候选项</span>')
       + (hit.length > MAXC ? '<span class="rp-cand-more">其余 '+(hit.length-MAXC)+' 项请搜索查看</span>' : '');
+  }
+  // 候选项卡片直接操作：缺席切换 / 权重微调 / 移除二次确认（与缺席面板共用同一状态与审计）
+  function setAbsent(key, on){
+    if(on) state.absentKeys.add(key); else state.absentKeys.delete(key);
+    saveLockState(); refreshList(false);
+    const hash = effectiveRosterHash();
+    RP.Audit.appendEvent({ id:'A-'+Date.now(), type:'ABSENT', ts:Date.now(), absentCount:state.absentKeys.size, rosterHash:hash });
+    toast('缺席切换已生效，有效名单指纹 ' + hash.slice(0,10) + '…');
+  }
+  function adjustWeight(key, delta){
+    if(state.locked){ toast('名单已锁定，请先解锁后再改权重'); return; }
+    const e = state.entries.find(x=>x.key===key); if(!e) return;
+    const nw = Math.max(1, Math.min(99, e.weight + delta));
+    if(nw === e.weight){ toast(nw >= 99 ? '权重上限 99' : '权重下限 1'); return; }
+    const lines = parseList($('input').value).map(raw=>{
+      const p = weightOf(raw);
+      const h = p.name.indexOf('#');
+      const nm = h > 0 ? p.name.slice(0,h) : p.name;
+      const tg = h > 0 ? p.name.slice(h+1) : '';
+      if(RP.Roster.keyOf(nm, tg) !== key) return raw;
+      const base = raw.replace(/\s*[*×]\s*\d{1,2}$/, '').trim();
+      return nw > 1 ? base + ' *' + nw : base;
+    });
+    $('input').value = lines.join('\n');
+    refreshList(false);
+    toast(e.name + ' 权重已设为 ' + nw);
+  }
+  function armRemove(key){
+    if(state.locked){ toast('名单已锁定，请先解锁后再移除'); return; }
+    const e = state.entries.find(x=>x.key===key); if(!e) return;
+    const label = e.name + (e.tag ? '#' + e.tag : '');
+    clearTimeout(state.armTimer);
+    if(state.armKey !== key){
+      state.armKey = key;
+      state.armTimer = setTimeout(()=>{ state.armKey = null; renderChips(); }, 3000);
+      renderChips();
+      toast('再点一次「确认」以移除 ' + label);
+      return;
+    }
+    state.armKey = null;
+    $('input').value = parseList($('input').value).filter(raw=>{
+      const p = weightOf(raw), h = p.name.indexOf('#');
+      const nm = h > 0 ? p.name.slice(0,h) : p.name;
+      const tg = h > 0 ? p.name.slice(h+1) : '';
+      return RP.Roster.keyOf(nm, tg) !== key;
+    }).join('\n');
+    refreshList(false); toast('已移除 ' + label);
+  }
+  function handleCandAction(e){
+    const tp = e.target.closest('[data-tpl-inline]');
+    if(tp){ applyTemplate(tp.dataset.tplInline); return; }
+    const abs = e.target.closest('[data-abs-key]');
+    if(abs){ setAbsent(abs.dataset.absKey, !state.absentKeys.has(abs.dataset.absKey)); return; }
+    const w = e.target.closest('[data-wstep]');
+    if(w){ adjustWeight(w.dataset.wkey, Number(w.dataset.wstep)); return; }
+    const rmArm = e.target.closest('[data-rm-arm]');
+    if(rmArm){ armRemove(rmArm.dataset.rmArm); return; }
+    const rm = e.target.closest('[data-rm]');
+    if(rm){ armRemove(rm.dataset.rm); return; }
+    const c = e.target.closest('[data-sel]');
+    if(c){ state.selKey = state.selKey === c.dataset.sel ? null : c.dataset.sel; state.armKey = null; renderChips(); }
   }
 
   /* ---------- 音效（Web Audio 合成） ---------- */
@@ -3925,15 +4031,17 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     clearTimeout(inputTimer);
     inputTimer = setTimeout(()=>refreshList(false), 160);
   });
-  $('chips').addEventListener('click',e=>{
-    const tp = e.target.closest('[data-tpl-inline]');
-    if(tp){ applyTemplate(tp.dataset.tplInline); return; }
-    const b=e.target.closest('[data-rm]'); if(!b) return;
-    const val=b.dataset.rm;
-    // 按原始行过滤，保留其余项的权重写法
-    $('input').value = parseList($('input').value)
-      .filter(raw=>weightOf(raw).name !== val).join('\n');
-    refreshList(false); toast('已移除 '+val);
+  $('chips').addEventListener('click', handleCandAction);
+  $('chips').addEventListener('keydown', e=>{
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    const c = e.target.closest('[data-sel]'); if(!c) return;
+    e.preventDefault(); state.selKey = state.selKey === c.dataset.sel ? null : c.dataset.sel; renderChips();
+  });
+  $('vScroll').addEventListener('click', e=>{
+    const abs = e.target.closest('[data-abs-key]');
+    if(abs){ setAbsent(abs.dataset.absKey, !state.absentKeys.has(abs.dataset.absKey)); return; }
+    const w = e.target.closest('[data-wstep]');
+    if(w) adjustWeight(w.dataset.wkey, Number(w.dataset.wstep));
   });
   $('btnTemplate').addEventListener('click',openSheet);
   $('btnSheetClose').addEventListener('click',closeSheet);
