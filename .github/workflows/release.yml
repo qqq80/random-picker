@@ -66,7 +66,11 @@ jobs:
         run: |
           set -e
           ls -l desktop/dist
+          # Windows 检出会把 LF 转成 CRLF，用 git show 取原始字节，保证资产与仓库一致
+          mkdir -p release-assets
+          git show "HEAD:random-picker.html" > release-assets/random-picker.html
+          wc -c release-assets/random-picker.html
           if ! gh release view "$TAG" > /dev/null 2>&1; then
             gh release create "$TAG" --title "$TAG" --notes "自动打包发布"
           fi
-          gh release upload "$TAG" desktop/dist/*.exe random-picker.html --clobber
+          gh release upload "$TAG" desktop/dist/*.exe release-assets/random-picker.html --clobber
