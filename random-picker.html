@@ -935,12 +935,66 @@ body { margin: 0; }
   margin-top: var(--ui-space-24); margin-bottom: var(--ui-space-8);
   font-size: var(--ui-fs-sm); font-weight: 600; color: var(--ui-ink-2);
 }
-.rp-candidate-chips .sc-chip {
-  display: inline-flex; align-items: center; gap: var(--ui-space-4);
-  min-height: var(--ui-tap-min);
+/* v2.1 · 名册卡阵：候选项由散落药丸改为等高卡片网格（方向 A） */
+.rp-candidate-chips.rp-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: var(--ui-space-8); margin-top: var(--ui-space-8);
 }
-.rp-chip-remove { padding: 0; font-size: var(--ui-fs-sm); opacity: .7; }
-.rp-chip.used { text-decoration: line-through; opacity: .6; }
+.rp-candidate-chips .rp-cand {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between;
+  min-height: 84px; padding: var(--ui-space-12); text-align: left;
+  border: 1px solid var(--ui-line); border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface); color: var(--ui-ink);
+  font-family: inherit; font-size: var(--ui-fs-body); font-weight: 700;
+  cursor: pointer; overflow: hidden;
+  transition: border-color var(--ui-dur-fast) var(--ui-ease-standard),
+              box-shadow var(--ui-dur-fast) var(--ui-ease-standard),
+              transform var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-candidate-chips .rp-cand:hover {
+  border-color: var(--ui-primary);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--ui-primary) 14%, transparent);
+  transform: translateY(-1px);
+}
+.rp-candidate-chips .rp-cand-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-4); }
+.rp-candidate-chips .rp-cand-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-fs-body); font-weight: 700; }
+.rp-candidate-chips .rp-cand-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ui-line-strong); margin-top: 6px; }
+.rp-candidate-chips .rp-cand-foot { display: flex; align-items: center; gap: var(--ui-space-4); flex-wrap: wrap; margin-top: var(--ui-space-8); min-height: 20px; }
+.rp-candidate-chips .rp-cand .rp-chip-t {
+  margin-left: 0; padding: 2px 7px; border-left: 0; border-radius: 6px;
+  background: var(--ui-surface-muted); border: 1px solid var(--ui-line);
+  font-size: var(--ui-fs-caption); color: var(--ui-ink-2); opacity: 1;
+}
+.rp-candidate-chips .rp-cand .rp-chip-w {
+  margin-left: 0; padding: 2px 6px; border-radius: 6px;
+  background: color-mix(in srgb, var(--ui-gold) 18%, var(--ui-surface));
+  color: var(--ui-gold-ink); font-size: var(--ui-fs-caption); opacity: 1;
+}
+.rp-candidate-chips .rp-cand .rp-chip-a {
+  padding: 2px 7px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--ui-warn) 45%, var(--ui-line));
+  background: color-mix(in srgb, var(--ui-warn) 12%, var(--ui-surface));
+  color: var(--ui-warn-ink); font-size: var(--ui-fs-caption); font-weight: 700;
+}
+.rp-candidate-chips .rp-chip-remove {
+  position: absolute; top: 4px; right: 4px; width: 24px; height: 24px;
+  display: grid; place-items: center; padding: 0; border-radius: 6px;
+  font-size: 15px; color: var(--ui-ink-3); opacity: 0;
+}
+.rp-candidate-chips .rp-cand:hover .rp-chip-remove,
+.rp-candidate-chips .rp-cand:focus-within .rp-chip-remove { opacity: 1; }
+.rp-candidate-chips .rp-chip-remove:hover { background: var(--ui-alert-soft); color: var(--ui-alert-ink); }
+.rp-candidate-chips .rp-cand.used { background: var(--ui-surface-muted); border-color: var(--ui-line); }
+.rp-candidate-chips .rp-cand.used .rp-cand-name { text-decoration: line-through; color: var(--ui-ink-3); }
+.rp-candidate-chips .rp-cand.used .rp-cand-dot { background: var(--ui-primary-strong); }
+.rp-candidate-chips .rp-cand.absent {
+  border-style: dashed; border-color: var(--ui-warn);
+  background: color-mix(in srgb, var(--ui-warn) 10%, var(--ui-surface));
+}
+.rp-candidate-chips .rp-cand.absent .rp-cand-dot { background: var(--ui-warn); }
+.rp-candidate-chips .rp-cand-more { align-self: center; color: var(--ui-ink-2); font-size: var(--ui-fs-caption); }
+@media (max-width: 520px) {
+  .rp-candidate-chips.rp-cards { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+}
 
 .rp-output { margin-top: var(--ui-space-12); }
 .rp-out-idx { flex: none; min-width: 28px; font-size: var(--ui-fs-caption); font-weight: 700; color: var(--ui-primary-strong); font-variant-numeric: tabular-nums; }
@@ -1058,6 +1112,7 @@ body { margin: 0; }
   #view-draw > .sc-card, #view-draw > .sc-banner { margin-top: 0; }
   #view-draw .rp-stage {
     grid-column: 1; grid-row: 1 / 3;
+    position: sticky; top: 76px;
     min-height: 500px;
     display: flex; flex-direction: column;
     padding: var(--ui-space-20) var(--ui-space-24);
@@ -1117,6 +1172,7 @@ html[data-stage] #view-draw {
   min-height: 100vh; gap: 0;
 }
 html[data-stage] #view-draw .rp-stage {
+  position: static;
   flex: 1; width: 100%; margin: 0; padding: 4vh 5vw 3vh; min-height: 100vh;
   display: flex; flex-direction: column; justify-content: center; align-items: center;
   background: transparent; box-shadow: none; border: 0; border-radius: 0;
@@ -1384,10 +1440,18 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
 .clusterize-extra-row { margin-top: 0 !important; margin-bottom: 0 !important; }
 .clusterize-extra-row.clusterize-keep-parity { display: none; }
 .clusterize-content { outline: 0; }
-.rp-vrow { display: flex; align-items: center; gap: var(--ui-space-8); min-height: 40px; padding: var(--ui-space-4) var(--ui-space-12); border-bottom: 1px solid var(--ui-line); font-size: var(--ui-fs-sm); }
+.rp-vrow { display: flex; align-items: center; gap: var(--ui-space-8); min-height: 46px; padding: var(--ui-space-8) var(--ui-space-12); border-bottom: 1px solid var(--ui-line); font-size: var(--ui-fs-sm); }
 .rp-vrow:last-child { border-bottom: 0; }
-.rp-vrow.used { text-decoration: line-through; opacity: .6; }
-.rp-vrow .rp-vname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-vrow .rp-vdot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ui-line-strong); }
+.rp-vrow.used { color: var(--ui-ink-3); }
+.rp-vrow.used .rp-vname { text-decoration: line-through; }
+.rp-vrow.used .rp-vdot { background: var(--ui-primary-strong); }
+.rp-vrow.absent { background: color-mix(in srgb, var(--ui-warn) 10%, var(--ui-surface)); }
+.rp-vrow.absent .rp-vdot { background: var(--ui-warn); }
+.rp-vrow .rp-vname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: var(--ui-ink); }
+.rp-vrow .rp-chip-t { margin-left: 0; padding: 2px 7px; border-left: 0; border-radius: 6px; background: var(--ui-surface-muted); border: 1px solid var(--ui-line); font-size: var(--ui-fs-caption); color: var(--ui-ink-2); }
+.rp-vrow .rp-chip-w { margin-left: 0; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--ui-gold) 18%, var(--ui-surface)); color: var(--ui-gold-ink); font-size: var(--ui-fs-caption); opacity: 1; }
+.rp-vrow .rp-chip-a { padding: 2px 7px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--ui-warn) 45%, var(--ui-line)); background: color-mix(in srgb, var(--ui-warn) 12%, var(--ui-surface)); color: var(--ui-warn-ink); font-size: var(--ui-fs-caption); font-weight: 700; }
 
 /* v2.0 · F-01 公信力凭证摘要 */
 .rp-cred {
@@ -1741,7 +1805,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         <span>候选项</span><span class="sc-badge" id="countBadge">0 项</span>
       </div>
       <input class="sc-input rp-chip-search" id="chipSearch" type="search" placeholder="搜索候选项" aria-label="搜索候选项" autocomplete="off">
-      <div class="sc-chips rp-candidate-chips" id="chips"></div>
+      <div class="rp-candidate-chips rp-cards" id="chips"></div>
       <div class="rp-virtual hidden" id="virtualWrap">
         <div class="rp-virtual-cap" id="virtualCap"></div>
         <div id="vScroll" class="clusterize-scroll"><div id="vContent" class="clusterize-content"></div></div>
@@ -2409,12 +2473,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const q = String(state.filter || '').trim().toLowerCase();
     const hit = q ? state.entries.filter(e=>e.name.toLowerCase().includes(q) || (e.tag && e.tag.toLowerCase().includes(q))) : state.entries;
     const isUsed = e => state.drawnKeys.has(e.key);
+    const isAbsent = e => state.absentKeys.has(e.key);
     if(useVirtual){
       $('virtualCap').textContent = cap.text + (q ? '；搜索匹配 ' + hit.length + ' 项' : '');
       const rows = hit.slice(0, RP.Engine.VISUAL_MAX).map(e=>{
         const wTag = e.weight > 1 ? '<span class="rp-chip-w" aria-hidden="true">×'+e.weight+'</span>' : '';
         const tTag = e.tag ? '<span class="rp-chip-t" aria-hidden="true">'+esc(e.tag)+'</span>' : '';
-        return '<div class="rp-vrow'+(isUsed(e)?' used':'')+'"><span class="rp-vname">'+esc(e.name)+'</span>'+tTag+wTag+'</div>';
+        const aTag = isAbsent(e) ? '<span class="rp-chip-a" aria-hidden="true">缺席</span>' : '';
+        const cls = ['rp-vrow', isUsed(e)?'used':'', isAbsent(e)?'absent':''].filter(Boolean).join(' ');
+        return '<div class="'+cls+'"><i class="rp-vdot" aria-hidden="true"></i><span class="rp-vname">'+esc(e.name)+'</span>'+tTag+wTag+aTag+'</div>';
       });
       if(!state.clusterize && window.Clusterize){
         state.clusterize = new window.Clusterize({
@@ -2428,13 +2495,18 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     }
     const MAXC = 60;
     const list = hit.slice(0, MAXC).map(e=>{
-      const x = e.name, used = isUsed(e);
+      const x = e.name, used = isUsed(e), absent = isAbsent(e);
       const wTag = e.weight > 1 ? '<span class="rp-chip-w" aria-hidden="true">×'+e.weight+'</span>' : '';
       const tTag = e.tag ? '<span class="rp-chip-t" aria-hidden="true">'+esc(e.tag)+'</span>' : '';
-      return '<button type="button" class="sc-chip'+(used?' used':'')+'" data-rm="'+esc(x)+'" aria-label="移除 '+esc(x)+(e.tag?'，标签 '+esc(e.tag):'')+(e.weight>1?'，权重 '+e.weight:'')+'">'+esc(x)+tTag+wTag+'<span class="rp-chip-remove" aria-hidden="true">×</span></button>';
+      const aTag = absent ? '<span class="rp-chip-a" aria-hidden="true">缺席</span>' : '';
+      const cls = ['rp-cand', used?'used':'', absent?'absent':''].filter(Boolean).join(' ');
+      return '<button type="button" class="'+cls+'" data-rm="'+esc(x)+'" aria-label="移除 '+esc(x)+(e.tag?'，标签 '+esc(e.tag):'')+(e.weight>1?'，权重 '+e.weight:'')+(absent?'，缺席':'')+'">'
+        + '<span class="rp-chip-remove" aria-hidden="true">×</span>'
+        + '<span class="rp-cand-top"><span class="rp-cand-name">'+esc(x)+'</span><i class="rp-cand-dot" aria-hidden="true"></i></span>'
+        + '<span class="rp-cand-foot">'+tTag+wTag+aTag+'</span></button>';
     }).join('');
-    box.innerHTML = (list || '<span class="sc-badge">没有匹配「'+esc(q)+'」的候选项</span>')
-      + (hit.length > MAXC ? '<span class="sc-badge">其余 '+(hit.length-MAXC)+' 项</span>' : '');
+    box.innerHTML = (list || '<span class="rp-cand-more">没有匹配「'+esc(q)+'」的候选项</span>')
+      + (hit.length > MAXC ? '<span class="rp-cand-more">其余 '+(hit.length-MAXC)+' 项请搜索查看</span>' : '');
   }
 
   /* ---------- 音效（Web Audio 合成） ---------- */

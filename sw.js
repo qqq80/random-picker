@@ -1,5 +1,5 @@
 /* 随机抽取 · 离线缓存（应用外壳） */
-const VER = 'rp-v2.0.0';
+const VER = 'rp-v2.1.0';
 const SHELL = [
   './',
   './random-picker.html',
