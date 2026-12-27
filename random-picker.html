@@ -865,6 +865,40 @@ body { margin: 0; }
 .rp-group-title { font-size: var(--ui-fs-sm); font-weight: 700; color: var(--ui-primary-strong); }
 .rp-hist-time { flex: none; font-size: var(--ui-fs-caption); color: var(--ui-ink-3); font-variant-numeric: tabular-nums; }
 
+/* 彩带画布：由脚本自管生命周期，空闲隐藏，避免特效残留卡在界面上 */
+#fx {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: var(--ui-z-overlay); pointer-events: none;
+  visibility: hidden;
+}
+#fx.on { visibility: visible; }
+
+/* 记录页：按随机类型分组 */
+.rp-hist-filter { margin-bottom: var(--ui-space-4); }
+.rp-hist-group { margin-top: var(--ui-space-12); }
+.rp-hist-head {
+  display: flex; align-items: center; gap: var(--ui-space-8);
+  width: 100%; min-height: 44px; padding: var(--ui-space-4) var(--ui-space-8) var(--ui-space-4) var(--ui-space-4);
+  border: 0; border-radius: var(--ui-radius-full); background: transparent;
+  color: var(--ui-ink); font-family: inherit; text-align: left; cursor: pointer;
+  transition: transform var(--ui-dur-slow) var(--ui-ease-spring), background var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-hist-head:active { transform: scale(.985); transition: transform var(--ui-dur-press) var(--ui-ease-standard); }
+.rp-hist-ico {
+  flex: none; width: 30px; height: 30px; border-radius: var(--ui-radius-sm);
+  display: grid; place-items: center; background: var(--ui-primary-soft);
+}
+.rp-hist-ico svg { width: 17px; height: 17px; fill: none; stroke: var(--ui-primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rp-hist-name { min-width: 0; font-size: var(--ui-fs-body); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-hist-head .sc-badge { flex: none; padding: var(--ui-space-4) var(--ui-space-12); }
+.rp-hist-head .rp-hist-time { margin-left: auto; }
+.rp-hist-chev { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--ui-ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--ui-dur-slow) var(--ui-ease-spring); }
+.rp-hist-head[aria-expanded="false"] .rp-hist-chev { transform: rotate(-90deg); }
+.rp-hist-body { margin-top: var(--ui-space-4); }
+@media (max-width: 360px) {
+  .rp-hist-head .rp-hist-time { display: none; }
+}
+
 .rp-tabwrap {
   position: fixed; left: 0; right: 0; bottom: calc(var(--ui-space-12) + env(safe-area-inset-bottom));
   z-index: var(--ui-z-tabbar); display: flex; justify-content: center;
@@ -1150,6 +1184,7 @@ body { margin: 0; }
   </div>
 </div>
 
+<canvas id="fx" aria-hidden="true"></canvas>
 <div class="rp-toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1175,7 +1210,7 @@ body { margin: 0; }
     rolling:false, rollTween:null, coinX:0,
     coin:{ n:0, heads:0, tails:0 },
     dice:{ count:3, phase:'idle', values:[], sum:0 },
-    lastResult:null, lastText:'', history:[]
+    lastResult:null, lastText:'', history:[], histFilter:'all', histFold:{}
   };
 
   /* ---------- 名单 ---------- */
@@ -1248,23 +1283,57 @@ body { margin: 0; }
     });
   }
 
-  /* ---------- 彩带（canvas-confetti，颜色全部从令牌读取） ---------- */
+  /* ---------- 彩带（canvas-confetti，自管画布 + 超时/切后台清场，避免特效残留卡住） ---------- */
+  const FX_HOLD = 3800;          // 一次喷射最长存活时间（正常动画约 2.9s 结束）
+  const fxCanvas = $('fx');
+  const fxCtx = fxCanvas.getContext('2d');
+  let fxFire = null, fxHideTimer = null;
+  function sizeFx(){
+    fxCanvas.width = Math.max(1, innerWidth);
+    fxCanvas.height = Math.max(1, innerHeight);
+  }
+  function getFx(){
+    if(!fxFire) fxFire = confetti.create(fxCanvas, { resize:false, useWorker:false });
+    return fxFire;
+  }
+  function clearFx(){
+    if(fxHideTimer){ clearTimeout(fxHideTimer); fxHideTimer = null; }
+    if(fxFire){
+      try{ fxFire.reset(); }catch(e){}
+      try{ fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height); }catch(e){}
+    }
+    fxCanvas.classList.remove('on');
+  }
+  function armFxClear(){
+    if(fxHideTimer) clearTimeout(fxHideTimer);
+    fxHideTimer = setTimeout(clearFx, FX_HOLD);
+  }
   function tokenColors(){
     const cs = getComputedStyle(document.documentElement);
     return ['--ui-primary','--ui-primary-2','--ui-gold','--ui-surface']
       .map(k=>cs.getPropertyValue(k).trim()).filter(Boolean);
   }
   function burst(target){
-    if($('swConfetti').getAttribute('aria-checked') !== 'true' || reduceMotion()) return;
+    if($('swConfetti').getAttribute('aria-checked') !== 'true' || reduceMotion() || document.hidden) return;
+    const fire = getFx();
+    sizeFx();
     const colors = tokenColors();
     const rect = (target || $('display')).getBoundingClientRect();
     const origin = { x:(rect.left+rect.width/2)/innerWidth, y:(rect.top+rect.height/2)/innerHeight };
-    confetti({ particleCount:80, spread:74, startVelocity:34, scalar:.9, ticks:170, origin, colors, zIndex:45 });
+    fxCanvas.classList.add('on');
+    fire({ particleCount:80, spread:74, startVelocity:34, scalar:.9, ticks:170, origin, colors });
+    armFxClear();
     gsap.delayedCall(.18,()=>{
-      confetti({ particleCount:32, angle:60, spread:50, origin:{x:0,y:.7}, colors, zIndex:45 });
-      confetti({ particleCount:32, angle:120, spread:50, origin:{x:1,y:.7}, colors, zIndex:45 });
+      if(document.hidden || !fxCanvas.classList.contains('on')) return;
+      fire({ particleCount:32, angle:60, spread:50, origin:{x:0,y:.7}, colors });
+      fire({ particleCount:32, angle:120, spread:50, origin:{x:1,y:.7}, colors });
+      armFxClear();
     });
   }
+  sizeFx();
+  addEventListener('resize', ()=>{ sizeFx(); clearFx(); });
+  document.addEventListener('visibilitychange', ()=>{ if(document.hidden) clearFx(); });
+  addEventListener('pagehide', clearFx);
 
   /* ---------- 通用 ---------- */
   const shuffle = arr => rng.shuffle(arr.slice());
@@ -1328,6 +1397,7 @@ body { margin: 0; }
   }
   function setView(v){
     if(state.rolling) return;
+    clearFx();
     state.view = v;
     $('tabbar').querySelectorAll('button').forEach(b=>{
       const on = b.dataset.view===v;
@@ -1345,6 +1415,7 @@ body { margin: 0; }
   }
   function setMode(m){
     if(state.rolling) return;
+    clearFx();
     state.mode = m;
     $('modeSeg').querySelectorAll('button').forEach(b=>{
       const on = b.dataset.mode===m;
@@ -1768,7 +1839,7 @@ body { margin: 0; }
     $('btnAgain').classList.remove('hidden');
     $('btnCopy').classList.remove('hidden');
     burst(); playWin();
-    addHistory(picked, state.mode==='decide'?'决定':'抽取');
+    addHistory(picked, state.mode==='decide' ? '选择困难' : '抽奖');
     renderChips(); updateHint();
     if(manual) toast('已停止抽取');
   }
@@ -1849,22 +1920,66 @@ body { margin: 0; }
     addHistory(groups.flat(),'随机分组');
   }
 
-  /* ---------- 历史 ---------- */
+  /* ---------- 历史（按随机类型分组） ---------- */
+  const HIST_MAX = 120;
+  const HIST_TAG = { '抽取':'抽奖', '决定':'选择困难' };
+  const HIST_ICONS = {
+    '抽奖':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.4 5.8.5-4.4 3.9 1.3 5.7L12 15.6 7.1 18.5l1.3-5.7L4 8.9l5.8-.5z"/></svg>',
+    '选择困难':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5l9 10H20M4 17h3.5l9-10H20"/><path d="M17.5 4l2.5 3-2.5 3M17.5 14l2.5 3-2.5 3"/></svg>',
+    '抛硬币':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>',
+    '摇骰子':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    '随机列表':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+    '随机分组':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>'
+  };
+  const histTag = tag => HIST_TAG[tag] || tag || '抽奖';
   function addHistory(items, tag){
-    state.history.unshift({t:nowStr(), tag:tag||'抽取', text:items.join('、')});
-    state.history = state.history.slice(0,40);
+    state.history.unshift({ t:nowStr(), tag:histTag(tag), text:items.join('、') });
+    state.history = state.history.slice(0, HIST_MAX);
     try{ localStorage.setItem(STORAGE.hist,JSON.stringify(state.history)); }catch(e){}
     renderHistory();
   }
   function renderHistory(){
     const wrap = $('histWrap');
     if(!state.history.length){
-      wrap.innerHTML = '<section class="sc-card"><b>还没有记录</b><p>完成一次抽取后，结果会显示在这里。</p></section>';
+      state.histFilter = 'all'; state.histFold = {};
+      wrap.innerHTML = '<section class="sc-card"><b>还没有记录</b><p>完成一次抽取后，结果会按类型显示在这里。</p></section>';
       return;
     }
-    wrap.innerHTML = '<div class="sc-list">' + state.history.map(h=>
-      '<div class="sc-row"><span class="sc-r-txt">'+esc(h.text)+'<small>'+esc(h.tag)+'</small></span><span class="rp-hist-time">'+esc(h.t)+'</span></div>'
-    ).join('') + '</div>';
+    // 按类型归组（组序 = 各组最新一条出现顺序，新的在上）
+    const groups = new Map();
+    state.history.forEach(h=>{
+      const tag = histTag(h.tag);
+      if(!groups.has(tag)) groups.set(tag, []);
+      groups.get(tag).push({ t:h.t, text:h.text });
+    });
+    const order = Array.from(groups.keys());
+    if(state.histFilter !== 'all' && !groups.has(state.histFilter)) state.histFilter = 'all';
+    const all = state.histFilter === 'all';
+    const shown = all ? order : [state.histFilter];
+
+    const chips = ['<button class="sc-chip'+(all?' on':'')+'" type="button" data-hist="all" aria-pressed="'+(all?'true':'false')+'">全部 '+state.history.length+'</button>']
+      .concat(order.map(k=>{
+        const on = state.histFilter === k;
+        return '<button class="sc-chip'+(on?' on':'')+'" type="button" data-hist="'+esc(k)+'" aria-pressed="'+(on?'true':'false')+'">'+esc(k)+' '+groups.get(k).length+'</button>';
+      })).join('');
+
+    const sections = shown.map((k, gi)=>{
+      const list = groups.get(k);
+      const folded = all && state.histFold[k] === true;
+      const rows = list.map(h=>'<div class="sc-row"><span class="sc-r-txt">'+esc(h.text)+'</span><span class="rp-hist-time">'+esc(h.t)+'</span></div>').join('');
+      return '<section class="rp-hist-group">' +
+        '<button class="rp-hist-head" type="button" data-hist-fold="'+esc(k)+'" aria-expanded="'+(folded?'false':'true')+'" aria-controls="histBody'+gi+'">' +
+          '<span class="rp-hist-ico" aria-hidden="true">'+(HIST_ICONS[k]||HIST_ICONS['抽奖'])+'</span>' +
+          '<span class="rp-hist-name">'+esc(k)+'</span>' +
+          '<span class="sc-badge">'+list.length+' 次</span>' +
+          '<span class="rp-hist-time">最近 '+esc(list[0].t)+'</span>' +
+          '<svg class="rp-hist-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+        '</button>' +
+        '<div class="sc-list rp-hist-body'+(folded?' hidden':'')+'" id="histBody'+gi+'">'+rows+'</div>' +
+      '</section>';
+    }).join('');
+
+    wrap.innerHTML = '<div class="sc-chips rp-hist-filter" role="group" aria-label="按随机类型筛选">'+chips+'</div>' + sections;
   }
 
   /* ---------- 底部弹层（模板选择） ---------- */
@@ -1980,9 +2095,34 @@ body { margin: 0; }
   $('btnShuffle').addEventListener('click',doShuffle);
   $('btnGroup').addEventListener('click',doGroup);
   $('btnHistClear').addEventListener('click',()=>{
-    state.history=[]; state.coin={n:0,heads:0,tails:0};
+    state.history=[]; state.coin={n:0,heads:0,tails:0}; state.histFilter='all'; state.histFold={};
     try{ localStorage.removeItem(STORAGE.hist); localStorage.removeItem(STORAGE.coin); }catch(e){}
     renderHistory(); updateHint(); toast('已清空记录');
+  });
+  $('histWrap').addEventListener('click',e=>{
+    const chip = e.target.closest('[data-hist]');
+    if(chip){
+      const key = chip.dataset.hist;
+      if(state.histFilter === key) return;
+      state.histFilter = key;
+      renderHistory();
+      if(!reduceMotion()){
+        gsap.fromTo('#histWrap .rp-hist-group', { y:10, opacity:0 }, { y:0, opacity:1, duration:.3, stagger:.04, ease:'power2.out' });
+      }
+      return;
+    }
+    const head = e.target.closest('[data-hist-fold]');
+    if(!head) return;
+    const key = head.dataset.histFold;
+    const wasFolded = state.histFold[key] === true;
+    state.histFold[key] = !wasFolded;
+    head.setAttribute('aria-expanded', wasFolded ? 'true' : 'false');
+    const body = head.nextElementSibling;
+    if(!body) return;
+    body.classList.toggle('hidden', !wasFolded);
+    if(wasFolded && !reduceMotion()){
+      gsap.fromTo(body, { y:-8, opacity:0 }, { y:0, opacity:1, duration:.25, ease:'power2.out' });
+    }
   });
 
   bindSwitch('swNoRepeat',()=>{ updateHint(); saveOpts(); });
@@ -2008,7 +2148,10 @@ body { margin: 0; }
 
   /* ---------- 初始化 ---------- */
   try{
-    const h=JSON.parse(localStorage.getItem(STORAGE.hist)||'[]'); if(Array.isArray(h)) state.history=h;
+    const h=JSON.parse(localStorage.getItem(STORAGE.hist)||'[]');
+    if(Array.isArray(h)) state.history = h.slice(0,HIST_MAX).map(x=>({
+      t:String(x && x.t || ''), tag:histTag(x && x.tag), text:String(x && x.text || '')
+    }));
     const c=JSON.parse(localStorage.getItem(STORAGE.coin)||'null');
     if(c && typeof c==='object'){
       state.coin={ n:Number(c.n)||0, heads:Number(c.heads)||0, tails:Number(c.tails)||0 };
