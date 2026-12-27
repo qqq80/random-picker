@@ -1,0 +1,99 @@
+# 一次性 v1.4.0 补丁流水线：应用 tools/patch_v140.py 生成新页面 -> 校验哈希 -> 提交 main -> 打 tag -> 触发 Release APK。
+# 发版完成后本文件与 tools/patch_v140.py 随清理提交删除。
+name: Patch v1.4.0
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - tools/patch_v140.py
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: 守卫：tag v1.4.0 已存在则退出
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/${{ github.repository }}/git/refs/tags/v1.4.0" >/dev/null 2>&1; then
+            echo "tag v1.4.0 已存在，跳过补丁与打 tag。"
+            exit 0
+          fi
+          echo "tag v1.4.0 不存在，继续。"
+
+      - name: 应用补丁生成新页面
+        run: |
+          set -euo pipefail
+          python3 tools/patch_v140.py random-picker.html random-picker.html
+
+      - name: 校验产物哈希与字节数
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, pathlib, sys
+          p = pathlib.Path("random-picker.html")
+          data = p.read_bytes()
+          sha = hashlib.sha256(data).hexdigest()
+          want_sha = "39d6c7debc9b0c0eef12ff6cd7861b165f148197731f7bbf9f012a50f1e98b2c"
+          want_bytes = 232352
+          print("bytes:", len(data))
+          print("sha256:", sha)
+          if len(data) != want_bytes:
+              sys.exit("字节数不符: %d (预期 %d)" % (len(data), want_bytes))
+          if sha != want_sha:
+              sys.exit("sha256 不符: %s" % sha)
+          if data.startswith(b"\xef\xbb\xbf"):
+              sys.exit("产物含 BOM")
+          if b"\r" in data:
+              sys.exit("产物含 CR")
+          print("校验通过")
+          PY
+
+      - name: 提交补丁页面到 main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add random-picker.html
+          if git diff --cached --quiet; then
+            echo "页面无变更，跳过提交。"
+          else
+            git commit -m "chore(release): v1.4.0 应用自由选档补丁"
+            git push origin main
+          fi
+
+      - name: 打 tag v1.4.0 并推送
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify refs/tags/v1.4.0 >/dev/null 2>&1; then
+            echo "本地 tag 已存在，跳过创建。"
+          else
+            git tag v1.4.0
+          fi
+          git push origin v1.4.0
+
+      - name: 触发 Release APK 流水线
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh workflow run release.yml --ref main -f tag=v1.4.0
+          echo "已触发 release.yml (tag=v1.4.0)"
