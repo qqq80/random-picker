@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN" data-theme="light" data-surface="expressive">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -562,6 +562,34 @@ html[data-bigfont]{
   }
 }</style>
 <style>
+/* ===== 表现层令牌（Soft Card Expressive Tier · MIT · https://github.com/qqq80/soft-card-design-system）
+   只服务于本页的高光时刻：抽取落定 / 开盖揭晓 / 硬币落地。
+   5 档时长 + 3 条曲线 + 70ms 错峰；颜色一律由 --ui-* 派生，不写死 hex；不新增圆角档位。 ===== */
+[data-surface="expressive"]{
+  --ex-dur-tap:.12s; --ex-dur-step:.24s; --ex-dur-scene:.48s;
+  --ex-dur-hero:.76s; --ex-dur-cinematic:1.2s; --ex-stagger:70ms;
+  --ex-ease-glide:cubic-bezier(.16,1,.3,1);
+  --ex-ease-sweep:cubic-bezier(.65,0,.35,1);
+  --ex-ease-pop:cubic-bezier(.34,1.56,.64,1);
+  --ex-perspective:1000px; --ex-lift:20px; --ex-tilt:8deg;
+  --ex-stage-highlight:rgba(255,255,255,.08);
+  --ex-glow-primary:color-mix(in srgb, var(--ui-primary) 34%, transparent);
+  --ex-glow-gold:color-mix(in srgb, var(--ui-gold) 22%, transparent);
+  /* 结果聚光：主色光罩住中奖项，金色从右下方托底（只两种色族） */
+  --ex-grad-aurora:
+    radial-gradient(52% 44% at 50% 40%, var(--ex-glow-primary), transparent 72%),
+    radial-gradient(48% 38% at 82% 88%, var(--ex-glow-gold), transparent 74%);
+  --ex-grad-sheen:linear-gradient(105deg, transparent 24%, var(--ex-stage-highlight) 48%, transparent 72%);
+  --ex-ring-primary:0 0 0 1px color-mix(in srgb, var(--ui-primary) 38%, transparent);
+  --ex-shadow-main:0 14px 34px color-mix(in srgb, var(--ui-primary) 34%, transparent);
+  --ex-fs-hero:clamp(2.75rem, 8vw, 5.5rem);
+}
+[data-surface="expressive"][data-theme="dark"]{
+  --ex-glow-primary:color-mix(in srgb, var(--ui-primary) 30%, transparent);
+  --ex-glow-gold:color-mix(in srgb, var(--ui-gold) 18%, transparent);
+}
+html[data-bigfont] [data-surface="expressive"]{ --ex-fs-hero:clamp(3rem, 8.5vw, 6rem); }
+
 /* 页面局部样式：只用 --ui-* 令牌，不写死颜色 / 圆角 / 时长 */
 body { margin: 0; }
 .hidden { display: none !important; }
@@ -581,7 +609,19 @@ body { margin: 0; }
 .rp-toppill-wrap.show { opacity: 1; transform: translateY(0); }
 .rp-toppill-wrap .sc-toppill { pointer-events: auto; cursor: pointer; font-family: inherit; border: 0; }
 
-.rp-stage { text-align: center; }
+.rp-stage { text-align: center; position: relative; }
+/* 结果落定的舞台光：只在命中时淡入一次，不循环；只用 opacity，不逐帧动布局 */
+.rp-stage::after {
+  content: ""; position: absolute; inset: 0; z-index: 0;
+  border-radius: inherit; pointer-events: none;
+  background: var(--ex-grad-aurora);
+  opacity: 0;
+  transition: opacity var(--ex-dur-hero) var(--ex-ease-glide);
+}
+.rp-stage.is-won::after { opacity: 1; }
+/* 中奖态给卡片一层极淡主色描边（大屏模式不描边，见 html[data-stage] 规则） */
+.rp-stage.is-won { box-shadow: var(--ui-shadow-card), var(--ex-ring-primary); }
+.rp-stage > * { position: relative; z-index: 1; }
 .rp-display-wrap { padding: var(--ui-space-24) var(--ui-space-4) var(--ui-space-16); }
 .rp-display {
   min-height: var(--ui-space-40);
@@ -598,8 +638,26 @@ body { margin: 0; }
   font-size: var(--ui-fs-caption); color: var(--ui-ink-3);
 }
 .rp-winners { justify-content: center; margin-top: var(--ui-space-16); }
+/* 多选中奖名单：按 --ex-stagger 错峰落位，过冲控制在 pop 曲线内 */
+.rp-winners .sc-chip { animation: rp-chip-in var(--ex-dur-scene) var(--ex-ease-pop) both; }
+.rp-winners .sc-chip:nth-child(2) { animation-delay: calc(var(--ex-stagger) * 1); }
+.rp-winners .sc-chip:nth-child(3) { animation-delay: calc(var(--ex-stagger) * 2); }
+.rp-winners .sc-chip:nth-child(4) { animation-delay: calc(var(--ex-stagger) * 3); }
+.rp-winners .sc-chip:nth-child(5) { animation-delay: calc(var(--ex-stagger) * 4); }
+.rp-winners .sc-chip:nth-child(6) { animation-delay: calc(var(--ex-stagger) * 5); }
+.rp-winners .sc-chip:nth-child(n+7) { animation-delay: calc(var(--ex-stagger) * 6); }
+@keyframes rp-chip-in {
+  from { transform: translateY(8px) scale(.86); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
 .rp-actions { display: flex; flex-direction: column; align-items: center; gap: var(--ui-space-12); }
-.rp-main { min-width: 176px; }
+.rp-main {
+  min-width: 176px;
+  box-shadow: var(--ex-shadow-main);
+  transition: box-shadow var(--ex-dur-tap) var(--ex-ease-glide),
+    transform var(--ex-dur-tap) var(--ex-ease-glide);
+}
+.rp-main:active:not(:disabled) { transform: translateY(1px) scale(.995); box-shadow: var(--ex-shadow-main); }
 .rp-sub-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ui-space-8); }
 
 .rp-setting-list { margin-top: var(--ui-space-12); }
@@ -665,6 +723,7 @@ body { margin: 0; }
   position: absolute; left: 50%; top: 50%;
   width: 122px; height: 122px; margin: -61px 0 0 -61px;
   border-radius: 50%; border: 2px solid var(--ui-gold);
+  box-shadow: 0 0 0 1px var(--ex-glow-gold), 0 0 48px var(--ex-glow-gold);
   opacity: 0; pointer-events: none;
 }
 .rp-coin-rim {
@@ -724,6 +783,19 @@ body { margin: 0; }
     color-mix(in srgb, var(--ui-primary-soft) 58%, var(--ui-surface)) 100%);
   box-shadow: inset 0 2px 10px color-mix(in srgb, var(--ui-ink) 9%, transparent),
               inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 16%, transparent);
+}
+/* 开盖揭晓：高光只扫一次（sheen），不常驻、不循环 */
+.rp-dice-tray::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(105deg, transparent 26%,
+    color-mix(in srgb, var(--ui-surface) 72%, transparent) 48%, transparent 70%);
+  opacity: 0; pointer-events: none;
+}
+.rp-dice-tray.is-open::after { animation: rp-sheen var(--ex-dur-scene) var(--ex-ease-sweep) 1 both; }
+@keyframes rp-sheen {
+  0% { opacity: 0; transform: translateX(-70%); }
+  30% { opacity: .9; }
+  100% { opacity: 0; transform: translateX(70%); }
 }
 .rp-dice-row {
   --die-size: 54px; --die-gap: 10px;
@@ -850,6 +922,8 @@ body { margin: 0; }
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-8);
   margin-top: var(--ui-space-12);
 }
+.rp-tools .sc-btn-ghost { border: 1px solid var(--ui-line); background: var(--ui-surface); min-height: 40px; padding: 0 var(--ui-space-16); }
+.rp-tools .sc-btn-ghost:hover { border-color: var(--ui-line-strong); }
 .rp-list-head {
   display: flex; align-items: center; justify-content: space-between;
   margin-top: var(--ui-space-24); margin-bottom: var(--ui-space-8);
@@ -909,7 +983,7 @@ body { margin: 0; }
 .rp-tabwrap .sc-tabbar { max-width: calc(var(--ui-content-max) - 8px); pointer-events: auto; }
 
 .rp-scrim {
-  position: fixed; inset: 0; z-index: var(--ui-z-overlay);
+  position: fixed; inset: 0; z-index: var(--ui-z-modal);   /* 弹层在彩带（overlay）之上 */
   display: none; align-items: flex-end; justify-content: center;
   background: var(--ui-overlay);
 }
@@ -1041,7 +1115,7 @@ html[data-stage] #view-draw .rp-stage {
 }
 html[data-stage] #view-draw .rp-stage .sc-seg { max-width: 760px; width: 100%; }
 html[data-stage] #view-draw .rp-stage .rp-display-wrap { flex: 0 1 auto; padding: 4vh 0 3vh; }
-html[data-stage] #view-draw .rp-display { font-size: clamp(52px, 10.5vw, 156px); line-height: 1.05; }
+html[data-stage] #view-draw .rp-display { font-size: clamp(52px, 10.5vw, 156px); line-height: .96; letter-spacing: -.04em; }
 html[data-stage] .rp-stage-tip { font-size: clamp(15px, 1.7vw, 22px); }
 html[data-stage] .rp-winners .sc-chip { font-size: clamp(15px, 1.8vw, 26px); padding: 10px 20px; }
 html[data-stage] .rp-actions { width: 100%; max-width: 720px; }
@@ -1052,6 +1126,127 @@ html[data-stage] .rp-coin-scene {
 html[data-stage] .rp-dice-scene {
   transform: scale(1.35); transform-origin: center top; margin-bottom: 60px;
 }
+
+/* ---------- 表现层 · 组件微交互（一次性单向，时长/曲线只走 --ex-*，不覆盖 --ui-*） ---------- */
+/* 1 分段：磁吸 pill 用 glide 滑到新选项（与底栏指示器同一套位移语言），选中态只换色不闪底 */
+.sc-seg { position: relative; }
+.rp-seg-pill {
+  position: absolute; left: var(--ui-space-4); top: var(--ui-space-4);
+  width: 0; height: 0; border-radius: var(--ui-radius-full);
+  background: var(--ui-surface); z-index: 0; pointer-events: none;
+  box-shadow: var(--ui-shadow-sm), 0 6px 18px color-mix(in srgb, var(--ui-primary) 12%, transparent);
+  transition: left var(--ex-dur-scene) var(--ex-ease-glide), width var(--ex-dur-scene) var(--ex-ease-glide);
+}
+.sc-seg button { position: relative; z-index: 1; }
+.sc-seg button.active { background: none; box-shadow: none; }
+/* 2 开关：圆点过冲落位 + 轨道外环单向扩散（JS 每次切换加 .is-pulse，与核心 spring 不混算） */
+.sc-switch.is-pulse[aria-checked="true"] { animation: rpSwitchHalo var(--ex-dur-scene) var(--ex-ease-pop) 1; }
+.sc-switch.is-pulse[aria-checked="true"]::after { animation: rpKnobOn var(--ex-dur-scene) var(--ex-ease-pop) 1; }
+.sc-switch.is-pulse[aria-checked="false"]::after { animation: rpKnobOff var(--ex-dur-scene) var(--ex-ease-pop) 1; }
+@keyframes rpSwitchHalo {
+  from { box-shadow: 0 0 0 0 var(--ex-glow-primary); }
+  to { box-shadow: 0 0 0 8px transparent; }
+}
+@keyframes rpKnobOn {
+  0% { transform: translateX(0); }
+  58% { transform: translateX(19.6px) scale(1.07); }
+  100% { transform: translateX(18px); }
+}
+@keyframes rpKnobOff {
+  0% { transform: translateX(18px); }
+  58% { transform: translateX(-1.6px) scale(1.07); }
+  100% { transform: translateX(0); }
+}
+/* 3 底栏：指示器 glide 扫过，选中图标 pop 一次（过冲 8%，只动 transform） */
+.sc-tab-ind { transition: left var(--ex-dur-scene) var(--ex-ease-glide), width var(--ex-dur-scene) var(--ex-ease-glide); }
+.sc-tabbar button.active svg { animation: rpTabPop var(--ex-dur-scene) var(--ex-ease-pop) 1 backwards; }
+@keyframes rpTabPop {
+  0% { transform: scale(.84); }
+  60% { transform: scale(1.08); }
+  100% { transform: none; }
+}
+/* 4 主按钮：按下走 tap 档即时缩，松手走 pop 档回弹 */
+.rp-main { transition: transform var(--ex-dur-scene) var(--ex-ease-pop), box-shadow var(--ex-dur-tap) var(--ex-ease-glide); }
+.rp-main:active:not(:disabled) {
+  transform: scale(.96);
+  transition: transform var(--ex-dur-tap) var(--ex-ease-glide), box-shadow var(--ex-dur-tap) var(--ex-ease-glide);
+}
+/* 5 预设标签：选中时 pop 一次（数量 1/2/3/5/10 与骰子 1–6 共用） */
+.rp-qty-presets .sc-chip.on,
+.rp-dice-presets .sc-chip.on { animation: rpChipOn var(--ex-dur-scene) var(--ex-ease-pop) 1 backwards; }
+@keyframes rpChipOn {
+  0% { transform: scale(.88); }
+  60% { transform: scale(1.06); }
+  100% { transform: none; }
+}
+/* ---------- 设置卡：偏好折叠 / 标签上限 / 奖项入口 ---------- */
+.rp-fold {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: var(--ui-space-12) 0; border: 0; border-top: 1px solid var(--ui-line);
+  background: none; cursor: pointer; font-family: inherit;
+  font-size: var(--ui-fs-sm); font-weight: 600; color: var(--ui-ink-2);
+}
+.rp-fold-chev {
+  width: 18px; height: 18px; fill: none; stroke: var(--ui-ink-3); stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+  transition: transform var(--ex-dur-step) var(--ex-ease-glide);
+}
+.rp-fold[aria-expanded="true"] .rp-fold-chev { transform: rotate(180deg); }
+.rp-prefs .rp-setting:first-child { border-top: 0; }
+.rp-mini-btn { min-height: 36px; padding: 0 var(--ui-space-12); font-size: var(--ui-fs-caption); }
+.rp-stepper-sm .rp-step-btn { width: 36px; height: 36px; font-size: 18px; }
+.rp-stepper-sm .rp-step-input { width: 44px; font-size: var(--ui-fs-body); }
+.rp-tagcap-ctrl { display: flex; align-items: center; gap: var(--ui-space-6); }
+.rp-tagcap-unit { font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
+
+/* 候选项上的标签角标 */
+.rp-chip-t {
+  margin-left: 6px; padding-left: 6px; font-size: .72em; font-weight: 700;
+  color: var(--ui-ink-3); border-left: 1px solid var(--ui-line-strong);
+}
+/* ---------- 名单：搜索 ---------- */
+.rp-chip-search { margin-top: var(--ui-space-8); font-size: var(--ui-fs-sm); }
+@media (max-width: 767px) {
+  /* iOS 上输入框 <16px 会聚焦缩放 */
+  .rp-chip-search, .rp-stepper-sm .rp-step-input { font-size: 16px; }
+}
+.rp-chip-search::-webkit-search-cancel-button { -webkit-appearance: none; }
+.rp-empty-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-8); }
+
+/* ---------- 多人中奖：5 人起改网格，单行省略 ---------- */
+.rp-winners.is-grid {
+  display: grid; width: 100%;
+  grid-template-columns: repeat(var(--rp-wcols, 3), minmax(0, 1fr));
+}
+.rp-winners.is-grid .sc-chip {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .rp-winners.is-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+
+/* ---------- 奖项弹层：浮起卡片，桌面上居中 ---------- */
+#prizeScrim { padding: 0 var(--ui-gutter) calc(var(--ui-space-16) + env(safe-area-inset-bottom)); }
+#prizeScrim .rp-sheet-wrap { max-height: calc(100vh - var(--ui-space-32)); overflow-y: auto; }
+#prizeSheet {
+  border-radius: var(--ui-radius-lg);
+  padding-top: var(--ui-space-20);
+  box-shadow: 0 18px 60px color-mix(in srgb, var(--ui-ink) 20%, transparent);
+}
+#prizeSheet .sc-sheet-bar { display: none; }
+@media (min-width: 900px) {
+  #prizeScrim { align-items: center; padding-bottom: var(--ui-space-16); }
+}
+/* ---------- 奖项弹层 ---------- */
+.rp-prize-rows { display: flex; flex-direction: column; gap: var(--ui-space-8); margin-top: var(--ui-space-12); }
+.rp-prize-row { display: flex; align-items: center; gap: var(--ui-space-8); }
+.rp-prize-row .sc-input { font-size: var(--ui-fs-sm); }
+.rp-prize-name { flex: 1; min-width: 0; }
+.rp-prize-count { width: 84px; text-align: center; }
+.rp-prize-del { flex: none; }
+.rp-prize-add { margin-top: var(--ui-space-12); }
+.rp-prize-tip { margin: var(--ui-space-8) 0 0; font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1148,6 +1343,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   <div class="rp-view" id="view-draw">
     <section class="sc-card rp-stage rp-card-enter">
       <div class="sc-seg" id="modeSeg" role="tablist" aria-label="抽取方式">
+        <span class="rp-seg-pill" aria-hidden="true"></span>
         <button class="active" type="button" data-mode="lottery" role="tab" aria-selected="true">抽奖</button>
         <button type="button" data-mode="decide" role="tab" aria-selected="false">选择困难</button>
         <button type="button" data-mode="coin" role="tab" aria-selected="false">抛硬币</button>
@@ -1165,7 +1361,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         </div>
         <div class="rp-dice-scene hidden" id="diceScene" aria-hidden="true">
           <div class="rp-dice-cup" id="diceCup">
-            <div class="rp-dice-tray">
+            <div class="rp-dice-tray" id="diceTray">
               <div class="rp-dice-row" id="diceRow"></div>
             </div>
             <div class="rp-dice-lid" id="diceLid">
@@ -1233,17 +1429,42 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
           <span>抽过的不再抽</span>
           <button class="sc-switch" id="swNoRepeat" type="button" role="switch" aria-checked="true" aria-label="抽过的不再抽"></button>
         </div>
-        <div class="rp-setting">
-          <span>音效</span>
-          <button class="sc-switch" id="swSound" type="button" role="switch" aria-checked="true" aria-label="音效"></button>
+        <div class="rp-setting hidden" id="tagCapRow">
+          <span>每个标签最多</span>
+          <div class="rp-tagcap-ctrl">
+            <div class="rp-stepper rp-stepper-sm" role="group" aria-label="每个标签最多抽取人数">
+              <button class="rp-step-btn" id="tagCap-minus" type="button" aria-label="减少每个标签上限">−</button>
+              <input class="rp-step-input" id="tagCap" type="number" inputmode="numeric" min="1" max="99" value="99" aria-label="每个标签最多抽取人数" title="99 表示不限">
+              <button class="rp-step-btn plus" id="tagCap-plus" type="button" aria-label="增加每个标签上限">+</button>
+            </div>
+            <span class="rp-tagcap-unit" aria-hidden="true">人</span>
+          </div>
         </div>
-        <div class="rp-setting">
-          <span>彩带特效</span>
-          <button class="sc-switch" id="swConfetti" type="button" role="switch" aria-checked="true" aria-label="彩带特效"></button>
+        <div class="rp-setting" id="prizeRow">
+          <span>奖项层级</span>
+          <button class="sc-btn-ghost rp-mini-btn" id="btnPrize" type="button">未设置</button>
         </div>
-        <div class="rp-setting">
-          <span>自动保存名单</span>
-          <button class="sc-switch" id="swSave" type="button" role="switch" aria-checked="true" aria-label="自动保存名单"></button>
+        <button class="rp-fold" id="btnPrefs" type="button" aria-expanded="false" aria-controls="prefsPanel">
+          <span>偏好设置</span>
+          <svg class="rp-fold-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="rp-prefs hidden" id="prefsPanel">
+          <div class="rp-setting">
+            <span>音效</span>
+            <button class="sc-switch" id="swSound" type="button" role="switch" aria-checked="true" aria-label="音效"></button>
+          </div>
+          <div class="rp-setting">
+            <span>彩带特效</span>
+            <button class="sc-switch" id="swConfetti" type="button" role="switch" aria-checked="true" aria-label="彩带特效"></button>
+          </div>
+          <div class="rp-setting">
+            <span>语音播报中奖</span>
+            <button class="sc-switch" id="swVoice" type="button" role="switch" aria-checked="false" aria-label="语音播报中奖"></button>
+          </div>
+          <div class="rp-setting">
+            <span>自动保存名单</span>
+            <button class="sc-switch" id="swSave" type="button" role="switch" aria-checked="true" aria-label="自动保存名单"></button>
+          </div>
         </div>
       </div>
     </section>
@@ -1270,6 +1491,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <div class="rp-list-head">
         <span>候选项</span><span class="sc-badge" id="countBadge">0 项</span>
       </div>
+      <input class="sc-input rp-chip-search" id="chipSearch" type="search" placeholder="搜索候选项" aria-label="搜索候选项" autocomplete="off">
       <div class="sc-chips rp-candidate-chips" id="chips"></div>
     </section>
 
@@ -1293,7 +1515,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   <!-- 记录页 -->
   <div class="rp-view hidden" id="view-history">
     <div id="histWrap"></div>
-    <div class="rp-tools"><button class="sc-btn-warn" id="btnHistClear" type="button">清空记录</button></div>
+    <div class="rp-tools">
+      <button class="sc-btn-ghost" id="btnExportCsv" type="button">导出 CSV</button>
+      <button class="sc-btn-ghost" id="btnExportImg" type="button">存成长图</button>
+      <button class="sc-btn-warn" id="btnHistClear" type="button">清空记录</button>
+    </div>
   </div>
 </main>
 
@@ -1326,6 +1552,23 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   </div>
 </div>
 
+<div class="rp-scrim" id="prizeScrim" role="dialog" aria-modal="true" aria-labelledby="prizeTitle">
+  <div class="rp-sheet-wrap">
+    <div class="sc-sheet" id="prizeSheet">
+      <div class="sc-sheet-bar" aria-hidden="true"></div>
+      <h3 id="prizeTitle">奖项层级</h3>
+      <p>按奖项顺序抽，抽满一个自动进入下一个；全部清除则不启用奖项</p>
+      <div class="rp-prize-rows" id="prizeRows"></div>
+      <button class="sc-chip rp-prize-add" id="btnPrizeAdd" type="button">＋ 加一个奖项</button>
+      <div class="rp-sheet-actions">
+        <button class="sc-btn-warn" id="btnPrizeClear" type="button">清除奖项</button>
+        <button class="sc-btn-ghost" id="btnPrizeClose" type="button">关闭</button>
+        <button class="sc-btn-primary" id="btnPrizeSave" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <canvas id="fx" aria-hidden="true"></canvas>
 <div class="rp-toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1334,7 +1577,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   'use strict';
   const $ = id => document.getElementById(id);
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const STORAGE = { list:'rp_list_v2', hist:'rp_hist_v2', opts:'rp_opts_v2', ui:'rp_ui_v2', coin:'rp_coin_v2', dice:'rp_dice_v2' };
+  const STORAGE = { list:'rp_list_v2', hist:'rp_hist_v2', opts:'rp_opts_v2', ui:'rp_ui_v2', coin:'rp_coin_v2', dice:'rp_dice_v2', prize:'rp_prize_v2' };
   const TEMPLATES = {
     '部门抽奖': '张三\n李四\n王五\n赵六\n钱七\n孙八\n周九\n吴十\n郑十一\n冯十二',
     '聚餐去哪': '火锅\n烧烤\n日料\n川菜\n粤菜\n泰餐\n湘菜\n烤肉\n面馆\n轻食',
@@ -1353,7 +1596,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     rolling:false, rollTween:null, coinX:0,
     coin:{ n:0, heads:0, tails:0 },
     dice:{ count:3, phase:'idle', values:[], sum:0 },
-    lastResult:null, lastText:'', history:[], histFilter:'all', histFold:{}
+    lastResult:null, lastText:'', history:[], histFilter:'all', histFold:{},
+    prizes:[], prizeLeft:[], prizeIdx:0, filter:''
   };
 
   /* ---------- 名单 ---------- */
@@ -1368,12 +1612,17 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     }
     return { name:raw.trim(), weight:1 };
   };
+  // 标签语法：「名字#部门」，可与权重共存（先剥权重，再拆标签）
   const parseEntries = raw => {
     const seen = new Set(), out = [];
     parseList(raw).forEach(item=>{
       const e = weightOf(item);
-      if(!e.name || seen.has(e.name)) return;
-      seen.add(e.name); out.push(e);
+      if(!e.name) return;
+      const h = e.name.indexOf('#');
+      const tag = h > 0 ? e.name.slice(h+1).trim().slice(0,10) : '';
+      const name = h > 0 ? e.name.slice(0, h).trim() : e.name;
+      if(!name || seen.has(name)) return;
+      seen.add(name); out.push({ name:name, weight:e.weight, tag:tag });
     });
     return out;
   };
@@ -1397,9 +1646,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       state.pool = state.items.filter(x=>!state.drawn.has(x));
     }
     const wCount = state.entries.filter(e=>e.weight > 1).length;
+    const tCount = state.entries.filter(e=>e.tag).length;
     $('countBadge').textContent = state.items.length + ' 项';
     $('listHint').textContent = '当前名单 ' + state.items.length + ' 项'
-      + (wCount ? '（' + wCount + ' 项带权重）' : '') + '，可在「名单」页编辑';
+      + (wCount ? '（' + wCount + ' 项带权重）' : '')
+      + (tCount ? '（' + tCount + ' 项带标签）' : '') + '，可在「名单」页编辑';
+    syncModeRows();
     renderChips(); updateHint();
     // 只在内容真的变化时落盘，避免大名单每次按键都写 localStorage
     const raw = $('input').value;
@@ -1409,13 +1661,25 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   }
   function renderChips(){
     const box = $('chips');
-    if(!state.items.length){ box.innerHTML = '<span class="sc-badge">还没有候选项</span>'; return; }
+    if(!state.items.length){
+      // 空态：直接把 4 套模板摆在名单页，少一步进弹层
+      box.innerHTML = '<div class="rp-empty-cta"><span class="sc-badge">还没有候选项</span>'
+        + Object.keys(TEMPLATES).map(k=>'<button class="sc-chip" type="button" data-tpl-inline="'+esc(k)+'">'+esc(k)+'</button>').join('')
+        + '</div>';
+      return;
+    }
+    const q = String(state.filter || '').trim().toLowerCase();
+    const hit = q ? state.entries.filter(e=>e.name.toLowerCase().includes(q) || (e.tag && e.tag.toLowerCase().includes(q))) : state.entries;
     const used = state.drawn;
-    box.innerHTML = state.entries.slice(0,60).map(e=>{
+    const MAXC = 60;
+    const list = hit.slice(0, MAXC).map(e=>{
       const x = e.name, isUsed = used.has(x);
       const wTag = e.weight > 1 ? '<span class="rp-chip-w" aria-hidden="true">×'+e.weight+'</span>' : '';
-      return '<button type="button" class="sc-chip'+(isUsed?' used':'')+'" data-rm="'+esc(x)+'" aria-label="移除 '+esc(x)+(e.weight>1?'，权重 '+e.weight:'')+'">'+esc(x)+wTag+'<span class="rp-chip-remove" aria-hidden="true">×</span></button>';
-    }).join('') + (state.entries.length>60 ? '<span class="sc-badge">其余 '+(state.entries.length-60)+' 项</span>' : '');
+      const tTag = e.tag ? '<span class="rp-chip-t" aria-hidden="true">'+esc(e.tag)+'</span>' : '';
+      return '<button type="button" class="sc-chip'+(isUsed?' used':'')+'" data-rm="'+esc(x)+'" aria-label="移除 '+esc(x)+(e.tag?'，标签 '+esc(e.tag):'')+(e.weight>1?'，权重 '+e.weight:'')+'">'+esc(x)+tTag+wTag+'<span class="rp-chip-remove" aria-hidden="true">×</span></button>';
+    }).join('');
+    box.innerHTML = (list || '<span class="sc-badge">没有匹配「'+esc(q)+'」的候选项</span>')
+      + (hit.length > MAXC ? '<span class="sc-badge">其余 '+(hit.length-MAXC)+' 项</span>' : '');
   }
 
   /* ---------- 音效（Web Audio 合成） ---------- */
@@ -1513,6 +1777,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const d = new Date(), p = n => String(n).padStart(2,'0');
     return (d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
   };
+  // 设置卡里只有抽奖用得到的行：标签上限（有标签才有）、奖项层级
+  function syncModeRows(){
+    const lottery = state.mode === 'lottery';
+    $('tagCapRow').classList.toggle('hidden', !(lottery && state.entries.some(e=>e.tag)));
+    $('prizeRow').classList.toggle('hidden', !lottery);
+  }
   function updateHint(){
     if(state.mode==='coin'){
       const c = state.coin;
@@ -1534,7 +1804,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     }
     const n = ($('swNoRepeat').getAttribute('aria-checked')==='true' && state.mode==='lottery')
       ? state.pool.length : state.items.length;
-    $('stageBadge').textContent = '候选 ' + n + ' 项';
+    if(prizeActive()){
+      const cur = curPrize();
+      $('stageBadge').textContent = cur ? (cur.name + ' · 剩 ' + cur.left + ' 名') : '奖项已抽完';
+    }else{
+      $('stageBadge').textContent = '候选 ' + n + ' 项';
+    }
     $('btnReset').classList.toggle('hidden', !(
       state.view==='draw' && state.mode==='lottery' && !state.rolling &&
       $('swNoRepeat').getAttribute('aria-checked')==='true' &&
@@ -1547,12 +1822,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     d.setAttribute('aria-live', cls ? 'polite' : 'off');
     d.className = 'rp-display' + (cls ? ' ' + cls : '');
     d.textContent = text;
+    // 舞台光只在结果落定时点亮，开始新一轮滚动会立刻熄灭
+    const stageEl = d.closest('.rp-stage');
+    if(stageEl) stageEl.classList.toggle('is-won', !!cls);
   }
   function revealAnimate(el){
     if(reduceMotion()) return;
+    // --ex-ease-pop（DawnUI shared spring，过冲 9.8%）等价 back.out(1.7)；时长对齐 --ex-dur-scene
     gsap.fromTo(el,
-      { y:12, scale:.97, opacity:0 },
-      { y:0, scale:1, opacity:1, duration:.4, ease:'power3.out', overwrite:true }
+      { y:10, scale:.9, opacity:0 },
+      { y:0, scale:1, opacity:1, duration:.48, ease:'back.out(1.7)', overwrite:true }
     );
   }
 
@@ -1564,6 +1843,19 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     ind.style.left = btn.offsetLeft + 'px';
     ind.style.width = btn.offsetWidth + 'px';
     if(!animate) requestAnimationFrame(()=>{ ind.style.transition = ''; });
+  }
+  function placeSegPill(animate){
+    const seg = $('modeSeg'), pill = seg.querySelector('.rp-seg-pill');
+    const b = seg.querySelector('button.active');
+    if(!pill) return;
+    if(!b || !b.offsetWidth){ pill.style.opacity = '0'; return; }
+    pill.style.opacity = '1';
+    if(!animate) pill.style.transition = 'none';
+    pill.style.left = b.offsetLeft + 'px';
+    pill.style.top = b.offsetTop + 'px';
+    pill.style.width = b.offsetWidth + 'px';
+    pill.style.height = b.offsetHeight + 'px';
+    if(!animate) requestAnimationFrame(()=>{ pill.style.transition = ''; });
   }
   function setView(v){
     if(state.rolling) return;
@@ -1592,6 +1884,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       b.classList.toggle('active',on);
       b.setAttribute('aria-selected', on?'true':'false');
     });
+    placeSegPill(true);
     const isCoin = m==='coin';
     const isDice = m==='dice';
     $('coinScene').classList.toggle('hidden', !isCoin);
@@ -1599,6 +1892,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('qtyBlock').classList.toggle('hidden', isCoin || isDice);
     $('diceCountBlock').classList.toggle('hidden', !isDice);
     $('noRepeatRow').classList.toggle('hidden', isCoin || isDice);
+    syncModeRows();
     setStepper('qty', 1, false, true);
     $('stageBadge').className = 'sc-badge';
     $('winners').classList.add('hidden');
@@ -1629,7 +1923,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   const STEPPERS = {
     qty:    { min:1, max:99, presets:'qtyPresets' },
     diceCount: { min:1, max:6, presets:'dicePresets' },
-    groups: { min:2, max:50, presets:null }
+    groups: { min:2, max:50, presets:null },
+    tagCap: { min:1, max:99, presets:null }
   };
   function stepVal(id){
     const cfg = STEPPERS[id];
@@ -1661,8 +1956,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     el.value = v;
     syncStepper(id);
     if(changed && animate && !reduceMotion()){
-      gsap.fromTo(el, { y:10, opacity:.25, scale:.92 },
-        { y:0, opacity:1, scale:1, duration:.4, ease:'power3.out', overwrite:true });
+      gsap.fromTo(el, { y:8, opacity:.2, scale:.9 },
+        { y:0, opacity:1, scale:1, duration:.48, ease:'back.out(1.7)', overwrite:true });
       if(!quiet) playTick();
     }
     if(changed && id==='diceCount') onDiceCountChange();
@@ -1717,6 +2012,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     burst($('coinScene'));
     playCoin();
     addHistory([label], '抛硬币');
+    speak(label + '朝上');
     state.lastAction = { kind:'coin', result:result };
     updateHint(); syncUndo();
   }
@@ -1876,6 +2172,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('btnAgain').classList.add('hidden');
     $('btnCopy').classList.add('hidden');
     $('winners').classList.add('hidden');
+    $('diceTray').classList.remove('is-open');
     setDisplay('');
     gsap.killTweensOf($('diceCup'));
     updateHint();
@@ -1963,6 +2260,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(d.phase!=='opening') return;
     state.rolling = false;
     d.phase = 'open';
+    $('diceTray').classList.add('is-open');
     syncStepper('diceCount');
     const vals = d.values.join('、');
     state.lastResult = d.values.slice();
@@ -1977,6 +2275,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     burst($('diceScene'));
     playWin();
     addHistory([vals + '（合计 ' + d.sum + ' 点）'], '摇骰子');
+    speak('合计 ' + d.sum + ' 点');
     state.lastAction = { kind:'dice' };
     updateHint(); syncUndo();
     if(!reduceMotion()){
@@ -1992,19 +2291,44 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 
   /* ---------- 抽取核心（GSAP + random-js） ---------- */
   // 加权不放回抽样：无权重时走 rng.sample，保证与原行为完全一致
+  // 每个标签的名额（tagCap）：本轮已抽出的同名标签计数，达到上限就不再进池
   function pickWeighted(source, qty){
     const weights = new Map(state.entries.map(e=>[e.name, e.weight]));
-    if(!source.some(x=>(weights.get(x) || 1) > 1)) return rng.sample(source, qty);
-    const rest = source.slice(), out = [];
+    const tags = new Map(state.entries.filter(e=>e.tag).map(e=>[e.name, e.tag]));
+    const cap = Math.max(1, Math.min(99, (parseInt($('tagCap').value, 10) || 99)));
+    const useCap = tags.size > 0 && cap < 99;
+    const used = new Map();
+    if(useCap) state.drawn.forEach(n=>{ const t = tags.get(n); if(t) used.set(t, (used.get(t)||0) + 1); });
+    const ok = x => { const t = tags.get(x); return !t || (used.get(t) || 0) < cap; };
+    if(!useCap && !source.some(x=>(weights.get(x) || 1) > 1)) return rng.sample(source, qty);
+    let rest = source.filter(ok);
+    if(!rest.length){
+      rest = source.slice();
+      if(useCap) toast('每个标签的名额都满了，本次不再按标签限制');
+    }
+    const out = [];
     while(out.length < qty && rest.length){
-      let total = 0;
-      rest.forEach(x=>{ total += weights.get(x) || 1; });
-      let t = rng.integer(1, total), idx = 0;
-      for(let i=0;i<rest.length;i++){
-        t -= weights.get(rest[i]) || 1;
-        if(t <= 0){ idx = i; break; }
+      if(useCap){
+        const av = rest.filter(ok);
+        if(!av.length) break;   // 名额全部用尽，剩余名额不抽
+        rest = av;
       }
-      out.push(rest.splice(idx,1)[0]);
+      let idx = 0;
+      if(rest.some(x=>(weights.get(x) || 1) > 1)){
+        let total = 0;
+        rest.forEach(x=>{ total += weights.get(x) || 1; });
+        let t = rng.integer(1, total);
+        for(let i=0;i<rest.length;i++){
+          t -= weights.get(rest[i]) || 1;
+          if(t <= 0){ idx = i; break; }
+        }
+      }else{
+        idx = rng.integer(0, rest.length - 1);
+      }
+      const pick = rest.splice(idx,1)[0];
+      out.push(pick);
+      const tg = tags.get(pick);
+      if(tg) used.set(tg, (used.get(tg) || 0) + 1);
     }
     return out;
   }
@@ -2020,16 +2344,40 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 
     state.lastResult = picked;
     state.lastText = picked.join('、');
+    const pz = state._pendingPrize; state._pendingPrize = null;
+    let prizeName = '';
+    if(pz && state.prizes[pz.i]){
+      prizeName = state.prizes[pz.i].name;
+      state.prizeLeft[pz.i] = Math.max(0, (state.prizeLeft[pz.i] || 0) - pz.n);
+      if(state.prizeLeft[pz.i] === 0){
+        const next = state.prizeLeft.findIndex(n=>n > 0);
+        if(next > -1){
+          state.prizeIdx = next;
+          toast('「' + prizeName + '」抽完，进入「' + state.prizes[next].name + '」');
+        }else{
+          state.prizeIdx = state.prizes.length;
+          toast('所有奖项都抽完了');
+        }
+      }
+      savePrize();
+    }
     if(picked.length===1){
       setDisplay(picked[0],'won');
       $('stageBadge').className = 'sc-badge gold';
-      $('stageTip').textContent = state.mode==='decide' ? '就决定是它了' : '本轮中奖';
+      $('stageBadge').textContent = prizeName || '本轮中奖';
+      $('stageTip').textContent = state.mode==='decide' ? '就决定是它了' : (prizeName ? prizeName + ' · 恭喜' : '本轮中奖');
       $('winners').classList.add('hidden');
+      $('winners').classList.remove('is-grid');
     }else{
       setDisplay('共 '+picked.length+' 位','won');
       $('stageBadge').className = 'sc-badge gold';
-      $('stageTip').textContent = '本轮中奖名单';
+      $('stageBadge').textContent = prizeName || '本轮中奖';
+      $('stageTip').textContent = prizeName ? prizeName + ' · 本轮中奖名单' : '本轮中奖名单';
       $('winners').innerHTML = picked.map(x=>'<span class="sc-chip on">'+esc(x)+'</span>').join('');
+      const n = picked.length;
+      const cols = n <= 6 ? 3 : (n === 9 ? 3 : (n <= 15 ? 4 : 5));
+      $('winners').style.setProperty('--rp-wcols', cols);
+      $('winners').classList.toggle('is-grid', n >= 5);
       $('winners').classList.remove('hidden');
       if(!reduceMotion()) gsap.from('#winners .sc-chip',{y:12,opacity:0,duration:.3,stagger:.045,ease:'power2.out'});
     }
@@ -2037,8 +2385,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('btnAgain').classList.remove('hidden');
     $('btnCopy').classList.remove('hidden');
     burst(); playWin();
-    addHistory(picked, state.mode==='decide' ? '选择困难' : '抽奖');
-    state.lastAction = { kind:'draw', picked:picked.slice() };
+    speak(prizeName ? prizeName + '，' + picked.join('、') : picked.join('、'));
+    addHistory(picked, prizeName ? '抽奖·' + prizeName : (state.mode==='decide' ? '选择困难' : '抽奖'));
+    state.lastAction = { kind:'draw', picked:picked.slice(), prize: pz ? { i:pz.i, n:pz.n } : null };
+    syncPrizeBadge();
     renderChips(); updateHint(); syncUndo();
     if(manual) toast('已停止抽取');
   }
@@ -2050,12 +2400,21 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       toast(noRepeat && state.items.length ? '本轮已抽完，点重置不放回' : '请先在名单页输入候选项');
       return;
     }
+    const cur = prizeActive() ? curPrize() : null;
+    if(prizeActive() && !cur){
+      toast('所有奖项都抽完了，改奖项或清除奖项后再抽');
+      return;
+    }
     const asked = Math.max(1, parseInt($('qty').value,10)||1);
     let qty = asked;
+    if(cur && qty > cur.left) qty = cur.left;
     if(qty>source.length) qty = source.length;
     const picked = pickWeighted(source, qty);
     state._pending = picked;
-    if(asked > qty){
+    state._pendingPrize = cur ? { i:cur.i, n:picked.length } : null;
+    if(cur && asked > qty){
+      toast('「' + cur.name + '」还剩 ' + cur.left + ' 名，本轮抽 ' + qty + ' 个');
+    }else if(asked > qty){
       toast(noRepeat
         ? '不放回池只剩 ' + source.length + ' 项，本轮抽 ' + qty + ' 个'
         : '候选只有 ' + source.length + ' 项，本轮抽 ' + qty + ' 个');
@@ -2111,6 +2470,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       renderHistory();
     }
     if(a.kind==='draw'){
+      if(a.prize && state.prizes[a.prize.i]){
+        state.prizeLeft[a.prize.i] = (state.prizeLeft[a.prize.i] || 0) + a.prize.n;
+        state.prizeIdx = Math.min(state.prizeIdx, a.prize.i);
+        savePrize(); syncPrizeBadge();
+      }
       a.picked.forEach(x=>state.drawn.delete(x));
       state.pool = state.items.filter(x=>!state.drawn.has(x));
       state._pending = null;
@@ -2263,6 +2627,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     el.addEventListener('click',()=>{
       const on = el.getAttribute('aria-checked')==='true';
       el.setAttribute('aria-checked', on?'false':'true');
+      el.classList.remove('is-pulse'); void el.offsetWidth; el.classList.add('is-pulse');
+      setTimeout(()=>el.classList.remove('is-pulse'), 520);
       if(onChange) onChange(!on);
     });
   }
@@ -2272,9 +2638,190 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         noRepeat:$('swNoRepeat').getAttribute('aria-checked')==='true',
         sound:$('swSound').getAttribute('aria-checked')==='true',
         confetti:$('swConfetti').getAttribute('aria-checked')==='true',
+        voice:$('swVoice').getAttribute('aria-checked')==='true',
         save:$('swSave').getAttribute('aria-checked')==='true'
       }));
     }catch(e){}
+  }
+
+  /* ---------- 奖项层级 ---------- */
+  const prizeActive = () => state.mode === 'lottery' && state.prizes.length > 0;
+  const curPrize = () => state.prizes[state.prizeIdx]
+    ? { i:state.prizeIdx, name:state.prizes[state.prizeIdx].name, left:state.prizeLeft[state.prizeIdx] || 0 }
+    : null;
+  function savePrize(){
+    try{
+      localStorage.setItem(STORAGE.prize, JSON.stringify({ prizes:state.prizes, left:state.prizeLeft, idx:state.prizeIdx }));
+    }catch(e){}
+  }
+  function syncPrizeBadge(){
+    const row = $('prizeRow'), btn = $('btnPrize');
+    if(!state.prizes.length){
+      btn.textContent = '未设置';
+      btn.removeAttribute('title');
+      updateHint();
+      return;
+    }
+    const total = state.prizes.reduce((s,p)=>s + (p.quota || 0), 0);
+    const left = state.prizeLeft.reduce((s,n)=>s + n, 0);
+    const cur = curPrize();
+    btn.textContent = left ? (cur ? cur.name + ' · 剩 ' + cur.left + ' 名' : '剩 ' + left + ' 名') : '已全部抽完';
+    btn.title = state.prizes.length + ' 个奖项 · 共 ' + total + ' 名';
+    updateHint();
+  }
+  let prizeDraft = [];
+  function renderPrizeRows(){
+    const box = $('prizeRows');
+    if(!prizeDraft.length){
+      box.innerHTML = '<p class="rp-prize-tip">还没有奖项，点下面「加一个奖项」</p>';
+      return;
+    }
+    box.innerHTML = prizeDraft.map((p,i)=>
+      '<div class="rp-prize-row">' +
+        '<input class="sc-input rp-prize-name" type="text" maxlength="12" data-pn="'+i+'" value="'+esc(p.name)+'" placeholder="奖项名，如 一等奖" aria-label="第 '+(i+1)+' 个奖项名称">' +
+        '<input class="sc-input rp-prize-count" type="number" inputmode="numeric" min="1" max="99" data-pc="'+i+'" value="'+(p.quota || 1)+'" aria-label="第 '+(i+1)+' 个奖项名额">' +
+        '<button class="sc-chip rp-prize-del" type="button" data-pd="'+i+'" aria-label="删除第 '+(i+1)+' 个奖项">删</button>' +
+      '</div>'
+    ).join('');
+  }
+  function openPrize(){
+    prizeDraft = (state.prizes.length ? state.prizes : [
+      { name:'一等奖', quota:1 }, { name:'二等奖', quota:3 }, { name:'三等奖', quota:5 }
+    ]).map(p=>({ name:p.name, quota:p.quota || 1 }));
+    renderPrizeRows();
+    $('prizeScrim').classList.add('open');
+    $('prizeSheet').parentNode.classList.add('open');
+  }
+  function closePrize(){
+    $('prizeScrim').classList.remove('open');
+    $('prizeSheet').parentNode.classList.remove('open');
+  }
+  function applyPrize(){
+    const list = prizeDraft
+      .map(p=>({ name:String(p.name || '').trim().slice(0,12), quota:Math.max(1, Math.min(99, parseInt(p.quota,10) || 1)) }))
+      .filter(p=>p.name);
+    state.prizes = list;
+    state.prizeLeft = list.map(p=>p.quota);
+    state.prizeIdx = 0;
+    state.lastAction = null;
+    savePrize(); closePrize(); syncPrizeBadge(); syncUndo();
+    toast(list.length ? '已启用 ' + list.length + ' 个奖项 · 共 ' + list.reduce((s,p)=>s+p.quota,0) + ' 名' : '已清除奖项');
+  }
+
+  /* ---------- 语音播报 ---------- */
+  function speak(text){
+    const sw = $('swVoice');
+    if(!sw || sw.getAttribute('aria-checked') !== 'true') return;
+    if(!text || !('speechSynthesis' in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'zh-CN'; u.rate = 1.05; u.pitch = 1; u.volume = 1;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  /* ---------- 导出：CSV / 长图 ---------- */
+  const stamp = () => {
+    const d = new Date(), p = n => String(n).padStart(2,'0');
+    return d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  };
+  function downloadBlob(blob, name){
+    const a = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  }
+  function exportCsv(){
+    if(!state.history.length){ toast('还没有记录'); return; }
+    const rows = [['时间','类型','结果']].concat(state.history.map(h=>[h.t, h.tag, h.text]));
+    const csv = '\uFEFF' + rows.map(r=>r.map(v=>'"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\r\n');
+    downloadBlob(new Blob([csv], { type:'text/csv;charset=utf-8' }), '随机抽取记录_' + stamp() + '.csv');
+    toast('已导出 ' + state.history.length + ' 条记录');
+  }
+  function exportImage(){
+    if(!state.history.length){ toast('还没有记录'); return; }
+    const list = state.history.slice(0, 24);
+    const W = 1080, PAD = 72, ROW = 132, HEAD = 360, FOOT = 140;
+    const H = HEAD + list.length * ROW + FOOT;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    const cs = getComputedStyle(document.documentElement);
+    const tok = (n, fb) => (cs.getPropertyValue(n) || '').trim() || fb;
+    const bg = tok('--ui-bg', '#F4F6F5'), surface = tok('--ui-surface', '#FFFFFF');
+    const ink = tok('--ui-ink', '#151916'), ink3 = tok('--ui-ink-3', '#67736C');
+    const primary = tok('--ui-primary', '#2E9E77'), soft = tok('--ui-primary-soft', '#E4F4EC');
+    const line = tok('--ui-line', '#E6ECE8');
+    const F = (w, s) => w + ' ' + s + 'px "Microsoft YaHei", system-ui, sans-serif';
+    const rr = (x, y, w, h, r) => {
+      c.beginPath();
+      if(c.roundRect) c.roundRect(x, y, w, h, r);
+      else {
+        c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y);
+      }
+    };
+    // 底 + 卡片
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.fillStyle = surface; rr(24, 24, W - 48, H - 48, 48); c.fill();
+    c.fillStyle = primary; rr(PAD, 74, 56, 8, 4); c.fill();   // 标题上方主色短线
+    // 页头
+    c.textBaseline = 'alphabetic';
+    c.fillStyle = ink;
+    c.font = F(700, 56);
+    c.fillText('随机抽取 · 记录', PAD, 148);
+    c.font = F(400, 28);
+    c.fillStyle = ink3;
+    c.fillText('共 ' + state.history.length + ' 条记录 · 以下为最新 ' + list.length + ' 条', PAD, 206);
+    c.fillText(list[list.length - 1].t + '  →  ' + list[0].t, PAD, 254);
+    c.strokeStyle = line; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(PAD, HEAD - 44); c.lineTo(W - PAD, HEAD - 44); c.stroke();
+    // 记录行
+    let y = HEAD + 6;
+    list.forEach((h, i)=>{
+      let s = String(h.text || '');
+      c.font = F(700, 34);
+      const maxW = W - PAD * 2;
+      if(c.measureText(s).width > maxW){
+        while(s.length > 2 && c.measureText(s + '…').width > maxW) s = s.slice(0, -1);
+        s += '…';
+      }
+      c.fillStyle = ink;
+      c.textBaseline = 'alphabetic';
+      c.fillText(s, PAD, y + 38);
+      // 标签药丸
+      const tag = String(h.tag || '无');
+      c.font = F(600, 22);
+      const tw = c.measureText(tag).width;
+      c.fillStyle = i === 0 ? primary : soft;
+      rr(PAD, y + 58, tw + 26, 40, 20); c.fill();
+      c.fillStyle = i === 0 ? tok('--ui-on-primary', '#FFFFFF') : primary;
+      c.fillText(tag, PAD + 13, y + 85);
+      // 时间
+      c.fillStyle = ink3;
+      c.font = F(400, 24);
+      const tW = c.measureText(h.t).width;
+      c.fillText(h.t, W - PAD - tW, y + 85);
+      if(i < list.length - 1){
+        c.strokeStyle = line; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(PAD, y + 114); c.lineTo(W - PAD, y + 114); c.stroke();
+      }
+      y += ROW;
+    });
+    // 页脚
+    c.strokeStyle = line; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(PAD, H - FOOT + 8); c.lineTo(W - PAD, H - FOOT + 8); c.stroke();
+    c.fillStyle = ink3;
+    c.font = F(400, 24);
+    c.fillText('random-picker · 随机数全部在本机生成，无任何网络请求', PAD, H - 64);
+    cv.toBlob(b=>{
+      if(b){ downloadBlob(b, '随机抽取_' + stamp() + '.png'); toast('长图已生成'); }
+      else toast('长图生成失败');
+    }, 'image/png');
   }
 
   /* ---------- 事件 ---------- */
@@ -2285,9 +2832,47 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   });
   $('toppill').addEventListener('click',()=>window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'}));
   window.addEventListener('scroll',()=>$('toppillWrap').classList.toggle('show', scrollY>120),{passive:true});
-  window.addEventListener('resize',()=>placeIndicator($('tabbar').querySelector('.active'),false));
+  window.addEventListener('resize',()=>{ placeIndicator($('tabbar').querySelector('.active'),false); placeSegPill(false); });
+  if(window.ResizeObserver) new ResizeObserver(()=>placeSegPill(false)).observe($('modeSeg'));
 
   $('modeSeg').addEventListener('click',e=>{ const b=e.target.closest('button[data-mode]'); if(b) setMode(b.dataset.mode); });
+  // 偏好折叠
+  $('btnPrefs').addEventListener('click',()=>{
+    const open = $('btnPrefs').getAttribute('aria-expanded') === 'true';
+    $('btnPrefs').setAttribute('aria-expanded', open ? 'false' : 'true');
+    $('prefsPanel').classList.toggle('hidden', open);
+  });
+  // 名单搜索
+  $('chipSearch').addEventListener('input',()=>{ state.filter = $('chipSearch').value; renderChips(); });
+  // 奖项
+  $('btnPrize').addEventListener('click',openPrize);
+  $('btnPrizeClose').addEventListener('click',closePrize);
+  $('btnPrizeSave').addEventListener('click',applyPrize);
+  $('btnPrizeClear').addEventListener('click',()=>{
+    prizeDraft = []; state.prizes = []; state.prizeLeft = []; state.prizeIdx = 0;
+    state.lastAction = null; savePrize(); closePrize(); syncPrizeBadge(); syncUndo(); toast('已清除奖项');
+  });
+  $('btnPrizeAdd').addEventListener('click',()=>{
+    if(prizeDraft.length >= 8){ toast('最多 8 个奖项'); return; }
+    prizeDraft.push({ name:'', quota:1 });
+    renderPrizeRows();
+    const inputs = $('prizeRows').querySelectorAll('[data-pn]');
+    if(inputs.length) inputs[inputs.length-1].focus();
+  });
+  $('prizeRows').addEventListener('input',e=>{
+    const n = e.target.closest('[data-pn]'), q = e.target.closest('[data-pc]');
+    if(n) prizeDraft[+n.dataset.pn].name = n.value;
+    if(q) prizeDraft[+q.dataset.pc].quota = parseInt(q.value,10) || 1;
+  });
+  $('prizeRows').addEventListener('click',e=>{
+    const del = e.target.closest('[data-pd]'); if(!del) return;
+    prizeDraft.splice(+del.dataset.pd, 1);
+    renderPrizeRows();
+  });
+  $('prizeScrim').addEventListener('click',e=>{ if(e.target === $('prizeScrim')) closePrize(); });
+  // 导出
+  $('btnExportCsv').addEventListener('click',exportCsv);
+  $('btnExportImg').addEventListener('click',exportImage);
   const onMainAction = () => {
     if(state.mode==='coin') flipCoin();
     else if(state.mode==='dice') diceAction();
@@ -2295,7 +2880,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   };
   $('btnGo').addEventListener('click', onMainAction);
   $('btnAgain').addEventListener('click', onMainAction);
-  bindStepper('qty'); bindStepper('diceCount'); bindStepper('groups');
+  bindStepper('qty'); bindStepper('diceCount'); bindStepper('groups'); bindStepper('tagCap');
   $('diceCount').addEventListener('input', ()=>{
     if(state.mode!=='dice' || state.rolling) return;
     const count = diceCountVal();
@@ -2324,6 +2909,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     inputTimer = setTimeout(()=>refreshList(false), 160);
   });
   $('chips').addEventListener('click',e=>{
+    const tp = e.target.closest('[data-tpl-inline]');
+    if(tp){ applyTemplate(tp.dataset.tplInline); return; }
     const b=e.target.closest('[data-rm]'); if(!b) return;
     const val=b.dataset.rm;
     // 按原始行过滤，保留其余项的权重写法
@@ -2336,6 +2923,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   $('scrim').addEventListener('click',e=>{ if(e.target===$('scrim')) closeSheet(); });
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){
+      if($('prizeScrim').classList.contains('open')){ closePrize(); return; }
       if($('scrim').classList.contains('open')){ closeSheet(); return; }
       if(document.documentElement.hasAttribute('data-stage')){ exitStage(); return; }
       return;
@@ -2348,10 +2936,17 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(map[e.key] && state.mode !== map[e.key]) setMode(map[e.key]);
   });
   $('tplList').innerHTML = Object.keys(TEMPLATES).map(k=>'<button class="sc-chip" type="button" data-tpl="'+esc(k)+'">'+esc(k)+'</button>').join('');
+  function applyTemplate(name){
+    if(!TEMPLATES[name]) return;
+    $('input').value = TEMPLATES[name];
+    state.filter = ''; $('chipSearch').value = '';
+    if($('scrim').classList.contains('open')) closeSheet();
+    refreshList(true);
+    toast('已载入' + name);
+  }
   $('tplList').addEventListener('click',e=>{
     const b=e.target.closest('[data-tpl]'); if(!b) return;
-    $('input').value = TEMPLATES[b.dataset.tpl];
-    refreshList(true); closeSheet(); toast('已载入'+b.dataset.tpl);
+    applyTemplate(b.dataset.tpl);
   });
   $('btnImport').addEventListener('click',()=>$('file').click());
   $('file').addEventListener('change',e=>{
@@ -2418,6 +3013,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   bindSwitch('swNoRepeat',()=>{ updateHint(); saveOpts(); });
   bindSwitch('swSound',saveOpts);
   bindSwitch('swConfetti',saveOpts);
+  bindSwitch('swVoice',on=>{ saveOpts(); if(on) speak('语音播报已开启'); else if('speechSynthesis' in window) window.speechSynthesis.cancel(); });
   bindSwitch('swSave',on=>{
     try{ if(on) localStorage.setItem(STORAGE.list,$('input').value); else localStorage.removeItem(STORAGE.list); }catch(e){}
     saveOpts();
@@ -2463,10 +3059,16 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const sd=JSON.parse(localStorage.getItem(STORAGE.dice)||'null');
     if(sd && sd.count) setStepper('diceCount', Number(sd.count)||3, false, true);
     const o=JSON.parse(localStorage.getItem(STORAGE.opts)||'{}');
-    ['noRepeat','sound','confetti','save'].forEach((k,i)=>{
-      const id=['swNoRepeat','swSound','swConfetti','swSave'][i];
+    ['noRepeat','sound','confetti','voice','save'].forEach((k,i)=>{
+      const id=['swNoRepeat','swSound','swConfetti','swVoice','swSave'][i];
       if(typeof o[k]==='boolean') $(id).setAttribute('aria-checked',o[k]?'true':'false');
     });
+    const pz = JSON.parse(localStorage.getItem(STORAGE.prize)||'null');
+    if(pz && Array.isArray(pz.prizes) && pz.prizes.length){
+      state.prizes = pz.prizes.map(p=>({ name:String(p.name||'').slice(0,12), quota:Math.max(1, Math.min(99, Number(p.quota)||1)) })).filter(p=>p.name);
+      state.prizeLeft = state.prizes.map((p,i)=>Math.max(0, Math.min(p.quota, Number((pz.left||[])[i])) || 0));
+      state.prizeIdx = Math.max(0, Math.min(state.prizes.length, Number(pz.idx)||0));
+    }
     const u=JSON.parse(localStorage.getItem(STORAGE.ui)||'{}');
     if(u.theme==='dark'||u.theme==='light') document.documentElement.setAttribute('data-theme',u.theme);
     if(u.big) document.documentElement.setAttribute('data-bigfont','');
@@ -2474,10 +3076,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   $('coin').insertAdjacentHTML('beforeend',
     Array.from({length:7},(_,i)=>'<i class="rp-coin-rim" style="transform:translateZ('+(i-3)+'px)"></i>').join(''));
 
-  syncUiLabels(); syncStage();
+  syncUiLabels(); syncStage(); syncPrizeBadge();
   loadList(); renderHistory(); setMode('lottery');
   lastSaved = $('input').value;
-  requestAnimationFrame(()=>placeIndicator($('tabbar').querySelector('.active'),false));
+  requestAnimationFrame(()=>{ placeIndicator($('tabbar').querySelector('.active'),false); placeSegPill(false); });
 })();
 </script>
 </body>
