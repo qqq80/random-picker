@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F4F6F5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="随机抽取">
+<link rel="manifest" href="manifest.webmanifest">
 <title>随机抽取 · 抽奖与选择</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='6' fill='%23187654'/%3E%3Ccircle cx='8' cy='8' r='2.2' fill='%23fff'/%3E%3Ccircle cx='12' cy='12' r='2.2' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23fff'/%3E%3C/svg%3E">
 <style>/* ===== 浅色主题 ===== */
@@ -1464,6 +1470,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
           <div class="rp-setting">
             <span>自动保存名单</span>
             <button class="sc-switch" id="swSave" type="button" role="switch" aria-checked="true" aria-label="自动保存名单"></button>
+          </div>
+          <div class="rp-setting hidden" id="installRow">
+            <span>安装到桌面</span>
+            <button class="sc-btn-ghost rp-mini-btn" id="btnInstall" type="button">安装</button>
           </div>
         </div>
       </div>
@@ -3080,6 +3090,50 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   loadList(); renderHistory(); setMode('lottery');
   lastSaved = $('input').value;
   requestAnimationFrame(()=>{ placeIndicator($('tabbar').querySelector('.active'),false); placeSegPill(false); });
+
+  /* ---------- 应用外壳：状态栏配色 / 安装到桌面 / 离线缓存 ---------- */
+  (function appShell(){
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const syncThemeColor = () => {
+      if(!themeMeta) return;
+      themeMeta.setAttribute('content',
+        document.documentElement.getAttribute('data-theme')==='dark' ? '#0F1210' : '#F4F6F5');
+    };
+    syncThemeColor();
+    new MutationObserver(syncThemeColor).observe(document.documentElement, { attributes:true, attributeFilter:['data-theme'] });
+
+    const isStandalone = () =>
+      (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if(isStandalone()) document.documentElement.setAttribute('data-standalone','');
+
+    const row = $('installRow'), btn = $('btnInstall');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let deferred = null;
+    if(row && !isStandalone() && isIOS) row.classList.remove('hidden');
+
+    addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); deferred = e;
+      if(row && !isStandalone()) row.classList.remove('hidden');
+    });
+    if(btn) btn.addEventListener('click', async () => {
+      if(!deferred){ toast(isIOS ? '点浏览器的「分享」→「添加到主屏幕」' : '在浏览器菜单里选「安装应用」'); return; }
+      deferred.prompt();
+      const res = await deferred.userChoice.catch(() => null);
+      if(res && res.outcome === 'accepted'){ row && row.classList.add('hidden'); toast('已安装到桌面'); }
+      deferred = null;
+    });
+    addEventListener('appinstalled', () => { if(row) row.classList.add('hidden'); deferred = null; });
+
+    // https 或本机预览才注册离线缓存；file:// 直接跳过
+    const swOK = location.protocol === 'https:' ||
+      ['localhost','127.0.0.1','[::1]'].indexOf(location.hostname) >= 0;
+    if(swOK && 'serviceWorker' in navigator){
+      addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope:'./' }).catch(() => {});
+      });
+    }
+  })();
 })();
 </script>
 </body>

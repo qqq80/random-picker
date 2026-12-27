@@ -5,6 +5,7 @@
 
 **在线体验**：https://qqq80.github.io/random-picker/
 **直接下载**：`random-picker.html`（约 220 KB，双击打开即可，可微信/网盘直接分享）
+**装成 App**：在线地址支持「安装到桌面」，独立窗口 + 离线可用，见[下文](#安装成-apppwa)
 
 | 抽奖结果（桌面双栏） | 奖项层级 | 摇骰子开盖 |
 |---|---|---|
@@ -131,6 +132,18 @@
 
 离线使用：下载 `random-picker.html`，用任意现代浏览器（Chrome / Edge / Safari / 微信内置浏览器等）打开即可，无需联网、无需构建。
 
+## 安装成 App（PWA）
+
+在线地址 https://qqq80.github.io/random-picker/ 带 Manifest 与 Service Worker，可装成独立应用：没有地址栏、有自己的图标、断网也能用。
+
+| 平台 | 操作 |
+|---|---|
+| Android Chrome / Edge | 打开页面 → 「安装应用 / 添加到主屏幕」→ 确认 |
+| iOS Safari | 「分享」→「添加到主屏幕」（Safari 不支持自动安装提示） |
+| 桌面 Chrome / Edge | 地址栏右侧安装图标，或菜单 →「安装 随机抽取」 |
+
+装好后从桌面图标启动即为独立窗口；「偏好设置 → 安装到桌面」里也有入口，浏览器不支持时给提示，不出现僵尸按钮。Service Worker 只缓存外壳，数据仍只存本机 `localStorage`，不上传任何服务器。
+
 本地开发：直接编辑 `random-picker.html`，CSS 令牌、设计规范样式与三个开源库均已内联在文件中。
 
 ## 技术栈与开源致谢
@@ -150,16 +163,19 @@
 
 ```
 random-picker/
-├── random-picker.html   # 应用本体（单文件，含内联的设计令牌与开源库）
-├── index.html           # GitHub Pages 入口，跳转到 random-picker.html
-├── docs/                # README 预览图
+├── random-picker.html     # 应用本体（单文件，含内联的设计令牌与开源库）
+├── index.html             # GitHub Pages 入口，跳转到 random-picker.html
+├── manifest.webmanifest   # PWA 清单：名称、图标、独立窗口、主题色
+├── sw.js                  # Service Worker：外壳离线缓存（版本号 rp-vN）
+├── icons/                 # 应用图标（SVG，any + maskable 两种用途）
+├── docs/                  # README 预览图与发版说明
 ├── LICENSE              # MIT
 └── README.md
 ```
 
 ## 浏览器支持
 
-Chrome / Edge / Safari / Firefox 近两年版本，以及主流 Android / iOS 内置浏览器。依赖 CSS 自定义属性、`backdrop-filter`、`aspect-ratio`、Web Crypto 与 `localStorage`；语音播报依赖 `speechSynthesis`（不支持则静默跳过）。数据只保存在本机浏览器，不上传任何服务器。
+Chrome / Edge / Safari / Firefox 近两年版本，以及主流 Android / iOS 内置浏览器。安装成 App 依赖 Manifest 与 Service Worker（HTTPS 下可用，`file://` 打开自动跳过，功能不受影响）。依赖 CSS 自定义属性、`backdrop-filter`、`aspect-ratio`、Web Crypto 与 `localStorage`；语音播报依赖 `speechSynthesis`（不支持则静默跳过）。数据只保存在本机浏览器，不上传任何服务器。
 
 ## License
 
