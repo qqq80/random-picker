@@ -955,9 +955,9 @@ body { margin: 0; }
   box-shadow: 0 4px 14px color-mix(in srgb, var(--ui-primary) 14%, transparent);
   transform: translateY(-1px);
 }
-.rp-candidate-chips .rp-cand-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--ui-space-4); }
+.rp-candidate-chips .rp-cand-top { display: flex; align-items: center; gap: var(--ui-space-4); }
 .rp-candidate-chips .rp-cand-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-fs-body); font-weight: 700; }
-.rp-candidate-chips .rp-cand-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ui-line-strong); margin-top: 6px; }
+.rp-candidate-chips .rp-cand-dot { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--ui-line-strong); margin-left: auto; }
 .rp-candidate-chips .rp-cand-foot { display: flex; align-items: center; gap: var(--ui-space-4); flex-wrap: wrap; margin-top: var(--ui-space-8); min-height: 20px; }
 .rp-candidate-chips .rp-cand .rp-chip-t {
   margin-left: 0; padding: 2px 7px; border-left: 0; border-radius: 6px;
@@ -974,17 +974,21 @@ body { margin: 0; }
   background: color-mix(in srgb, var(--ui-warn) 12%, var(--ui-surface));
   color: var(--ui-warn-ink); font-size: var(--ui-fs-caption); font-weight: 700;
 }
+/* 卡片右上角的移除 ×：跟在状态点右侧、占位排布（不再绝对定位盖住状态点），28×28 可点区 */
 .rp-candidate-chips .rp-chip-remove {
-  position: absolute; top: 4px; right: 4px; min-width: 24px; height: 24px;
-  display: grid; place-items: center; padding: 0 5px; border: 0; border-radius: 6px;
-  font-size: 12px; font-weight: 700; color: var(--ui-ink-3); opacity: .6;
-  background: transparent; cursor: pointer;
+  flex: none; display: inline-grid; place-items: center;
+  min-width: 28px; height: 28px; padding: 0 4px;
+  margin: -4px -4px -4px 0;
+  border: 0; border-radius: 8px;
+  font-family: inherit; font-size: 13px; font-weight: 700; line-height: 1; color: var(--ui-ink-3); opacity: .6;
+  background: transparent; cursor: pointer; white-space: nowrap;
+  transition: background var(--ui-dur-fast) var(--ui-ease-standard), color var(--ui-dur-fast) var(--ui-ease-standard), opacity var(--ui-dur-fast) var(--ui-ease-standard);
 }
 .rp-candidate-chips .rp-cand:hover .rp-chip-remove,
 .rp-candidate-chips .rp-cand.sel .rp-chip-remove,
 .rp-candidate-chips .rp-chip-remove:focus { opacity: 1; }
 .rp-candidate-chips .rp-chip-remove:hover { background: var(--ui-alert-soft); color: var(--ui-alert-ink); }
-.rp-candidate-chips .rp-chip-remove.is-arm { opacity: 1; background: var(--ui-alert-soft); color: var(--ui-alert-ink); }
+.rp-candidate-chips .rp-chip-remove.is-arm { opacity: 1; padding: 0 8px; background: var(--ui-alert-soft); color: var(--ui-alert-ink); }
 /* 选中卡片展开的快捷操作条：缺席切换、权重步进、移除 */
 .rp-candidate-chips .rp-cand.sel {
   border-color: var(--ui-primary);
@@ -1670,6 +1674,7 @@ html[data-stage] .rp-stage-out { max-height: 50vh; }
 .rp-summary:active { transform: scale(.995); }
 /* 设置抽屉：内容多时内部滚动 */
 #setScrim .rp-sheet-wrap { max-height: calc(100vh - var(--ui-space-32)); overflow-y: auto; }
+#setSheet:focus { outline: none; }
 #setSheet .rp-setting-list { margin-top: var(--ui-space-4); }
 #setScrim.open .sc-sheet { animation: rpSheetUp var(--ui-dur-enter) var(--ui-ease-emphasized) both; }
 #setSheet .rp-sheet-actions .sc-btn-primary { flex: 1; }
@@ -2163,7 +2168,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 
 <div class="rp-scrim" id="setScrim" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="rp-sheet-wrap">
-    <div class="sc-sheet" id="setSheet">
+    <div class="sc-sheet" id="setSheet" tabindex="-1">
       <div class="sc-sheet-bar" aria-hidden="true"></div>
       <h3 id="setTitle">抽取设置</h3>
       <p>调整数量与抽取规则，改完点「完成」收起</p>
@@ -2867,14 +2872,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         + '<button type="button" class="rp-cand-op'+(armRemove?' is-arm':'')+'" data-rm-arm="'+esc(e.key)+'">'+(armRemove?'确认移除':'移除')+'</button>'
         + '<span class="rp-wstep"><button type="button" class="rp-cand-op" data-wstep="-1" data-wkey="'+esc(e.key)+'" aria-label="减少'+esc(x)+'权重">−</button><b>×'+e.weight+'</b><button type="button" class="rp-cand-op" data-wstep="1" data-wkey="'+esc(e.key)+'" aria-label="增加'+esc(x)+'权重">+</button></span>'
         + '</span>' : '';
-      const lead = multiMode
-        ? '<span class="rp-cand-check'+(picked?' on':'')+'" aria-hidden="true"></span>'
+      // 多选：勾选框独立一行；单选：移除 × 排在状态点右侧（同一行不重叠）
+      const check = multiMode ? '<span class="rp-cand-check'+(picked?' on':'')+'" aria-hidden="true"></span>' : '';
+      const rmBtn = multiMode ? ''
         : '<button type="button" class="rp-chip-remove'+(armRemove?' is-arm':'')+'" data-rm="'+esc(e.key)+'" aria-label="'+(armRemove?'确认移除 ':'移除 ')+esc(x)+'">'+(armRemove?'确认?':'×')+'</button>';
       const roleAttr = multiMode ? ' role="checkbox" aria-checked="'+(picked?'true':'false')+'"' : ' role="group"';
       return '<div class="'+cls+'" data-sel="'+esc(e.key)+'" tabindex="0"'+roleAttr+' aria-label="'+esc(x)
         + (e.tag?'，标签 '+esc(e.tag):'')+(e.weight>1?'，权重 '+e.weight:'')+(absent?'，缺席':'')+(multiMode?(picked?'，已勾选':'，未勾选'):'')+'">'
-        + lead
-        + '<span class="rp-cand-top"><span class="rp-cand-name">'+esc(x)+'</span><i class="rp-cand-dot" aria-hidden="true"></i></span>'
+        + check
+        + '<span class="rp-cand-top"><span class="rp-cand-name">'+esc(x)+'</span><i class="rp-cand-dot" aria-hidden="true"></i>'+rmBtn+'</span>'
         + '<span class="rp-cand-foot">'+tTag+wTag+aTag+'</span>' + ops + '</div>';
     }).join('');
     box.innerHTML = (list || '<span class="rp-cand-more">没有匹配「'+esc(q)+'」的候选项</span>')
@@ -4216,8 +4222,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     syncSetSummary();
     $('setScrim').classList.add('open');
     $('setSheet').parentNode.classList.add('open');
-    const first = $('setSheet').querySelector('button:not([disabled]), input:not([disabled])');
-    if(first) first.focus();
+    // 焦点落在抽屉容器本身，不落进数字输入框：手机打开设置不会立刻弹输入法；
+    // 键盘用户按 Tab 仍可从第一个可操作控件开始
+    $('setSheet').focus({ preventScroll: true });
   }
   function closeSet(){
     $('setScrim').classList.remove('open');
