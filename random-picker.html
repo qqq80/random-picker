@@ -569,8 +569,9 @@ html[data-bigfont]{
 }</style>
 <style>
 /* ===== 表现层令牌（Soft Card Expressive Tier · MIT · https://github.com/qqq80/soft-card-design-system）
-   只服务于本页的高光时刻：抽取落定 / 开盖揭晓 / 硬币落地。
-   5 档时长 + 3 条曲线 + 70ms 错峰；颜色一律由 --ui-* 派生，不写死 hex；不新增圆角档位。 ===== */
+   v2.6 对齐 v4.3：只服务于本页的高光时刻（抽取落定 / 开盖揭晓 / 硬币落地 / 大屏投影）。
+   5 档时长 + 3 条曲线 + 70ms 错峰；光感由 --ui-* 派生；v4.2 起的霓虹 / 光谱色为固定色相（--ex-neon-*），
+   只叠加在舞台与大屏暗场；不新增圆角档位。 ===== */
 [data-surface="expressive"]{
   --ex-dur-tap:.12s; --ex-dur-step:.24s; --ex-dur-scene:.48s;
   --ex-dur-hero:.76s; --ex-dur-cinematic:1.2s; --ex-stagger:70ms;
@@ -578,19 +579,33 @@ html[data-bigfont]{
   --ex-ease-sweep:cubic-bezier(.65,0,.35,1);
   --ex-ease-pop:cubic-bezier(.34,1.56,.64,1);
   --ex-perspective:1000px; --ex-lift:20px; --ex-tilt:8deg;
-  --ex-stage-highlight:rgba(255,255,255,.08);
+  /* 舞台暗场（大屏投影）：两种主题下都保持深色，正文用舞台墨色 */
+  --ex-stage-bg:#0C1210; --ex-stage-ink:#F2F6F3;
+  --ex-stage-line:rgba(255,255,255,.12); --ex-stage-highlight:rgba(255,255,255,.08);
   --ex-glow-primary:color-mix(in srgb, var(--ui-primary) 34%, transparent);
   --ex-glow-gold:color-mix(in srgb, var(--ui-gold) 22%, transparent);
-  /* 结果聚光：主色光罩住中奖项，金色从右下方托底（只两种色族） */
+  /* 结果聚光：极光层（主色光罩住中奖项，金色从右下方托底）+ v4.3 霓虹光谱环境层 --ex-grad-neon-bg */
   --ex-grad-aurora:
     radial-gradient(52% 44% at 50% 40%, var(--ex-glow-primary), transparent 72%),
     radial-gradient(48% 38% at 82% 88%, var(--ex-glow-gold), transparent 74%);
   --ex-grad-sheen:linear-gradient(105deg, transparent 24%, var(--ex-stage-highlight) 48%, transparent 72%);
   --ex-ring-primary:0 0 0 1px color-mix(in srgb, var(--ui-primary) 38%, transparent);
   --ex-shadow-main:0 14px 34px color-mix(in srgb, var(--ui-primary) 34%, transparent);
+  /* v4.2 放开的光谱 / 霓虹：固定色相，不跟随主色；只叠加在舞台与大屏暗场上 */
+  --ex-neon-lime:#C6FF4A; --ex-neon-cyan:#2BE4FF; --ex-neon-blue:#4C6BFF;
+  --ex-neon-violet:#9B5CFF; --ex-neon-magenta:#FF3D9C; --ex-neon-amber:#FFB347;
+  --ex-spectrum:linear-gradient(100deg, var(--ex-neon-lime) 0%, var(--ex-neon-cyan) 24%, var(--ex-neon-blue) 42%, var(--ex-neon-violet) 58%, var(--ex-neon-magenta) 78%, var(--ex-neon-amber) 100%);
+  --ex-grad-neon-bg:
+    radial-gradient(58% 72% at 12% 16%, color-mix(in srgb, var(--ex-neon-magenta) 48%, transparent), transparent 70%),
+    radial-gradient(50% 64% at 86% 12%, color-mix(in srgb, var(--ex-neon-cyan) 44%, transparent), transparent 72%),
+    radial-gradient(58% 68% at 62% 100%, color-mix(in srgb, var(--ex-neon-violet) 48%, transparent), transparent 70%);
+  --ex-grad-neon-text:linear-gradient(100deg, var(--ex-neon-lime) 0%, var(--ex-neon-cyan) 32%, var(--ex-neon-magenta) 68%, var(--ex-neon-amber) 100%);
+  --ex-grad-spectrum-ink:linear-gradient(100deg, #0B6E8C 0%, #1D4ED8 30%, #7C3AED 56%, #C2185B 80%, #B45309 100%);
+  --ex-glow-neon-cyan:0 0 26px color-mix(in srgb, var(--ex-neon-cyan) 58%, transparent), 0 0 72px color-mix(in srgb, var(--ex-neon-blue) 40%, transparent);
   --ex-fs-hero:clamp(2.75rem, 8vw, 5.5rem);
 }
 [data-surface="expressive"][data-theme="dark"]{
+  --ex-stage-bg:#080D0A;
   --ex-glow-primary:color-mix(in srgb, var(--ui-primary) 30%, transparent);
   --ex-glow-gold:color-mix(in srgb, var(--ui-gold) 18%, transparent);
 }
@@ -616,15 +631,20 @@ body { margin: 0; }
 .rp-toppill-wrap .sc-toppill { pointer-events: auto; cursor: pointer; font-family: inherit; border: 0; }
 
 .rp-stage { text-align: center; position: relative; }
-/* 结果落定的舞台光：只在命中时淡入一次，不循环；只用 opacity，不逐帧动布局 */
+/* 结果落定的舞台光：只在命中时淡入一次，不循环；只用 opacity，不逐帧动布局。
+   v2.6 对齐 v4.3：主色 / 金色聚光之外再叠一层 v4.2 放开的霓虹光谱（::before 在下，::after 在上） */
+.rp-stage::before,
 .rp-stage::after {
   content: ""; position: absolute; inset: 0; z-index: 0;
   border-radius: inherit; pointer-events: none;
-  background: var(--ex-grad-aurora);
   opacity: 0;
   transition: opacity var(--ex-dur-hero) var(--ex-ease-glide);
 }
+.rp-stage::before { background: var(--ex-grad-neon-bg); }
+.rp-stage::after { background: var(--ex-grad-aurora); }
+.rp-stage.is-won::before { opacity: .34; }
 .rp-stage.is-won::after { opacity: 1; }
+[data-theme="dark"] .rp-stage.is-won::before { opacity: .6; }
 /* 中奖态给卡片一层极淡主色描边（大屏模式不描边，见 html[data-stage] 规则） */
 .rp-stage.is-won { box-shadow: var(--ui-shadow-card), var(--ex-ring-primary); }
 .rp-stage > * { position: relative; z-index: 1; }
@@ -639,6 +659,18 @@ body { margin: 0; }
   overflow-wrap: anywhere;
 }
 .rp-display.won { color: var(--ui-gold-ink); }
+/* 中奖名字用 v4.2 渐变字（只用于这一处短强调）：浅底走较深的 --ex-grad-spectrum-ink 保对比度，
+   深底走霓虹渐变 --ex-grad-neon-text；不支持 background-clip:text 的内核保留金色实字 */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .rp-display.won {
+    width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto;
+    background-image: var(--ex-grad-spectrum-ink);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  [data-theme="dark"] .rp-display.won { background-image: var(--ex-grad-neon-text); }
+  html[data-stage] .rp-display.won { background-image: var(--ex-grad-neon-text); }
+}
 .rp-stage-tip {
   margin: var(--ui-space-12) 0 0;
   font-size: var(--ui-fs-caption); color: var(--ui-ink-3);
@@ -1186,7 +1218,7 @@ body { margin: 0; }
 }
 /* 破坏性操作二次确认态 */
 .sc-btn-warn.is-arm {
-  background: var(--ui-alert); color: #fff; border-color: transparent;
+  background: var(--ui-warn-ink); color: var(--ui-on-primary); border-color: transparent;
   animation: rp-arm .28s ease;
 }
 @keyframes rp-arm { from { transform: scale(.94); } to { transform: scale(1); } }
@@ -1301,7 +1333,7 @@ html[data-stage] .rp-dice-scene {
 .rp-mini-btn { min-height: 36px; padding: 0 var(--ui-space-12); font-size: var(--ui-fs-caption); }
 .rp-stepper-sm .rp-step-btn { width: 36px; height: 36px; font-size: 18px; }
 .rp-stepper-sm .rp-step-input { width: 44px; font-size: var(--ui-fs-body); }
-.rp-tagcap-ctrl { display: flex; align-items: center; gap: var(--ui-space-6); }
+.rp-tagcap-ctrl { display: flex; align-items: center; gap: var(--ui-space-4); }
 .rp-tagcap-unit { font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
 
 /* 候选项上的标签角标 */
@@ -1545,7 +1577,7 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
 }
 .rp-modeswipe { font-size: var(--ui-fs-micro); color: var(--ui-ink-3); letter-spacing: .01em; white-space: nowrap; }
 .rp-modedots { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
-.rp-modedots i { width: 6px; height: 6px; border-radius: var(--ui-radius-full); background: var(--ui-line-strong); transition: width var(--ex-dur-fast) var(--ex-ease-glide), background var(--ui-dur-fast) var(--ui-ease-standard); }
+.rp-modedots i { width: 6px; height: 6px; border-radius: var(--ui-radius-full); background: var(--ui-line-strong); transition: width var(--ui-dur-fast) var(--ex-ease-glide), background var(--ui-dur-fast) var(--ui-ease-standard); }
 .rp-modedots i.on { width: 18px; background: var(--ui-primary); }
 html[data-bigfont] .rp-modebtn { font-size: var(--ui-fs-sm); }
 @media (max-width: 360px) {
@@ -1629,7 +1661,7 @@ html[data-bigfont] .rp-modebtn { font-size: var(--ui-fs-sm); }
   .sc-badge.is-pop { animation: rp-badge-pop var(--ex-dur-scene) var(--ex-ease-pop) both; }
   @keyframes rp-badge-pop { 0% { transform: scale(.7); opacity: .35; } 65% { transform: scale(1.07); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 }
-/* 结果文字扫光：单程一次，只动 background-position，结束即回到纯色（--ui-gold-ink） */
+/* 结果文字扫光：单程一次，只动 background-position；结束后回到中奖渐变字（不支持渐变字时回到 --ui-gold-ink 纯色） */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   @media (prefers-reduced-motion: no-preference) {
     .rp-display.sheen {
@@ -1726,12 +1758,69 @@ html[data-stage] .rp-stage-out { max-height: 50vh; }
   font-family: inherit; font-size: var(--ui-fs-caption); font-weight: 700; white-space: nowrap; cursor: pointer;
 }
 .rp-batch-op:disabled { opacity: .42; cursor: not-allowed; }
-.rp-batch-op.is-warn { color: var(--ui-alert-ink); border-color: color-mix(in srgb, var(--ui-alert) 40%, var(--ui-line)); }
-.rp-batch-op.is-arm { border-color: transparent; background: var(--ui-alert); color: #fff; }
+.rp-batch-op.is-warn { color: var(--ui-alert-ink); border-color: color-mix(in srgb, var(--ui-warn-ink) 40%, var(--ui-line)); }
+.rp-batch-op.is-arm { border-color: transparent; background: var(--ui-warn-ink); color: var(--ui-on-primary); }
 /* 多选态下给底部批量操作条留出空间，避免最后一行卡片被压住 */
 .rp-multi-on .sc-wrap { padding-bottom: calc(var(--ui-space-40) * 2 + 200px); }
 /* 多选态下提示条抬到批量操作条上方，避免互相遮挡 */
 .rp-multi-on .rp-toast { bottom: calc(var(--ui-space-12) + 64px + var(--ui-space-8) + 108px + var(--ui-space-12) + env(safe-area-inset-bottom)); }
+
+/* ===== v2.6 · 大屏演示升级为暗场投影（对齐 v4.3 表现层：深色舞台 + 霓虹光谱环境光，正文换舞台墨色） ===== */
+html[data-stage] .sc-page {
+  background-color: var(--ex-stage-bg);
+  background-image: var(--ex-grad-neon-bg);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+html[data-stage] .rp-topbar .sc-chip {
+  background: color-mix(in srgb, var(--ex-stage-ink) 12%, transparent);
+  color: var(--ex-stage-ink);
+}
+html[data-stage] .rp-topbar .sc-chip.on {
+  background: var(--ui-primary-strong);
+  color: var(--ui-on-primary);
+}
+html[data-stage] .rp-modebtn {
+  background: color-mix(in srgb, var(--ex-stage-ink) 10%, transparent);
+  color: var(--ex-stage-ink);
+  border-color: var(--ex-stage-line);
+}
+html[data-stage] .rp-modebtn-ico {
+  background: color-mix(in srgb, var(--ex-stage-ink) 16%, transparent);
+  color: var(--ex-stage-ink);
+}
+html[data-stage] .rp-modebtn-chev { stroke: var(--ex-stage-ink); opacity: .72; }
+html[data-stage] .rp-stage .sc-badge {
+  background: color-mix(in srgb, var(--ex-stage-ink) 14%, transparent);
+  color: var(--ex-stage-ink);
+}
+html[data-stage] .rp-stage .sc-badge.gold {
+  background: color-mix(in srgb, var(--ui-gold) 24%, transparent);
+  color: color-mix(in srgb, var(--ui-gold) 62%, var(--ex-stage-ink));
+}
+html[data-stage] .rp-display { color: var(--ex-stage-ink); }
+html[data-stage] .rp-stage-tip,
+html[data-stage] .rp-stage-ratio { color: color-mix(in srgb, var(--ex-stage-ink) 68%, transparent); }
+html[data-stage] .rp-winners .sc-chip {
+  background: color-mix(in srgb, var(--ex-stage-ink) 14%, transparent);
+  color: var(--ex-stage-ink);
+  box-shadow: inset 0 0 0 1px var(--ex-stage-line);
+}
+html[data-stage] .rp-sub-actions .sc-btn-ghost {
+  background: color-mix(in srgb, var(--ex-stage-ink) 10%, transparent);
+  color: var(--ex-stage-ink);
+}
+html[data-stage] .rp-cred {
+  background: color-mix(in srgb, var(--ex-stage-ink) 8%, transparent);
+  border-color: var(--ex-stage-line);
+  color: color-mix(in srgb, var(--ex-stage-ink) 76%, transparent);
+}
+html[data-stage] .rp-cred-head b { color: var(--ex-stage-ink); }
+html[data-stage] .rp-cred-copy { color: var(--ex-stage-ink); }
+html[data-stage] .rp-cred-limit,
+html[data-stage] .rp-dist { color: color-mix(in srgb, var(--ex-stage-ink) 66%, transparent); }
+html[data-stage] .rp-groups-row { color: color-mix(in srgb, var(--ex-stage-ink) 72%, transparent); }
+html[data-stage] .rp-stage.is-won::before { opacity: .85; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -3123,7 +3212,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   }
   function tokenColors(){
     const cs = getComputedStyle(document.documentElement);
-    return ['--ui-primary','--ui-primary-2','--ui-gold','--ui-surface']
+    // v2.6 对齐 v4.3：彩带改用 v4.2 放开的霓虹光谱五色 + 金色，深浅底与投影幕上都够亮
+    return ['--ex-neon-lime','--ex-neon-cyan','--ex-neon-violet','--ex-neon-magenta','--ex-neon-amber','--ui-gold']
       .map(k=>cs.getPropertyValue(k).trim()).filter(Boolean);
   }
   function burst(target){
