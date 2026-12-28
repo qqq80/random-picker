@@ -44,3 +44,13 @@
 - 对比度核算：浅底渐变五色 on `#FFFFFF` 5.80 / 6.70 / 5.70 / 5.87 / 5.02；深底霓虹 on `#0C1210` 16.04 / 12.30 / 5.77 / 10.63。
 - 六张预览图（1080×720 @2x，2160×1440）逐张目检。
 - 未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
+
+## 发布后核验记录（2026-12-28）
+
+- tag `v2.6.0`（附注标签，对象 `e5e2d08f`）→ `f342dbca`；提交链 `b9ca5fe` → `cec2fa5`（feat expressive 改造，原 `feat/v2.6`）→ `f342dbc`（chore 升版与发版说明）→ 本核验提交；Release APK CI run `52313582175` completed success；Pages 部署 run `52313579585` completed success（`f342dbc`）。
+- Release：[`v2.6.0`](https://github.com/qqq80/random-picker/releases/tag/v2.6.0)（Release ID `500979980`），资产 3 件：`random-picker-v2.6.0.apk`（354,235 B）、`random-picker-v2.6.0.apk.sha256`、`random-picker.html`（377,465 B）；资产 digest 与本地实算一致。
+- APK：SHA-256 `8e85ac83d0fbb69e1f251164c8257ff3ac93ed3317829edd3ba914f4dd9249d1`（与 Release asset digest 及 `.sha256` 文件一致）。
+- 签名：APK Signature Scheme v2 块存在（`APK Sig Block 42`）；v1 `MANIFEST.MF` 中 `assets/random-picker.html` 摘要 `GMAvQdJPZlJ10QvrnLLxocrgnYug4+xI2/FpV4RL1qs=` 与实算一致；签名证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`，与 v2.3.0 以来各版同一密钥，可直接覆盖安装。
+- 包信息：包名 `io.github.qqq80.randompicker`，`versionName=2.6.0`（`android/version.env` 中 `VERSION_CODE=14` / `VERSION_NAME=2.6.0`）。
+- 页面一致性：tag `v2.6.0:random-picker.html`、Release `random-picker.html` 与 APK 内 `assets/random-picker.html` 三者 SHA-256 均为 `18c02f41d24f665275d10beb9cb2f1a1cae09d8ba0e3ec48dbf16957844bd6ab`；线上 `https://qqq80.github.io/random-picker/random-picker.html` 实测 200 / 377,465 B / 同哈希；线上 `sw.js`（1,513 B）`VER = 'rp-v2.6.0'`。
+- 发布前门禁：Playwright 六模式回归（浅色 / 深色 / `prefers-reduced-motion` 三组）全部通过、无 JS 错误；390 / 320 宽无横向溢出；二次确认态与渐变字对比度核算通过；六张预览图目检通过；纯 LF 无 BOM。未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
