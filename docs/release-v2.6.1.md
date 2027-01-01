@@ -30,3 +30,15 @@
 - `icons/app-icon.svg` / `app-icon-maskable.svg` 经 cairosvg 渲染与 512px PNG 母版一致；Android 自适应合成、圆形遮罩与单色主题效果目检通过。
 - 图标预览（512px、64 / 32 / 16px、深浅底、Android 与 favicon）逐项目检；`random-picker.html` 相对 v2.6.0 仅 favicon 一行变化，其余字节不变。
 - 未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
+
+
+## 发布后核验记录（2027-01-02）
+
+- tag `v2.6.1`（附注标签，对象 `9a3b2988`）→ `ecc4489`；提交链 `d70ee2e`（图标换 Twemoji 金币）→ `ecc4489`（chore 升版 2.6.1 与发版说明）→ 本核验提交；Release APK CI run `53163231864` completed success；Pages 部署 run `53163229926` completed success（`ecc4489`）。
+- Release：[`v2.6.1`](https://github.com/qqq80/random-picker/releases/tag/v2.6.1)（Release ID `506642925`），资产 3 件：`random-picker-v2.6.1.apk`（268,219 B）、`random-picker-v2.6.1.apk.sha256`、`random-picker.html`（380,255 B）；资产 digest 与本地实算一致。
+- APK：SHA-256 `a08d3c1b9021afb670d1b998c41fddfd8f5fe0b2f583f2b522abbdcb3cabaa78`（与 Release asset digest 及 `.sha256` 文件一致）。
+- 签名：APK Signature Scheme v2 校验通过；签名证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`，与 v2.0.0 以来各版同一密钥，可直接覆盖安装。
+- 包信息：包名 `io.github.qqq80.randompicker`，`versionCode=15` / `versionName=2.6.1`（与 `android/version.env` 一致）。
+- 页面一致性：tag `v2.6.1:random-picker.html`、Release `random-picker.html` 与 APK 内 `assets/random-picker.html` 三者 SHA-256 均为 `499e5777c921f45feb34dcdb0ac47e13619c14dba4c55414e8e1f6f488ede6c9`。
+- 图标一致性：APK 内 `drawable-nodpi-v4/ic_launcher_background.png`、`mipmap-xxxhdpi-v4/ic_launcher_foreground.png`、`ic_launcher_monochrome.png` 与 `ic_launcher.png` 解码后像素与仓库资产逐字节一致（aapt2 只做了 PNG crunch）。
+- 未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
