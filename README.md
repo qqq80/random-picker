@@ -150,6 +150,16 @@
 - 390px / 320px 移动端无横向溢出，深浅色 × 标准 / 大字六种组合均通过
 - 桌面宽屏（≥900px）自动切换双栏布局：抽取页舞台 + 设置并排、名单页候选 + 结果并排、记录页限宽居中；奖项弹层在桌面居中、手机为浮起底卡
 
+## 未发布（图标改为纯黑底 + Twemoji 金币）
+
+纯黑圆角底上改用 Twemoji 的 🪙（U+1FA99）金币，扁平风格、纯矢量，不再内嵌位图：
+
+- **素材**：Twemoji 的 🪙 金币 SVG（`assets/svg/1fa99.svg`，图形 CC-BY 4.0，见 `icons/THIRD_PARTY_NOTICES.md`）；只做等比缩放与黑底合成，不改图形本身。
+- **构图**：纯黑圆角方底（rx 116），金币圆面直径占画布 264/512 并居中；不叠加渐变、阴影或描边。金币为橙金圆盘 + 奶油色银行立面（三角山花、四柱、基座），是扁平简洁的「钱币」造型。
+- **可辨性**：扁平大色块，64 / 32px 仍清晰，16px 仍可看出金色圆盘与浅色立面；favicon 用同构图 0.84 的内容比例。
+- **资产同步**：`icons/app-icon.svg` / `icons/app-icon-maskable.svg` 改为纯矢量（内联 Twemoji 路径，约 2.9 KB；maskable 满幅底 + 内容放大 1.08 仍在安全圆内）；`random-picker.html` 内联 64px favicon；Android 自适应图标背景 432 纯黑、前景金币（按 66dp 安全圆取 228/432）、monochrome 取金币亮部（圆环 + 银行立面镂空）；5 个密度的旧版 `ic_launcher.png` 同步。
+- **不变**：应用界面、抽取算法、数据结构与 v2.6.0 一致；本次不改版本号，发版时再统一升 `sw.js` 缓存版本与 `android/version.env`。
+
 ## v2.6 新增（对齐设计规范 v4.3：霓虹光谱聚光、渐变中奖字与暗场大屏）
 
 设计规范 v4.3 的 Expressive 表现层放开了霓虹与光谱，本版把这套语言只落在「结果落定」那一刻与大屏暗场上；核心层 `--ui-*` / `.sc-*` 与抽取算法、数据结构完全不动：
@@ -295,7 +305,7 @@ random-picker/
 ├── index.html             # GitHub Pages 入口，跳转到 random-picker.html
 ├── manifest.webmanifest   # PWA 清单：名称、图标、独立窗口、主题色
 ├── sw.js                  # Service Worker：外壳离线缓存（版本号 rp-vN）
-├── icons/                 # 应用图标（SVG：翡翠渐变底 + 白色单线 R，any 圆角底 + maskable 满幅底）
+├── icons/                 # 应用图标（SVG：纯黑底 + Twemoji 🪙 金币，纯矢量内联；any 圆角底 + maskable 满幅底；含第三方素材说明）
 ├── android/app/res/       # 桌面图标 PNG（旧版 / 自适应背景、前景、单色）与自适应图标 XML
 ├── docs/                  # README 预览图与发版说明
 ├── LICENSE              # MIT
