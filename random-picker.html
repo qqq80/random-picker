@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="light" data-surface="expressive">
+<html lang="zh-CN" data-theme="light" data-accent="emerald" data-surface="expressive">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -98,6 +98,121 @@
   --ui-shadow-card:0 1px 2px rgba(0,0,0,.22),0 10px 30px rgba(0,0,0,.24);
   --ui-shadow-lg:0 20px 50px rgba(0,0,0,.50);
   --ui-glass-shadow:0 8px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.06);
+}
+
+/* ===== 主题色预设（对齐 soft-card-design-system v4.3：7 套预设 + 默认雾靛蓝） ===== */
+/* 只覆盖主色系 12 个键：5 主色 + focus + heat-0..4；浅 / 深两套均过 WCAG AA */
+[data-accent="indigo"]{
+  --ui-primary:#3E7CB1; --ui-primary-2:#7FA9D1;
+  --ui-primary-strong:#2A5D8F; --ui-primary-soft:#E3EDF6; --ui-on-primary:#FFFFFF;
+  --ui-focus:#2A5D8F;
+  --ui-heat-0:#EEF1F4; --ui-heat-1:#D7E4EF; --ui-heat-2:#B3CCE2;
+  --ui-heat-3:#7FA9D1; --ui-heat-4:#2A5D8F;
+}
+[data-accent="indigo"][data-theme="dark"]{
+  --ui-primary:#8CBCDF; --ui-primary-2:#A9CFE9;
+  --ui-primary-strong:#8CBCDF; --ui-primary-soft:#1C2C3A; --ui-on-primary:#0A1420;
+  --ui-focus:#A9CFE9;
+  --ui-heat-0:#20242A; --ui-heat-1:#263442; --ui-heat-2:#2E4860;
+  --ui-heat-3:#3E6C95; --ui-heat-4:#8CBCDF;
+}
+[data-accent="emerald"]{
+  --ui-primary:#2E9E77; --ui-primary-2:#67C7A0;
+  --ui-primary-strong:#187654; --ui-primary-soft:#E4F4EC; --ui-on-primary:#FFFFFF;
+  --ui-focus:#187654;
+  --ui-heat-0:#EEF2EF; --ui-heat-1:#D5EEE1; --ui-heat-2:#A8E0C5;
+  --ui-heat-3:#66C299; --ui-heat-4:#187654;
+}
+[data-accent="emerald"][data-theme="dark"]{
+  --ui-primary:#4FC495; --ui-primary-2:#7FD9B3;
+  --ui-primary-strong:#4FC495; --ui-primary-soft:#1C3A2F; --ui-on-primary:#08130E;
+  --ui-focus:#7FD9B3;
+  --ui-heat-0:#222724; --ui-heat-1:#273D33; --ui-heat-2:#2F5C48;
+  --ui-heat-3:#35795B; --ui-heat-4:#4FC495;
+}
+[data-accent="terracotta"]{
+  --ui-primary:#C4643C; --ui-primary-2:#E0916C;
+  --ui-primary-strong:#A34A28; --ui-primary-soft:#F9EAE3; --ui-on-primary:#FFFFFF;
+  --ui-focus:#A34A28;
+  --ui-heat-0:#F3EFEC; --ui-heat-1:#F2DDD2; --ui-heat-2:#E7BBA5;
+  --ui-heat-3:#D88C63; --ui-heat-4:#A34A28;
+}
+[data-accent="terracotta"][data-theme="dark"]{
+  --ui-primary:#E29269; --ui-primary-2:#ECAC8C;
+  --ui-primary-strong:#E29269; --ui-primary-soft:#3A2318; --ui-on-primary:#1A0D06;
+  --ui-focus:#ECAC8C;
+  --ui-heat-0:#242020; --ui-heat-1:#3A2A22; --ui-heat-2:#553A2B;
+  --ui-heat-3:#7C553C; --ui-heat-4:#E29269;
+}
+[data-accent="violet"]{
+  --ui-primary:#7B5EA7; --ui-primary-2:#A48BC9;
+  --ui-primary-strong:#5D4484; --ui-primary-soft:#EFEAF7; --ui-on-primary:#FFFFFF;
+  --ui-focus:#5D4484;
+  --ui-heat-0:#F0EFF3; --ui-heat-1:#E2DCF0; --ui-heat-2:#C5B8E2;
+  --ui-heat-3:#9C85C9; --ui-heat-4:#5D4484;
+}
+[data-accent="violet"][data-theme="dark"]{
+  --ui-primary:#AC93D4; --ui-primary-2:#C2AFDF;
+  --ui-primary-strong:#AC93D4; --ui-primary-soft:#271E38; --ui-on-primary:#120C1E;
+  --ui-focus:#C2AFDF;
+  --ui-heat-0:#212028; --ui-heat-1:#2C2839; --ui-heat-2:#3C3554;
+  --ui-heat-3:#584C7D; --ui-heat-4:#AC93D4;
+}
+[data-accent="rose"]{
+  --ui-primary:#B25B7A; --ui-primary-2:#D18CA4;
+  --ui-primary-strong:#8E3F5C; --ui-primary-soft:#F7E8ED; --ui-on-primary:#FFFFFF;
+  --ui-focus:#8E3F5C;
+  --ui-heat-0:#F2EFF0; --ui-heat-1:#EFDBE2; --ui-heat-2:#DFB3C3;
+  --ui-heat-3:#C77E96; --ui-heat-4:#8E3F5C;
+}
+[data-accent="rose"][data-theme="dark"]{
+  --ui-primary:#D690A8; --ui-primary-2:#E2AABC;
+  --ui-primary-strong:#D690A8; --ui-primary-soft:#331E28; --ui-on-primary:#1B0C12;
+  --ui-focus:#E2AABC;
+  --ui-heat-0:#232022; --ui-heat-1:#33252C; --ui-heat-2:#4A3340;
+  --ui-heat-3:#6E4B5C; --ui-heat-4:#D690A8;
+}
+[data-accent="ocean"]{
+  --ui-primary:#2B7A8C; --ui-primary-2:#6FB1C2;
+  --ui-primary-strong:#1D5C6D; --ui-primary-soft:#E2EFF3; --ui-on-primary:#FFFFFF;
+  --ui-focus:#1D5C6D;
+  --ui-heat-0:#EDF1F2; --ui-heat-1:#D5E7EC; --ui-heat-2:#A8D0DB;
+  --ui-heat-3:#6FB1C2; --ui-heat-4:#1D5C6D;
+}
+[data-accent="ocean"][data-theme="dark"]{
+  --ui-primary:#7CC0D4; --ui-primary-2:#9DD4E2;
+  --ui-primary-strong:#7CC0D4; --ui-primary-soft:#16282E; --ui-on-primary:#071114;
+  --ui-focus:#9DD4E2;
+  --ui-heat-0:#1D2224; --ui-heat-1:#22333A; --ui-heat-2:#2A4E58;
+  --ui-heat-3:#387486; --ui-heat-4:#7CC0D4;
+}
+[data-accent="slate"]{
+  --ui-primary:#56677A; --ui-primary-2:#8FA3B5;
+  --ui-primary-strong:#3E4E5F; --ui-primary-soft:#E8EDF2; --ui-on-primary:#FFFFFF;
+  --ui-focus:#3E4E5F;
+  --ui-heat-0:#EEF0F2; --ui-heat-1:#DAE1E8; --ui-heat-2:#B3C1CE;
+  --ui-heat-3:#8FA3B5; --ui-heat-4:#3E4E5F;
+}
+[data-accent="slate"][data-theme="dark"]{
+  --ui-primary:#9DB2C6; --ui-primary-2:#B7C7D6;
+  --ui-primary-strong:#9DB2C6; --ui-primary-soft:#212830; --ui-on-primary:#0A0F14;
+  --ui-focus:#B7C7D6;
+  --ui-heat-0:#1F2226; --ui-heat-1:#272E36; --ui-heat-2:#333F4C;
+  --ui-heat-3:#4C5E70; --ui-heat-4:#9DB2C6;
+}
+[data-accent="moss"]{
+  --ui-primary:#6E8F3C; --ui-primary-2:#9BB86E;
+  --ui-primary-strong:#516B2A; --ui-primary-soft:#EBF2E1; --ui-on-primary:#FFFFFF;
+  --ui-focus:#516B2A;
+  --ui-heat-0:#EFF1EC; --ui-heat-1:#DFEAD0; --ui-heat-2:#C1D8A0;
+  --ui-heat-3:#9BB86E; --ui-heat-4:#516B2A;
+}
+[data-accent="moss"][data-theme="dark"]{
+  --ui-primary:#A4C478; --ui-primary-2:#BDD49B;
+  --ui-primary-strong:#A4C478; --ui-primary-soft:#242D18; --ui-on-primary:#0D1206;
+  --ui-focus:#BDD49B;
+  --ui-heat-0:#212420; --ui-heat-1:#2B3322; --ui-heat-2:#3B4A2C;
+  --ui-heat-3:#586C3E; --ui-heat-4:#A4C478;
 }
 
 /* ===== 大字模式（可选，约 +15%）===== */
@@ -709,6 +824,39 @@ body { margin: 0; }
 }
 .rp-setting label, .rp-setting > span { font-size: var(--ui-fs-sm); font-weight: 600; color: var(--ui-ink-2); }
 .rp-setting label { white-space: nowrap; }
+/* 主题色预设：4 列色点 + 名称，暖色底不动，只换强调色 */
+.rp-theme-block { padding: var(--ui-space-12) 0 var(--ui-space-4); border-top: 1px solid var(--ui-line); }
+.rp-theme-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-8); margin-bottom: var(--ui-space-8); }
+.rp-theme-head > span:first-child { font-size: var(--ui-fs-sm); font-weight: 600; color: var(--ui-ink-2); }
+.rp-theme-cur { font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
+.rp-themes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-space-8) var(--ui-space-4); }
+.rp-theme {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 52px; padding: var(--ui-space-4) 2px;
+  border: 0; border-radius: var(--ui-radius-sm); background: none; cursor: pointer;
+  font-family: inherit; font-size: var(--ui-fs-micro); font-weight: 600; color: var(--ui-ink-3);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ui-dur-press) var(--ui-ease-standard), color var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-theme i {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--rp-sw);
+  box-shadow: inset 0 0 0 1px rgba(16,20,26,.08), 0 1px 2px rgba(16,20,26,.12);
+  transition: transform var(--ui-dur-base) var(--ui-ease-spring), box-shadow var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.rp-theme span { line-height: 1.2; white-space: nowrap; }
+.rp-theme[aria-checked="true"] { color: var(--ui-primary-strong); }
+.rp-theme[aria-checked="true"] i {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-primary-strong);
+}
+.rp-theme:active { transform: scale(.96); }
+.rp-theme:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .rp-theme:not([aria-checked="true"]):hover i { transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-theme, .rp-theme i { transition: none; }
+}
 @media (max-width: 360px) {
   .rp-setting-qty {
     flex-wrap: wrap; justify-content: center;
@@ -2114,7 +2262,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   <div class="rp-view hidden" id="view-settings">
     <section class="sc-card rp-card-enter">
       <b>外观与显示</b>
-      <p>深浅色与字号只影响本机显示，随时可切换</p>
+      <p>深浅色、主题色与字号只影响本机显示，随时可切换</p>
       <div class="rp-setting-list">
         <div class="rp-setting">
           <span>深色模式</span>
@@ -2123,6 +2271,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         <div class="rp-setting">
           <span>大字模式</span>
           <button class="sc-btn-ghost rp-mini-btn" id="setFont" type="button">大字</button>
+        </div>
+        <div class="rp-theme-block">
+          <div class="rp-theme-head">
+            <span id="themePickLabel">主题色</span>
+            <span class="rp-theme-cur" id="themeCur">翡翠绿</span>
+          </div>
+          <div class="rp-themes" id="themePick" role="radiogroup" aria-labelledby="themePickLabel"></div>
         </div>
       </div>
     </section>
@@ -2797,6 +2952,18 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   const $ = id => document.getElementById(id);
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STORAGE = { list:'rp_list_v2', hist:'rp_hist_v2', opts:'rp_opts_v2', ui:'rp_ui_v2', coin:'rp_coin_v2', dice:'rp_dice_v2', prize:'rp_prize_v2', lock:'rp_lock_v1' };
+  // v4.3 主题色预设（对齐 soft-card-design-system：7 套官方预设 + 默认雾靛蓝）；默认沿用翡翠绿
+  const DEFAULT_ACCENT = 'emerald';
+  const ACCENTS = [
+    { slug:'indigo', name:'雾靛蓝', sw:'#3E7CB1' },
+    { slug:'emerald', name:'翡翠绿', sw:'#2E9E77' },
+    { slug:'terracotta', name:'陶土珊瑚', sw:'#C4643C' },
+    { slug:'violet', name:'紫藤', sw:'#7B5EA7' },
+    { slug:'rose', name:'玫瑰豆沙', sw:'#B25B7A' },
+    { slug:'ocean', name:'海雾青', sw:'#2B7A8C' },
+    { slug:'slate', name:'石墨蓝灰', sw:'#56677A' },
+    { slug:'moss', name:'苔绿', sw:'#6E8F3C' }
+  ];
   const TEMPLATES = {
     '部门抽奖': '张三\n李四\n王五\n赵六\n钱七\n孙八\n周九\n吴十\n郑十一\n冯十二',
     '聚餐去哪': '火锅\n烧烤\n日料\n川菜\n粤菜\n泰餐\n湘菜\n烤肉\n面馆\n轻食',
@@ -4330,6 +4497,52 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('btnFont').textContent = root.hasAttribute('data-bigfont') ? '标准字' : '大字';
     if($('setTheme')) $('setTheme').textContent = $('btnTheme').textContent;
     if($('setFont')) $('setFont').textContent = $('btnFont').textContent;
+    const acc = accentMeta(root.getAttribute('data-accent'));
+    if($('themeCur')) $('themeCur').textContent = acc.name;
+    if($('themePick')) $('themePick').querySelectorAll('.rp-theme').forEach(b=>{
+      const on = b.dataset.accent === acc.slug;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+  function accentMeta(slug){
+    return ACCENTS.find(a=>a.slug===slug) || ACCENTS.find(a=>a.slug===DEFAULT_ACCENT);
+  }
+  function saveUi(){
+    const root = document.documentElement;
+    try{ RP.Store.set(STORAGE.ui, JSON.stringify({
+      theme: root.getAttribute('data-theme'),
+      big: root.hasAttribute('data-bigfont'),
+      accent: accentMeta(root.getAttribute('data-accent')).slug
+    })); }catch(e){}
+  }
+  function applyAccent(slug, opt){
+    const acc = accentMeta(slug);
+    document.documentElement.setAttribute('data-accent', acc.slug);
+    syncUiLabels();
+    if(!opt || opt.save !== false) saveUi();
+    if(opt && opt.announce) toast('已切换主题色：' + acc.name);
+  }
+  function buildThemePicker(){
+    const box = $('themePick'); if(!box) return;
+    box.innerHTML = ACCENTS.map(a =>
+      '<button class="rp-theme" type="button" role="radio" aria-checked="'+(a.slug===DEFAULT_ACCENT)+'" tabindex="'+(a.slug===DEFAULT_ACCENT?0:-1)+'" data-accent="'+a.slug+'" aria-label="'+a.name+'" title="'+a.name+'" style="--rp-sw:'+a.sw+'"><i aria-hidden="true"></i><span>'+a.name+'</span></button>'
+    ).join('');
+    box.addEventListener('click', e=>{
+      const btn = e.target.closest('.rp-theme'); if(!btn) return;
+      if(btn.getAttribute('aria-checked') === 'true') return;
+      applyAccent(btn.dataset.accent, { save:true, announce:true });
+    });
+    box.addEventListener('keydown', e=>{
+      const cur = e.target.closest('.rp-theme'); if(!cur) return;
+      const step = { ArrowRight:1, ArrowDown:1, ArrowLeft:-1, ArrowUp:-1 }[e.key];
+      if(!step) return;
+      e.preventDefault();
+      const all = Array.from(box.querySelectorAll('.rp-theme'));
+      const next = all[(all.indexOf(cur) + step + all.length) % all.length];
+      next.focus();
+      applyAccent(next.dataset.accent, { save:true, announce:true });
+    });
   }
   function bindSwitch(id, onChange){
     const el = $(id);
@@ -4988,14 +5201,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const root=document.documentElement;
     root.setAttribute('data-theme', root.getAttribute('data-theme')==='dark'?'light':'dark');
     syncUiLabels();
-    try{ RP.Store.set(STORAGE.ui, JSON.stringify({theme:root.getAttribute('data-theme'), big:root.hasAttribute('data-bigfont')})); }catch(e){}
+    saveUi();
   });
   $('btnFont').addEventListener('click',()=>{
     const root=document.documentElement;
     if(root.hasAttribute('data-bigfont')) root.removeAttribute('data-bigfont');
     else root.setAttribute('data-bigfont','');
     syncUiLabels();
-    try{ RP.Store.set(STORAGE.ui, JSON.stringify({theme:root.getAttribute('data-theme'), big:root.hasAttribute('data-bigfont')})); }catch(e){}
+    saveUi();
   });
   // 设置页里的外观按钮复用顶栏动作，状态由 syncUiLabels 保持一致
   $('setTheme').addEventListener('click', ()=> $('btnTheme').click());
@@ -5136,6 +5349,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const u=JSON.parse(RP.Store.get(STORAGE.ui)||'{}');
     if(u.theme==='dark'||u.theme==='light') document.documentElement.setAttribute('data-theme',u.theme);
     if(u.big) document.documentElement.setAttribute('data-bigfont','');
+    if(u.accent && ACCENTS.some(a=>a.slug===u.accent)) document.documentElement.setAttribute('data-accent',u.accent);
     const lk=JSON.parse(RP.Store.get(STORAGE.lock)||'null');
     if(lk && typeof lk==='object'){
       state.locked = lk.locked === true;
@@ -5148,6 +5362,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   $('coin').insertAdjacentHTML('beforeend',
     Array.from({length:7},(_,i)=>'<i class="rp-coin-rim" style="transform:translateZ('+(i-3)+'px)"></i>').join(''));
 
+  buildThemePicker();
   syncUiLabels(); syncStage(); syncPrizeBadge();
   buildModeUi();
   loadList(); renderHistory(); setMode('lottery');
