@@ -46,6 +46,12 @@
 - 截图目检：桌面 / 手机、浅 / 深、抽取 / 记录 / 设置 / 抽屉 / 大屏。
 - 未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
 
-## 发布后核验记录
+## 发布后核验记录（2027-01-02）
 
-（发布后补）
+- tag `v2.7.0`（附注标签，对象 `c370ae09`）→ `ecd425f`；提交链 `9b34e09`（抽纸牌模式）→ `dfd0c75` → `e435fcd` → `4a912d8` → `d17804b`（合并选择困难）→ `d3194d5`（对齐 v4.6）→ `ecd425f`（chore 升版 2.7.0 与发版说明）→ 本核验提交；Release APK CI run `53300608292` completed success；Pages 部署 run `53300607271` completed success（`ecd425f`）。
+- Release：[`v2.7.0`](https://github.com/qqq80/random-picker/releases/tag/v2.7.0)（Release ID `507618911`），资产 3 件：`random-picker-v2.7.0.apk`（337,851 B）、`random-picker-v2.7.0.apk.sha256`（91 B）、`random-picker.html`（574,478 B）；资产 digest 与本地实算一致，Release 说明与 `docs/release-v2.7.0.md` 逐字节一致（5,588 B）。
+- APK：SHA-256 `b9e767d3b905d0e8e3d94bbec57d3d2693c37f0047bb47167ae913b57de20f31`（与 Release asset digest 及 `.sha256` 文件一致）。
+- 签名：APK Signing Block 含 v2 / v3 签名方案（证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`）；`jarsigner -verify` 输出 `jar verified.`；与 v2.6.1 / v2.6.2 同一密钥，可直接覆盖安装。
+- 包信息：包名 `io.github.qqq80.randompicker`，`versionCode=17` / `versionName=2.7.0`（与 `android/version.env` 一致）。
+- 页面一致性：tag `v2.7.0:random-picker.html`、Release `random-picker.html`、APK 内 `assets/random-picker.html` 与线上 Pages 页面四者 SHA-256 均为 `eea3807ac61aa5faafd5138a0a3b9f2e5a2740d603e816f2e1b452a66b167850`（574,478 B，CR 0）；线上 `sw.js` 缓存版本为 `rp-v2.7.0`。
+- 未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
