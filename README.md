@@ -290,7 +290,7 @@ v2.5.0 的点阵 R 上线后观感偏花、字腔里的金球被读成一只眼�
 
 装好后从桌面图标启动即为独立窗口；「偏好设置 → 安装到桌面」里也有入口，浏览器不支持时给提示，不出现僵尸按钮。Service Worker 只缓存外壳，数据仍只存本机 `localStorage`，不上传任何服务器。
 
-本地开发：直接编辑 `random-picker.html`，CSS 令牌、设计规范样式与七个开源库均已内联在文件中。
+本地开发：直接编辑 `random-picker.html`，CSS 令牌、设计规范样式与七个开源库均已内联在文件中。开发踩坑记录与发版检查清单见 [docs/lessons-learned.md](docs/lessons-learned.md)。
 
 ## 技术栈与开源致谢
 
@@ -318,7 +318,7 @@ random-picker/
 ├── sw.js                  # Service Worker：外壳离线缓存（版本号 rp-vN）
 ├── icons/                 # 应用图标（SVG：纯黑底 + Twemoji 🪙 金币，纯矢量内联；any 圆角底 + maskable 满幅底；含第三方素材说明）
 ├── android/app/res/       # 桌面图标 PNG（旧版 / 自适应背景、前景、单色）与自适应图标 XML
-├── docs/                  # README 预览图与发版说明
+├── docs/                  # README 预览图、发版说明与踩坑记录（lessons-learned.md）
 ├── LICENSE              # MIT
 └── README.md
 ```
