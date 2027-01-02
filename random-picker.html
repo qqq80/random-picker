@@ -220,7 +220,8 @@ html[data-bigfont]{
   --ui-fs-display:40px; --ui-fs-title:32px; --ui-fs-page:26px; --ui-fs-h2:19px;
   --ui-fs-body:17px; --ui-fs-sm:15px; --ui-fs-caption:13.5px; --ui-fs-micro:12px;
 }</style>
-<style>/* ============================================================
+<style>
+/* ============================================================
    柔和卡片 · 组件样式
    依赖：先引入 tokens.css，再引入本文件。
    用法：把组件放在带 .sc 的容器里，整页使用 .sc-page。
@@ -256,7 +257,7 @@ html[data-bigfont]{
   width: 100%;
   max-width: var(--ui-content-max);
   margin: 0 auto;
-  padding: 0 var(--ui-gutter) calc(var(--ui-space-40) * 2 + var(--ui-space-40));
+  padding: 0 var(--ui-gutter) calc(var(--ui-space-40) * 2 + var(--ui-space-16));
 }
 
 .sc-head { padding: var(--ui-space-8) var(--ui-space-4) var(--ui-space-4); }
@@ -469,6 +470,92 @@ html[data-bigfont]{
 .sc-input::placeholder { color: var(--ui-ink-3); }
 .sc-input:focus-visible { outline: 2px solid var(--ui-primary-2); outline-offset: 2px; }
 
+/* ---------- 数字步进器 ---------- */
+.sc-stepper {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: var(--ui-space-4);
+  height: 48px;
+  padding: var(--ui-space-4);
+  background: var(--ui-surface-muted);
+  border-radius: var(--ui-radius-full);
+}
+.sc-step-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-surface);
+  color: var(--ui-primary-strong);
+  box-shadow: var(--ui-shadow-sm);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ui-dur-slow) var(--ui-ease-spring), opacity var(--ui-dur-fast) var(--ui-ease-standard), box-shadow var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.sc-step-btn::before { content: ""; position: absolute; inset: -2px; border-radius: inherit; }
+.sc-step-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.sc-step-btn:not(:disabled):hover { box-shadow: var(--ui-shadow-md); }
+.sc-step-btn:not(:disabled):active,
+.sc-step-btn[data-pressing] {
+  transform: scale(.94);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-primary) 32%, transparent);
+  transition: transform var(--ui-dur-press) var(--ui-ease-standard), box-shadow var(--ui-dur-press) var(--ui-ease-standard);
+}
+/* 禁用不只靠透明度：去浮起阴影，补静态描边 */
+.sc-step-btn:disabled {
+  opacity: .55;
+  background: var(--ui-surface-muted);
+  box-shadow: inset 0 0 0 1px var(--ui-line);
+  cursor: not-allowed;
+}
+
+.sc-step-input {
+  width: 48px;
+  height: 40px;
+  padding: 0 var(--ui-space-4);
+  border: 0;
+  border-radius: var(--ui-radius-full);
+  background: transparent;
+  color: var(--ui-ink);
+  font-family: inherit;
+  font-size: var(--ui-fs-body);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+/* 数值变化轻弹：过冲 3% ≤ 6.5%；减弱动态下由全局 kill-switch 关闭 */
+.sc-step-input[data-bump] { animation: sc-step-bump var(--ui-dur-fast) var(--ui-ease-spring); }
+@keyframes sc-step-bump {
+  0% { transform: scale(.96); opacity: .75; }
+  60% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+/* 数字输入都去掉浏览器自带的 spinner；数字调节走 .sc-stepper 或键盘 ↑↓ */
+.sc-input[type="number"],
+.sc-step-input { -moz-appearance: textfield; appearance: textfield; }
+.sc-input[type="number"]::-webkit-outer-spin-button,
+.sc-input[type="number"]::-webkit-inner-spin-button,
+.sc-step-input::-webkit-outer-spin-button,
+.sc-step-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sc-step-input:disabled { opacity: .45; cursor: not-allowed; -webkit-text-fill-color: currentColor; }
+
 /* ---------- 列表 / 二级页头 ---------- */
 .sc-list {
   width: 100%;
@@ -674,6 +761,164 @@ html[data-bigfont]{
   background: var(--ui-primary);
 }
 
+/* ---------- 主题切换（日月图标旋转） ---------- */
+.sc-theme-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-12);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sc-theme-toggle input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sc-theme-toggle__track {
+  display: inline-flex;
+  align-items: center;
+  width: 48px;
+  height: 28px;
+  padding: var(--ui-space-4);
+  border-radius: var(--ui-radius-full);
+  background: var(--ui-surface-muted);
+  box-shadow: var(--ui-shadow-sm);
+  transition: background var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.sc-theme-toggle__knob {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ui-knob);
+  color: var(--ui-ink-2);
+  box-shadow: 0 2px 5px color-mix(in srgb, var(--ui-ink) 18%, transparent);
+  transition: transform var(--ui-dur-slow) var(--ui-ease-spring),
+              background var(--ui-dur-fast) var(--ui-ease-standard),
+              color var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.sc-theme-toggle__icon {
+  grid-area: 1 / 1;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--ui-dur-slow) var(--ui-ease-emphasized),
+              opacity var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.sc-theme-toggle__icon--moon { opacity: 0; transform: rotate(-80deg) scale(.6); }
+.sc-theme-toggle input:checked + .sc-theme-toggle__track { background: var(--ui-primary-soft); }
+.sc-theme-toggle input:checked + .sc-theme-toggle__track .sc-theme-toggle__knob {
+  transform: translateX(20px);
+  background: var(--ui-primary-strong);
+  color: var(--ui-on-primary);
+}
+.sc-theme-toggle input:checked + .sc-theme-toggle__track .sc-theme-toggle__icon--sun {
+  opacity: 0;
+  transform: rotate(80deg) scale(.6);
+}
+.sc-theme-toggle input:checked + .sc-theme-toggle__track .sc-theme-toggle__icon--moon {
+  opacity: 1;
+  transform: none;
+}
+.sc-theme-toggle input:focus-visible + .sc-theme-toggle__track {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.sc-theme-toggle input:disabled + .sc-theme-toggle__track { opacity: .45; cursor: not-allowed; }
+.sc-theme-toggle__label { font-size: var(--ui-fs-body); font-weight: 600; color: var(--ui-ink); }
+.sc-theme-toggle[data-size="sm"] .sc-theme-toggle__track { width: 40px; height: 24px; }
+.sc-theme-toggle[data-size="sm"] .sc-theme-toggle__knob { width: 16px; height: 16px; }
+.sc-theme-toggle[data-size="sm"] input:checked + .sc-theme-toggle__track .sc-theme-toggle__knob { transform: translateX(16px); }
+.sc-theme-toggle[data-size="sm"] .sc-theme-toggle__icon { width: 10px; height: 10px; }
+
+/* ---------- 通知堆叠（Toast） ---------- */
+.sc-toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--ui-space-24) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--ui-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-8);
+  width: min(360px, 86vw);
+  transform: translateX(-50%);
+  pointer-events: none;
+  font-family: var(--ui-font-sans);
+}
+.sc-toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-12);
+  padding: var(--ui-space-12) var(--ui-space-16);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-lg);
+  overflow: hidden;
+  pointer-events: auto;
+  transition: transform var(--ui-dur-slow) var(--ui-ease-spring),
+              opacity var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.sc-toast.is-entering { opacity: 0; transform: translateY(var(--ui-space-16)) scale(.95); }
+.sc-toast-stack .sc-toast:not(:last-child) {
+  transform: translateY(calc(var(--ui-space-4) * -1)) scale(.97);
+  opacity: .68;
+}
+.sc-toast.is-leaving {
+  opacity: 0;
+  transform: translateY(var(--ui-space-8)) scale(.95);
+  transition: transform var(--ui-dur-fast) var(--ui-ease-standard),
+              opacity var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.sc-toast__dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: var(--ui-space-4);
+  border-radius: 50%;
+  background: var(--ui-info);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ui-info) 26%, transparent);
+}
+.sc-toast[data-variant="success"] .sc-toast__dot {
+  background: var(--ui-primary);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ui-primary) 26%, transparent);
+}
+.sc-toast[data-variant="error"] .sc-toast__dot {
+  background: var(--ui-warn);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ui-warn) 26%, transparent);
+}
+.sc-toast__text { flex: 1; min-width: 0; }
+.sc-toast__title { margin: 0; font-size: var(--ui-fs-body); font-weight: 700; color: var(--ui-ink); }
+.sc-toast__desc { margin: var(--ui-space-4) 0 0; font-size: var(--ui-fs-caption); color: var(--ui-ink-3); line-height: 1.5; }
+.sc-toast__close {
+  flex: none;
+  width: var(--ui-tap-min);
+  height: var(--ui-tap-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ui-ink-3);
+  font-family: inherit;
+  font-size: var(--ui-fs-h2);
+  line-height: 1;
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+  transition: color var(--ui-dur-fast) var(--ui-ease-standard);
+}
+.sc-toast__close:hover { color: var(--ui-ink); }
+
 /* ---------- 减弱动态 ---------- */
 @media (prefers-reduced-motion: reduce) {
   .sc *,
@@ -682,7 +927,14 @@ html[data-bigfont]{
     animation: none !important;
     transition: none !important;
   }
-}</style>
+}
+html[data-motion="reduce"] .sc *,
+html[data-motion="reduce"] .sc *::before,
+html[data-motion="reduce"] .sc *::after {
+  animation: none !important;
+  transition: none !important;
+}
+</style>
 <style>
 /* ===== 表现层令牌（Soft Card Expressive Tier · MIT · https://github.com/qqq80/soft-card-design-system）
    v2.6 对齐 v4.3：只服务于本页的高光时刻（抽取落定 / 开盖揭晓 / 硬币落地 / 大屏投影）。
@@ -731,10 +983,27 @@ html[data-bigfont] [data-surface="expressive"]{ --ex-fs-hero:clamp(3rem, 8.5vw, 
 body { margin: 0; }
 .hidden { display: none !important; }
 .rp-spacer { flex: 1; }
+.rp-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--ui-space-8) var(--ui-space-16);
+  padding: calc(var(--ui-space-12) + env(safe-area-inset-top)) var(--ui-space-4) var(--ui-space-4);
+}
+.rp-head-txt { min-width: 0; }
 .rp-topbar {
-  display: flex; align-items: center; gap: var(--ui-space-8);
-  max-width: var(--ui-content-max); margin: 0 auto;
-  padding: calc(var(--ui-space-12) + env(safe-area-inset-top)) var(--ui-gutter) var(--ui-space-8);
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+  gap: var(--ui-space-4); margin-left: auto;
+}
+.rp-topbar .sc-chip {
+  min-height: var(--ui-tap-min); padding: 0 var(--ui-space-12); white-space: nowrap;
+}
+.rp-topbar .sc-chip:not(.on) { background: var(--ui-surface); box-shadow: var(--ui-shadow-sm); }
+.rp-topbar .sc-theme-toggle {
+  min-width: var(--ui-tap-min); min-height: var(--ui-tap-min); justify-content: center;
+}
+.rp-topbar .sc-theme-toggle__track { background: var(--ui-surface); }
+@media (max-width: 767px) {
+  .rp-head { align-items: flex-start; }
+  .rp-topbar { width: 100%; margin-left: 0; justify-content: flex-start; }
 }
 .rp-toppill-wrap {
   position: fixed; top: calc(var(--ui-space-12) + env(safe-area-inset-top));
@@ -825,6 +1094,9 @@ body { margin: 0; }
 }
 .rp-setting label, .rp-setting > span { font-size: var(--ui-fs-sm); font-weight: 600; color: var(--ui-ink-2); }
 .rp-setting label { white-space: nowrap; }
+.rp-setting .sc-theme-toggle { justify-content: flex-end; min-width: var(--ui-tap-min); min-height: var(--ui-tap-min); }
+/* 开关轨道只做视觉，不拦截 input 的点击/自动化指针事件（点击仍由外层 label 触发） */
+.sc-theme-toggle__track { pointer-events: none; }
 /* 主题色预设：4 列色点 + 名称，暖色底不动，只换强调色 */
 .rp-theme-block { padding: var(--ui-space-12) 0 var(--ui-space-4); border-top: 1px solid var(--ui-line); }
 .rp-theme-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ui-space-8); margin-bottom: var(--ui-space-8); }
@@ -835,7 +1107,7 @@ body { margin: 0; }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   min-height: 52px; padding: var(--ui-space-4) 2px;
   border: 0; border-radius: var(--ui-radius-sm); background: none; cursor: pointer;
-  font-family: inherit; font-size: var(--ui-fs-micro); font-weight: 600; color: var(--ui-ink-3);
+  font-family: inherit; font-size: var(--ui-fs-caption); font-weight: 600; color: var(--ui-ink-3);
   -webkit-tap-highlight-color: transparent;
   transition: transform var(--ui-dur-press) var(--ui-ease-standard), color var(--ui-dur-fast) var(--ui-ease-standard);
 }
@@ -866,41 +1138,8 @@ body { margin: 0; }
   .rp-setting-qty label { width: 100%; text-align: center; }
 }
 /* 数量步进器（复用 sc-chip / sc-badge 与主色令牌） */
-.rp-stepper {
-  display: inline-flex; align-items: center; gap: var(--ui-space-4);
-  padding: var(--ui-space-4);
-  border-radius: var(--ui-radius-full);
-  background: var(--ui-surface-muted);
-}
-.rp-step-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: var(--ui-tap-min); height: var(--ui-tap-min);
-  padding: 0; border: 0; border-radius: 50%;
-  background: var(--ui-surface); color: var(--ui-primary-strong);
-  font-family: inherit; font-size: 22px; font-weight: 700; line-height: 1;
-  cursor: pointer; box-shadow: var(--ui-shadow-sm);
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--ui-dur-press) var(--ui-ease-standard),
-    background-color var(--ui-dur-fast) var(--ui-ease-standard),
-    color var(--ui-dur-fast) var(--ui-ease-standard),
-    opacity var(--ui-dur-fast) var(--ui-ease-standard);
-}
-.rp-step-btn.plus { background: var(--ui-primary-strong); color: var(--ui-on-primary); }
-.rp-step-btn:active:not(:disabled) { transform: scale(.95); }
-.rp-step-btn:disabled { opacity: .45; cursor: not-allowed; }
-.rp-step-btn:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
-.rp-step-input {
-  width: 56px; height: var(--ui-tap-min); padding: 0; border: 0;
-  background: transparent; color: var(--ui-ink);
-  font-family: inherit; font-size: var(--ui-fs-title); font-weight: 800; line-height: 1;
-  text-align: center; font-variant-numeric: tabular-nums;
-  appearance: textfield; -moz-appearance: textfield;
-  border-radius: var(--ui-radius-sm);
-}
-.rp-step-input::-webkit-outer-spin-button,
-.rp-step-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.rp-step-input:focus-visible { outline: 2px solid var(--ui-focus); outline-offset: 2px; }
 .rp-qty-presets { justify-content: center; margin: var(--ui-space-8) 0 var(--ui-space-4); }
+.rp-setting .sc-stepper { flex: none; }
 
 /* 抛硬币舞台（CSS 3D + GSAP 翻转，颜色全部走令牌） */
 .rp-coin-scene {
@@ -1214,8 +1453,15 @@ html[data-stage] #view-draw .rp-display.is-hand {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-8);
   margin-top: var(--ui-space-12);
 }
-.rp-tools .sc-btn-ghost { border: 1px solid var(--ui-line); background: var(--ui-surface); min-height: 40px; padding: 0 var(--ui-space-16); }
-.rp-tools .sc-btn-ghost:hover { border-color: var(--ui-line-strong); }
+#view-history > .rp-tools {
+  background: var(--ui-surface);
+  border-radius: var(--ui-radius-lg);
+  padding: var(--ui-space-16) var(--ui-space-20);
+  box-shadow: var(--ui-shadow-card);
+}
+#view-history > .rp-tools .sc-btn-ghost { flex: 1 1 calc(50% - var(--ui-space-8)); }
+#view-history > .rp-tools .sc-btn-warn { flex: 1 1 100%; }
+.rp-tools .sc-btn-ghost { min-height: var(--ui-tap-min); padding: 0 var(--ui-space-16); }
 .rp-list-head {
   display: flex; align-items: center; justify-content: space-between;
   margin-top: var(--ui-space-24); margin-bottom: var(--ui-space-8);
@@ -1381,18 +1627,14 @@ html[data-stage] #view-draw .rp-display.is-hand {
 .rp-sheet-actions { display: flex; gap: var(--ui-space-8); margin-top: var(--ui-space-16); }
 .rp-sheet-actions .sc-btn-ghost { flex: 1; }
 
-.rp-toast {
-  position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom));
-  z-index: var(--ui-z-toast); transform: translate(-50%, 8px);
-  padding: var(--ui-space-12) var(--ui-space-20);
-  border-radius: var(--ui-radius-full);
-  background: var(--ui-surface); color: var(--ui-ink);
-  box-shadow: var(--ui-shadow-md);
-  font-size: var(--ui-fs-sm); font-weight: 600;
-  opacity: 0; pointer-events: none;
-  transition: opacity var(--ui-dur-fast) var(--ui-ease-standard), transform var(--ui-dur-fast) var(--ui-ease-standard);
+.rp-toast-stack {
+  bottom: calc(var(--ui-space-8) + 64px + var(--ui-space-8) + 14px + env(safe-area-inset-bottom));
 }
-.rp-toast.show { opacity: 1; transform: translate(-50%, 0); }
+/* 弹层打开时通知改到顶部，避免压住抽屉底部的按钮与选项 */
+body:has(.rp-scrim.open) .rp-toast-stack {
+  top: calc(var(--ui-space-12) + env(safe-area-inset-top)); bottom: auto;
+}
+html[data-stage] .rp-toast-stack { bottom: calc(var(--ui-space-24) + env(safe-area-inset-bottom)); }
 
 @keyframes rpRise {
   from { opacity: 0; transform: translateY(16px) scale(.992); }
@@ -1408,8 +1650,8 @@ html[data-stage] #view-draw .rp-display.is-hand {
 .rp-sheet.open .sc-sheet { animation: rpSheetUp var(--ui-dur-enter) var(--ui-ease-emphasized) both; }
 
 /* 禁用态（摇骰期间锁定数量控件） */
-.rp-step-input:disabled { opacity: .55; }
-.sc-chip:disabled { opacity: .5; cursor: not-allowed; }
+.sc-step-input:disabled { opacity: .45; }
+.sc-chip:disabled { opacity: .45; cursor: not-allowed; }
 
 /* 桌面 hover 反馈（仅鼠标设备） */
 @media (hover: hover) and (pointer: fine) {
@@ -1419,13 +1661,12 @@ html[data-stage] #view-draw .rp-display.is-hand {
   .sc-btn-primary:hover:not(:disabled) { box-shadow: 0 12px 26px color-mix(in srgb, var(--ui-primary) 38%, transparent); }
   .sc-seg button:not(.active):hover { color: var(--ui-ink); }
   .rp-hist-head:hover { background: var(--ui-surface-muted); }
-  .rp-step-btn:hover:not(:disabled) { box-shadow: var(--ui-shadow-md); }
   .sc-banner button:hover { box-shadow: var(--ui-shadow-sm); }
 }
 
 /* ===== 桌面宽屏（≥900px）：双栏布局，移动端保持原样 ===== */
 @media (min-width: 900px) {
-  .rp-topbar, .sc-wrap { max-width: 1080px; }
+    .sc-wrap { max-width: 1080px; }
   .sc-head { padding: var(--ui-space-16) var(--ui-space-4) var(--ui-space-8); }
   .rp-tabwrap .sc-tabbar { max-width: 420px; }
   .rp-sheet-wrap { max-width: 560px; }
@@ -1462,8 +1703,16 @@ html[data-stage] #view-draw .rp-display.is-hand {
   #view-list > .rp-output { grid-column: 2; margin-top: 0; }
   #view-list .rp-textarea { min-height: 220px; }
 
-  #view-history { max-width: 780px; margin: 0 auto; }
-  #view-settings { max-width: 780px; margin: 0 auto; }
+  #view-history, #view-settings {
+    display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--ui-space-16); align-items: start;
+  }
+  #view-history > #histWrap { grid-column: 1; grid-row: 1 / 4; }
+  #view-history > .rp-tools { grid-column: 2; margin-top: 0; }
+  #view-history > .rp-privacy-note { grid-column: 2; margin-top: 0; }
+  #view-settings > .sc-card { margin-top: 0; }
+  #view-settings > .sc-card:first-child { grid-column: 1; grid-row: 1 / 3; }
+  #view-settings > .sc-card:not(:first-child) { grid-column: 2; }
 }
 
 /* 权重标记 */
@@ -1484,13 +1733,13 @@ html[data-stage] .rp-topbar {
   position: fixed; top: 10px; right: 14px; left: auto; width: auto;
   justify-content: flex-end; z-index: 60; padding: 0;
 }
-html[data-stage] .rp-topbar .sc-badge,
-html[data-stage] #btnTheme,
+html[data-stage] .rp-head { padding: 0; }
+html[data-stage] .rp-head-txt,
+html[data-stage] .rp-topbar .sc-theme-toggle,
 html[data-stage] #btnFont,
 html[data-stage] .rp-toppill-wrap,
 html[data-stage] .rp-tabwrap,
 html[data-stage] .rp-store-warn,
-html[data-stage] .sc-head,
 html[data-stage] #view-draw > .sc-card:not(.rp-stage),
 html[data-stage] #view-draw > .sc-banner { display: none !important; }
 html[data-stage] .sc-wrap { max-width: none; padding: 0; }
@@ -1514,7 +1763,7 @@ html[data-stage] .rp-modebtn-ico .rp-ico { width: 22px; height: 22px; }
 html[data-stage] #view-draw .rp-stage .rp-display-wrap { flex: 0 1 auto; width: 100%; padding: 4vh 0 3vh; }
 /* F-07 轻量基线：关键姓名 ≥ letterbox 后内容展示区高度 / 15（以 7.2vh 下限兜底） */
 html[data-stage] #view-draw .rp-display { font-size: max(clamp(52px, 10.5vw, 156px), 7.2vh); line-height: .96; letter-spacing: -.04em; }
-.rp-stage-ratio { font-size: var(--ui-fs-micro); color: var(--ui-ink-3); margin: var(--ui-space-4) 0 0; }
+.rp-stage-ratio { font-size: var(--ui-fs-caption); color: var(--ui-ink-3); margin: var(--ui-space-4) 0 0; }
 html[data-stage] .rp-stage-tip { font-size: clamp(15px, 1.7vw, 22px); }
 html[data-stage] .rp-winners .sc-chip { font-size: clamp(15px, 1.8vw, 26px); padding: 10px 20px; }
 html[data-stage] .rp-actions { width: 100%; max-width: 720px; }
@@ -1586,8 +1835,6 @@ html[data-stage] .rp-dice-scene {
 .rp-fold[aria-expanded="true"] .rp-fold-chev { transform: rotate(180deg); }
 .rp-prefs .rp-setting:first-child { border-top: 0; }
 .rp-mini-btn { min-height: 36px; padding: 0 var(--ui-space-12); font-size: var(--ui-fs-caption); }
-.rp-stepper-sm .rp-step-btn { width: 36px; height: 36px; font-size: 18px; }
-.rp-stepper-sm .rp-step-input { width: 44px; font-size: var(--ui-fs-body); }
 .rp-tagcap-ctrl { display: flex; align-items: center; gap: var(--ui-space-4); }
 .rp-tagcap-unit { font-size: var(--ui-fs-caption); color: var(--ui-ink-3); }
 
@@ -1600,7 +1847,7 @@ html[data-stage] .rp-dice-scene {
 .rp-chip-search { margin-top: var(--ui-space-8); font-size: var(--ui-fs-sm); }
 @media (max-width: 767px) {
   /* iOS 上输入框 <16px 会聚焦缩放 */
-  .rp-chip-search, .rp-stepper-sm .rp-step-input { font-size: 16px; }
+  .rp-chip-search, .sc-step-input { font-size: 16px; }
 }
 .rp-chip-search::-webkit-search-cancel-button { -webkit-appearance: none; }
 .rp-empty-cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-8); }
@@ -1720,7 +1967,7 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
 .rp-clean-tip {
   margin-top: var(--ui-space-4);
   color: var(--ui-warn-ink);
-  font-size: var(--ui-fs-micro);
+  font-size: var(--ui-fs-caption);
 }
 
 /* v2.1 · 设置页：本机与数据说明（原底部常驻「离线单机」提示移入设置页） */
@@ -1732,7 +1979,7 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
   background: var(--ui-surface-muted);
   font-size: var(--ui-fs-caption);
   line-height: 1.6;
-  color: var(--ui-ink-3);
+  color: var(--ui-ink-2);
   overflow-wrap: anywhere;
 }
 .rp-link {
@@ -1809,7 +2056,7 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
 .rp-absent-row:last-child { border-bottom: 0; }
 .rp-absent-row input { flex: none; }
 .rp-absent-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rp-privacy-note { margin-top: var(--ui-space-12); font-size: var(--ui-fs-micro); line-height: 1.6; color: var(--ui-ink-3); }
+.rp-privacy-note { margin-top: var(--ui-space-12); font-size: var(--ui-fs-caption); line-height: 1.6; color: var(--ui-ink-3); }
 
 /* ===== v2.2 · 抽取页收拢（设置进抽屉 / 凭证折叠）+ 六模式 + 候选项多选 ===== */
 /* 模式切换：一个当前模式按钮（点开底部七选一）+ 指示点（左右滑切换） */
@@ -1830,7 +2077,7 @@ html[data-stage] .rp-winners.is-grid { grid-template-columns: repeat(auto-fit, m
 @media (hover: hover) and (pointer: fine) {
   .rp-modebtn:hover { border-color: var(--ui-line-strong); background: var(--ui-surface-muted); }
 }
-.rp-modeswipe { font-size: var(--ui-fs-micro); color: var(--ui-ink-3); letter-spacing: .01em; white-space: nowrap; }
+.rp-modeswipe { font-size: var(--ui-fs-caption); color: var(--ui-ink-3); letter-spacing: .01em; white-space: nowrap; }
 .rp-modedots { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; }
 .rp-modedots i { width: 6px; height: 6px; border-radius: var(--ui-radius-full); background: var(--ui-line-strong); transition: width var(--ui-dur-fast) var(--ex-ease-glide), background var(--ui-dur-fast) var(--ui-ease-standard); }
 .rp-modedots i.on { width: 18px; background: var(--ui-primary); }
@@ -1936,8 +2183,8 @@ html[data-bigfont] .rp-modebtn { font-size: var(--ui-fs-sm); }
 }
 /* 窄屏顶部工具栏：文字不折行，收紧内边距，避免「大 屏」竖排 */
 @media (max-width: 360px) {
-  .rp-topbar { gap: 6px; }
-  .rp-topbar .sc-chip, .rp-topbar .sc-badge { white-space: nowrap; padding: 7px 9px; font-size: var(--ui-fs-micro); }
+  .rp-topbar { gap: var(--ui-space-4); }
+  .rp-topbar .sc-chip { padding: 0 var(--ui-space-8); font-size: var(--ui-fs-caption); }
 }
 /* 分组数量：只在「随机分组」模式出现 */
 .rp-groups-row {
@@ -2019,7 +2266,7 @@ html[data-stage] .rp-stage-out { max-height: 50vh; }
 /* 多选态下给底部批量操作条留出空间，避免最后一行卡片被压住 */
 .rp-multi-on .sc-wrap { padding-bottom: calc(var(--ui-space-40) * 2 + 200px); }
 /* 多选态下提示条抬到批量操作条上方，避免互相遮挡 */
-.rp-multi-on .rp-toast { bottom: calc(var(--ui-space-12) + 64px + var(--ui-space-8) + 108px + var(--ui-space-12) + env(safe-area-inset-bottom)); }
+.rp-multi-on .rp-toast-stack { bottom: calc(var(--ui-space-12) + 64px + var(--ui-space-8) + 108px + var(--ui-space-12) + var(--ui-space-8) + env(safe-area-inset-bottom)); }
 
 /* ===== v2.6 · 大屏演示升级为暗场投影（对齐 v4.3 表现层：深色舞台 + 霓虹光谱环境光，正文换舞台墨色） ===== */
 html[data-stage] .sc-page {
@@ -2210,23 +2457,28 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 })();
 </script>
 
-<div class="rp-topbar">
-  <span class="sc-badge">随机抽取</span>
-  <span class="rp-spacer"></span>
-  <button class="sc-chip" id="btnStage" type="button">大屏</button>
-  <button class="sc-chip" id="btnFullscreen" type="button">全屏</button>
-  <button class="sc-chip" id="btnTheme" type="button">深色</button>
-  <button class="sc-chip" id="btnFont" type="button">大字</button>
-</div>
-
 <div class="rp-toppill-wrap" id="toppillWrap">
   <button class="sc-toppill" id="toppill" type="button">抽取</button>
 </div>
 
 <main class="sc-wrap" id="wrap">
-  <header class="sc-head">
-    <h1>随机抽取</h1>
-    <p>抽奖、抛硬币、摇骰子、抽纸牌</p>
+  <header class="sc-head rp-head">
+    <div class="rp-head-txt">
+      <h1>随机抽取</h1>
+      <p>抽奖、抛硬币、摇骰子、抽纸牌</p>
+    </div>
+    <div class="rp-topbar" role="group" aria-label="显示与演示">
+      <button class="sc-chip" id="btnStage" type="button">大屏</button>
+      <button class="sc-chip" id="btnFullscreen" type="button">全屏</button>
+      <label class="sc-theme-toggle" data-size="sm" title="深色模式">
+        <input type="checkbox" id="btnTheme" role="switch" aria-label="深色模式">
+        <span class="sc-theme-toggle__track"><span class="sc-theme-toggle__knob">
+          <svg class="sc-theme-toggle__icon sc-theme-toggle__icon--sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.2 3.2l1.2 1.2M11.6 11.6l1.2 1.2M12.8 3.2l-1.2 1.2M4.4 11.6l1.2 1.2"/></svg>
+          <svg class="sc-theme-toggle__icon sc-theme-toggle__icon--moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.8 5.8 0 1 0 6.8 6.8Z"/></svg>
+        </span></span>
+      </label>
+      <button class="sc-chip" id="btnFont" type="button" aria-pressed="false">大字</button>
+    </div>
   </header>
 
   <!-- 抽取页 -->
@@ -2275,11 +2527,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       </div>
       <div class="rp-groups-row hidden" id="groupsRow">
         <span>分成</span>
-        <div class="rp-stepper rp-stepper-sm" role="group" aria-label="分组数量">
-          <button class="rp-step-btn" id="groups-minus" type="button" aria-label="减少组数">−</button>
-          <input class="rp-step-input" id="groups" type="number" inputmode="numeric" min="2" max="50" value="3" aria-label="分组数量">
-          <button class="rp-step-btn plus" id="groups-plus" type="button" aria-label="增加组数">+</button>
-        </div>
+          <div class="sc-stepper" role="group" aria-label="分组数量" data-min="2" data-max="50" data-step="1">
+            <button class="sc-step-btn" id="groups-minus" type="button" data-dir="-1" aria-label="减少组数"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <input class="sc-step-input" id="groups" type="text" inputmode="numeric" pattern="[0-9]*" role="spinbutton" aria-label="分组数量" aria-valuemin="2" aria-valuemax="50" aria-valuenow="3" value="3">
+            <button class="sc-step-btn" id="groups-plus" type="button" data-dir="1" aria-label="增加组数"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
         <span>组</span>
       </div>
       <div class="rp-actions">
@@ -2330,10 +2582,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <p>每行一个，也支持逗号、顿号、分号分隔；名字后加「 *3」表示权重 3（抽奖时更易被抽中）</p>
       <textarea class="sc-input rp-textarea" id="input" aria-label="候选名单" spellcheck="false" placeholder="每行一个，也支持逗号、顿号、分号分隔"></textarea>
       <div class="rp-tools">
-        <button class="sc-chip" id="btnTemplate" type="button">选模板</button>
-        <button class="sc-chip" id="btnImport" type="button">导入文件</button>
-        <button class="sc-chip" id="btnCsvTpl" type="button">CSV 模板</button>
-        <button class="sc-chip" id="btnDedup" type="button">清洗去重</button>
+        <button class="sc-btn-ghost" id="btnTemplate" type="button">选模板</button>
+        <button class="sc-btn-ghost" id="btnImport" type="button">导入文件</button>
+        <button class="sc-btn-ghost" id="btnCsvTpl" type="button">CSV 模板</button>
+        <button class="sc-btn-ghost" id="btnDedup" type="button">清洗去重</button>
         <button class="sc-btn-warn" id="btnClear" type="button">清空名单</button>
         <input type="file" id="file" accept=".txt,.csv,.md" class="hidden">
       </div>
@@ -2387,11 +2639,17 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <div class="rp-setting-list">
         <div class="rp-setting">
           <span>深色模式</span>
-          <button class="sc-btn-ghost rp-mini-btn" id="setTheme" type="button">深色</button>
+          <label class="sc-theme-toggle" title="深色模式">
+            <input type="checkbox" id="setTheme" role="switch" aria-label="深色模式">
+            <span class="sc-theme-toggle__track"><span class="sc-theme-toggle__knob">
+              <svg class="sc-theme-toggle__icon sc-theme-toggle__icon--sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.1"/><path d="M8 1.2v1.7M8 13.1v1.7M1.2 8h1.7M13.1 8h1.7M3.2 3.2l1.2 1.2M11.6 11.6l1.2 1.2M12.8 3.2l-1.2 1.2M4.4 11.6l1.2 1.2"/></svg>
+              <svg class="sc-theme-toggle__icon sc-theme-toggle__icon--moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 9.6A5.5 5.5 0 0 1 6.4 2.8a5.8 5.8 0 1 0 6.8 6.8Z"/></svg>
+            </span></span>
+          </label>
         </div>
         <div class="rp-setting">
           <span>大字模式</span>
-          <button class="sc-btn-ghost rp-mini-btn" id="setFont" type="button">大字</button>
+          <button class="sc-switch" id="setFont" type="button" role="switch" aria-checked="false" aria-label="大字模式"></button>
         </div>
         <div class="rp-theme-block">
           <div class="rp-theme-head">
@@ -2541,10 +2799,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <div id="qtyBlock">
         <div class="rp-setting rp-setting-qty">
           <label for="qty">每次抽取数量</label>
-          <div class="rp-stepper" role="group" aria-label="每次抽取数量">
-            <button class="rp-step-btn" id="qty-minus" type="button" aria-label="减少抽取数量">−</button>
-            <input class="rp-step-input" id="qty" type="number" inputmode="numeric" min="1" max="99" value="1">
-            <button class="rp-step-btn plus" id="qty-plus" type="button" aria-label="增加抽取数量">+</button>
+          <div class="sc-stepper" role="group" aria-label="每次抽取数量" data-min="1" data-max="99" data-step="1">
+            <button class="sc-step-btn" id="qty-minus" type="button" data-dir="-1" aria-label="减少抽取数量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <input class="sc-step-input" id="qty" type="text" inputmode="numeric" pattern="[0-9]*" role="spinbutton" aria-label="每次抽取数量" aria-valuemin="1" aria-valuemax="99" aria-valuenow="1" value="1">
+            <button class="sc-step-btn" id="qty-plus" type="button" data-dir="1" aria-label="增加抽取数量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
         </div>
         <div class="sc-chips rp-qty-presets" id="qtyPresets" role="group" aria-label="快速选择抽取数量">
@@ -2558,10 +2816,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <div id="diceCountBlock" class="hidden">
         <div class="rp-setting rp-setting-qty">
           <label for="diceCount">骰子数量</label>
-          <div class="rp-stepper" role="group" aria-label="骰子数量">
-            <button class="rp-step-btn" id="diceCount-minus" type="button" aria-label="减少骰子数量">−</button>
-            <input class="rp-step-input" id="diceCount" type="number" inputmode="numeric" min="1" max="6" value="3">
-            <button class="rp-step-btn plus" id="diceCount-plus" type="button" aria-label="增加骰子数量">+</button>
+          <div class="sc-stepper" role="group" aria-label="骰子数量" data-min="1" data-max="6" data-step="1">
+            <button class="sc-step-btn" id="diceCount-minus" type="button" data-dir="-1" aria-label="减少骰子数量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <input class="sc-step-input" id="diceCount" type="text" inputmode="numeric" pattern="[0-9]*" role="spinbutton" aria-label="骰子数量" aria-valuemin="1" aria-valuemax="6" aria-valuenow="3" value="3">
+            <button class="sc-step-btn" id="diceCount-plus" type="button" data-dir="1" aria-label="增加骰子数量"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
         </div>
         <div class="sc-chips rp-qty-presets rp-dice-presets" id="dicePresets" role="group" aria-label="快速选择骰子数量">
@@ -2576,10 +2834,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <div id="cardOptsBlock" class="hidden">
         <div class="rp-setting rp-setting-qty">
           <label for="cardQty">每次抽牌</label>
-          <div class="rp-stepper" role="group" aria-label="每次抽牌张数">
-            <button class="rp-step-btn" id="cardQty-minus" type="button" aria-label="减少抽牌张数">−</button>
-            <input class="rp-step-input" id="cardQty" type="number" inputmode="numeric" min="1" max="5" value="1">
-            <button class="rp-step-btn plus" id="cardQty-plus" type="button" aria-label="增加抽牌张数">+</button>
+          <div class="sc-stepper" role="group" aria-label="每次抽牌张数" data-min="1" data-max="5" data-step="1">
+            <button class="sc-step-btn" id="cardQty-minus" type="button" data-dir="-1" aria-label="减少抽牌张数"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <input class="sc-step-input" id="cardQty" type="text" inputmode="numeric" pattern="[0-9]*" role="spinbutton" aria-label="每次抽牌张数" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1" value="1">
+            <button class="sc-step-btn" id="cardQty-plus" type="button" data-dir="1" aria-label="增加抽牌张数"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
         </div>
         <div class="sc-chips rp-qty-presets" id="cardQtyPresets" role="group" aria-label="快速选择抽牌张数">
@@ -2611,10 +2869,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       <div class="rp-setting hidden" id="tagCapRow">
         <span>每个标签最多</span>
         <div class="rp-tagcap-ctrl">
-          <div class="rp-stepper rp-stepper-sm" role="group" aria-label="每个标签最多抽取人数">
-            <button class="rp-step-btn" id="tagCap-minus" type="button" aria-label="减少每个标签上限">−</button>
-            <input class="rp-step-input" id="tagCap" type="number" inputmode="numeric" min="1" max="99" value="99" aria-label="每个标签最多抽取人数" title="99 表示不限">
-            <button class="rp-step-btn plus" id="tagCap-plus" type="button" aria-label="增加每个标签上限">+</button>
+          <div class="sc-stepper" role="group" aria-label="每个标签最多抽取人数" data-min="1" data-max="99" data-step="1">
+            <button class="sc-step-btn" id="tagCap-minus" type="button" data-dir="-1" aria-label="减少每个标签上限"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+            <input class="sc-step-input" id="tagCap" type="text" inputmode="numeric" pattern="[0-9]*" role="spinbutton" aria-label="每个标签最多抽取人数" aria-valuemin="1" aria-valuemax="99" aria-valuenow="99" value="99">
+            <button class="sc-step-btn" id="tagCap-plus" type="button" data-dir="1" aria-label="增加每个标签上限"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           </div>
           <span class="rp-tagcap-unit" aria-hidden="true">人</span>
         </div>
@@ -2673,7 +2931,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 </div>
 
 <canvas id="fx" aria-hidden="true"></canvas>
-<div class="rp-toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sc-toast-stack rp-toast-stack" id="toast" role="region" aria-label="通知" aria-live="polite"></div>
 
 <script id="rp-core">
 /* ===== RP 核心纯函数分区（v2.0；离线、无构建、零外链） =====
@@ -3560,9 +3818,51 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 
   /* ---------- 通用 ---------- */
   const shuffle = arr => rng.shuffle(arr.slice());
-  function toast(msg){
-    const t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove('show'),1800);
+  function tokenMs(name){
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const n = parseFloat(raw);
+    return isFinite(n) ? (raw.endsWith('ms') ? n : n * 1000) : 200;
+  }
+  function removeToast(el){
+    if(!el || el.dataset.closing) return;
+    el.dataset.closing = '1';
+    if(el._timer) clearTimeout(el._timer);
+    el.classList.add('is-leaving');
+    setTimeout(()=>el.remove(), tokenMs('--ui-dur-fast') + 16);
+  }
+  function toast(msg, variant){
+    const stack = $('toast'); if(!stack) return;
+    stack.querySelectorAll('.sc-toast.is-leaving').forEach(el=>el.remove());
+    const alive = stack.querySelectorAll('.sc-toast:not(.is-leaving)');
+    if(alive.length >= 3) removeToast(alive[0]);
+    const v = variant || 'info';
+    const el = document.createElement('div');
+    el.className = 'sc-toast is-entering';
+    el.dataset.variant = v;
+    el.setAttribute('role', v === 'error' ? 'alert' : 'status');
+    el.innerHTML = '<span class="sc-toast__dot" aria-hidden="true"></span><div class="sc-toast__text"><p class="sc-toast__title"></p></div><button class="sc-toast__close" type="button" aria-label="关闭通知">×</button>';
+    el.querySelector('.sc-toast__title').textContent = msg;
+    el.querySelector('.sc-toast__close').addEventListener('click', ()=>removeToast(el));
+    let left = tokenMs('--ui-dur-enter') * 5, start = performance.now(), timer = null;
+    function schedule(){
+      if(el.dataset.closing) return;
+      start = performance.now();
+      timer = setTimeout(()=>{ timer = null; el._timer = null; removeToast(el); }, left);
+      el._timer = timer;
+    }
+    function pause(){
+      if(!timer) return;
+      clearTimeout(timer); timer = null; el._timer = null;
+      left = Math.max(0, left - (performance.now() - start));
+    }
+    function resume(){ if(!timer && !el.dataset.closing) schedule(); }
+    el.addEventListener('pointerenter', pause);
+    el.addEventListener('pointerleave', resume);
+    el.addEventListener('focusin', pause);
+    el.addEventListener('focusout', resume);
+    stack.appendChild(el);
+    requestAnimationFrame(()=>el.classList.remove('is-entering'));
+    schedule();
   }
   const nowStr = () => {
     const d = new Date(), p = n => String(n).padStart(2,'0');
@@ -3831,7 +4131,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     updateHint();
   }
 
-  /* ---------- 数量步进器 ---------- */
+  /* ---------- 数量步进器（.sc-stepper：长按连发 / 键盘 / aria-valuenow） ---------- */
   const STEPPERS = {
     qty:    { min:1, max:99, presets:'qtyPresets' },
     diceCount: { min:1, max:6, presets:'dicePresets' },
@@ -3844,14 +4144,21 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const v = parseInt($(id).value, 10);
     return isNaN(v) ? cfg.min : v;
   }
+  function stepperLocked(id){
+    return (id==='diceCount' && state.rolling && state.mode==='dice') ||
+      (id==='cardQty' && state.rolling && state.mode==='card');
+  }
   function syncStepper(id){
     const cfg = STEPPERS[id];
-    const lock = (id==='diceCount' && state.rolling && state.mode==='dice') ||
-      (id==='cardQty' && state.rolling && state.mode==='card');
+    const lock = stepperLocked(id);
     const v = Math.max(cfg.min, Math.min(cfg.max, stepVal(id)));
-    $(id+'-minus').disabled = lock || v <= cfg.min;
-    $(id+'-plus').disabled = lock || v >= cfg.max;
-    $(id).disabled = lock;
+    const input = $(id), minus = $(id+'-minus'), plus = $(id+'-plus');
+    input.disabled = lock;
+    input.setAttribute('aria-valuemin', String(cfg.min));
+    input.setAttribute('aria-valuemax', String(cfg.max));
+    input.setAttribute('aria-valuenow', String(v));
+    minus.disabled = lock || v <= cfg.min;
+    plus.disabled = lock || v >= cfg.max;
     if(cfg.presets){
       $(cfg.presets).querySelectorAll('[data-qty]').forEach(c=>{
         const on = +c.dataset.qty === v;
@@ -3865,17 +4172,15 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   function setStepper(id, v, animate, quiet){
     const cfg = STEPPERS[id];
     const el = $(id);
-    if(id==='diceCount' && state.rolling && state.mode==='dice') return stepVal(id);
-    if(id==='cardQty' && state.rolling && state.mode==='card') return stepVal(id);
+    if(stepperLocked(id)) return stepVal(id);
     v = Math.max(cfg.min, Math.min(cfg.max, v || cfg.min));
     const changed = String(el.value) !== String(v);
     el.value = v;
     syncStepper(id);
-    if(changed && animate && !reduceMotion()){
-      gsap.fromTo(el, { y:8, opacity:.2, scale:.9 },
-        { y:0, opacity:1, scale:1, duration:.48, ease:'back.out(1.7)', overwrite:true });
-      if(!quiet) playTick();
+    if(animate && !reduceMotion()){
+      el.removeAttribute('data-bump'); void el.offsetWidth; el.setAttribute('data-bump', '');
     }
+    if(changed && animate && !quiet) playTick();
     if(changed && id==='diceCount') onDiceCountChange();
     if(changed && id==='cardQty') onCardQtyChange();
     return v;
@@ -3883,9 +4188,43 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   function bindStepper(id){
     const cfg = STEPPERS[id];
     const el = $(id);
-    $(id+'-minus').addEventListener('click', ()=>setStepper(id, stepVal(id)-1, true));
-    $(id+'-plus').addEventListener('click', ()=>setStepper(id, stepVal(id)+1, true));
+    const minus = $(id+'-minus'), plus = $(id+'-plus');
+    function nudge(delta, quiet){
+      if(el.disabled) return;
+      setStepper(id, stepVal(id) + delta, true, quiet);
+    }
+    function bindRepeat(btn, dir){
+      let hold = null, repeat = null, count = 0, repeated = false;
+      function stop(){
+        clearTimeout(hold); clearTimeout(repeat);
+        hold = null; repeat = null; count = 0;
+        btn.removeAttribute('data-pressing');
+      }
+      function tick(){
+        if(btn.disabled || el.disabled){ stop(); return; }
+        repeated = true;
+        nudge(dir, true);
+        if(btn.disabled){ stop(); return; }
+        count++;
+        repeat = setTimeout(tick, count >= 5 ? tokenMs('--ui-dur-press') : tokenMs('--ui-dur-fast'));
+      }
+      btn.addEventListener('pointerdown', e=>{
+        if(btn.disabled || (e.pointerType === 'mouse' && e.button !== 0)) return;
+        repeated = false; count = 0;
+        btn.setAttribute('data-pressing', '');
+        hold = setTimeout(tick, tokenMs('--ui-dur-enter'));
+      });
+      ['pointerup','pointercancel','pointerleave','blur'].forEach(ev=>btn.addEventListener(ev, stop));
+      btn.addEventListener('click', e=>{
+        if(e.detail > 0 && repeated){ repeated = false; return; }
+        repeated = false;
+        nudge(dir, false);
+      });
+    }
+    bindRepeat(minus, -1); bindRepeat(plus, 1);
     el.addEventListener('input', ()=>{
+      const cleaned = String(el.value).replace(/[^\d]/g, '');
+      if(cleaned !== el.value) el.value = cleaned;
       if(el.value === '') return;
       const v = parseInt(el.value, 10);
       if(isNaN(v)) return;
@@ -3893,10 +4232,20 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       if(c !== v) el.value = c;
       syncStepper(id);
     });
-    el.addEventListener('blur', ()=>setStepper(id, stepVal(id), false, true));
+    el.addEventListener('focus', ()=> el.select());
+    el.addEventListener('keydown', e=>{
+      if(e.key === 'ArrowUp'){ e.preventDefault(); nudge(1, false); }
+      else if(e.key === 'ArrowDown'){ e.preventDefault(); nudge(-1, false); }
+      else if(e.key === 'PageUp'){ e.preventDefault(); nudge(10, false); }
+      else if(e.key === 'PageDown'){ e.preventDefault(); nudge(-10, false); }
+      else if(e.key === 'Home'){ e.preventDefault(); setStepper(id, cfg.min, true); }
+      else if(e.key === 'End'){ e.preventDefault(); setStepper(id, cfg.max, true); }
+      else if(e.key === 'Enter'){ setStepper(id, stepVal(id), false, true); el.select(); }
+    });
+    el.addEventListener('blur', ()=> setStepper(id, stepVal(id), false, true));
     if(cfg.presets){
       $(cfg.presets).addEventListener('click', e=>{
-        const c = e.target.closest('[data-qty]'); if(!c) return;
+        const c = e.target.closest('[data-qty]'); if(!c || c.disabled) return;
         setStepper(id, +c.dataset.qty, true);
       });
     }
@@ -4818,7 +5167,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 
   /* ---------- 历史（按随机类型分组） ---------- */
   const HIST_MAX = 120;
-  const HIST_TAG = { '抽取':'抽奖', '决定':'抽奖', '选择困难':'抽奖' };
   const HIST_ICONS = {
     '抽奖':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.4 5.8.5-4.4 3.9 1.3 5.7L12 15.6 7.1 18.5l1.3-5.7L4 8.9l5.8-.5z"/></svg>',
     '抛硬币':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>',
@@ -4827,7 +5175,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     '随机分组':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg>',
     '抽纸牌':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2.8" width="13" height="18.4" rx="2.8"/><path d="M12 8.2l2.6 3.3-2.6 3.3-2.6-3.3z"/></svg>'
   };
-  const histTag = tag => HIST_TAG[tag] || tag || '抽奖';
+  const histTag = tag => tag || '抽奖';
   function addHistory(items, tag){
     state.history.unshift({ t:nowStr(), tag:histTag(tag), text:items.join('、') });
     state.history = state.history.slice(0, HIST_MAX);
@@ -4913,10 +5261,17 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   /* ---------- 主题 / 大字 / 顶栏胶囊 ---------- */
   function syncUiLabels(){
     const root = document.documentElement;
-    $('btnTheme').textContent = root.getAttribute('data-theme')==='dark' ? '浅色' : '深色';
-    $('btnFont').textContent = root.hasAttribute('data-bigfont') ? '标准字' : '大字';
-    if($('setTheme')) $('setTheme').textContent = $('btnTheme').textContent;
-    if($('setFont')) $('setFont').textContent = $('btnFont').textContent;
+    const dark = root.getAttribute('data-theme') === 'dark';
+    const big = root.hasAttribute('data-bigfont');
+    ['btnTheme','setTheme'].forEach(id=>{
+      const el = $(id); if(!el) return;
+      el.checked = dark;
+      el.setAttribute('aria-checked', dark ? 'true' : 'false');
+    });
+    $('btnFont').textContent = big ? '标准字' : '大字';
+    $('btnFont').setAttribute('aria-pressed', big ? 'true' : 'false');
+    $('btnFont').classList.toggle('on', big);
+    if($('setFont')) $('setFont').setAttribute('aria-checked', big ? 'true' : 'false');
     const acc = accentMeta(root.getAttribute('data-accent'));
     if($('themeCur')) $('themeCur').textContent = acc.name;
     if($('themePick')) $('themePick').querySelectorAll('.rp-theme').forEach(b=>{
@@ -4970,7 +5325,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       const on = el.getAttribute('aria-checked')==='true';
       el.setAttribute('aria-checked', on?'false':'true');
       el.classList.remove('is-pulse'); void el.offsetWidth; el.classList.add('is-pulse');
-      setTimeout(()=>el.classList.remove('is-pulse'), 520);
+      setTimeout(()=>el.classList.remove('is-pulse'), tokenMs('--ui-dur-enter'));
       if(onChange) onChange(!on);
     });
   }
@@ -5629,22 +5984,22 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       document.documentElement.requestFullscreen().catch(()=>toast('全屏被浏览器拦截，已保持大屏模式'));
     }catch(e){ toast('当前环境不支持全屏 API'); }
   });
-  $('btnTheme').addEventListener('click',()=>{
-    const root=document.documentElement;
-    root.setAttribute('data-theme', root.getAttribute('data-theme')==='dark'?'light':'dark');
+  function setThemeDark(on){
+    document.documentElement.setAttribute('data-theme', on ? 'dark' : 'light');
     syncUiLabels();
     saveUi();
-  });
-  $('btnFont').addEventListener('click',()=>{
-    const root=document.documentElement;
+  }
+  function toggleBigfont(){
+    const root = document.documentElement;
     if(root.hasAttribute('data-bigfont')) root.removeAttribute('data-bigfont');
-    else root.setAttribute('data-bigfont','');
+    else root.setAttribute('data-bigfont', '');
     syncUiLabels();
     saveUi();
-  });
-  // 设置页里的外观按钮复用顶栏动作，状态由 syncUiLabels 保持一致
-  $('setTheme').addEventListener('click', ()=> $('btnTheme').click());
-  $('setFont').addEventListener('click', ()=> $('btnFont').click());
+  }
+  $('btnTheme').addEventListener('change', ()=> setThemeDark($('btnTheme').checked));
+  $('setTheme').addEventListener('change', ()=> setThemeDark($('setTheme').checked));
+  $('btnFont').addEventListener('click', toggleBigfont);
+  $('setFont').addEventListener('click', toggleBigfont);
 
   /* ---------- v2.0 · F-10 存储水位与逃生导出 ---------- */
   function downloadText(name, text){

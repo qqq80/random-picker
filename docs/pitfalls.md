@@ -99,7 +99,10 @@
   - 约定：每次抽牌先重建牌背（`rotationY: 180`）并等 `img.decode()`，再启动翻牌时间线；回归用例里要验证「连续抽两次，第二次也有翻牌中间帧」，不能只看最终结果。
 - **两个模式共用引擎时，先问「是不是同一个东西」，别靠文案区分。**
   - 现象：「选择困难」与「抽奖」共用同一套候选池 / 加权 / 标签名额 / 不放回 / 奖项 / 凭证 / 撤销，差异只有按钮文案与动画时长；而且「选择困难」下 `noRepeat` 判断只认 `mode==='lottery'`，设置里的「抽过的不再抽」开关形同虚设，摘要还写着「每次 N 个 · 从名单选 1 个」自相矛盾。
-  - 约定：合并重复模式（删 `decide`，抽 1 个即随机拿主意）；连带清掉图标、模式列表、快捷键（`1`–`6`）、摘要分支、按钮与提示三元、动画时长分支；历史旧标签在 `HIST_TAG` 里做两级归一（`决定`/`选择困难`/`抽取` → `抽奖`）并保留旧图标兜底，验证旧 `rp_hist_v2` 注入后仍全部归入「抽奖」。
+  - 约定：合并重复模式（删 `decide`，抽 1 个即随机拿主意）；连带清掉图标、模式列表、快捷键（`1`–`6`）、摘要分支、按钮与提示三元、动画时长分支；**历史旧标签不做合并**——`histTag` 只兜底空值，旧记录里的「选择困难 / 决定 / 抽取」原样展示，未知标签用「抽奖」图标兜底渲染（当初写的 `HIST_TAG` 两级归一已删除，验证旧 `rp_hist_v2` 注入后各标签条数不变）。
+- **通知（toast）在任何弹层打开时都会被压住。**
+  - 现象（v4.6 改版）：通知固定在底部底栏上方，打开设置抽屉 / 奖项弹层时正好盖住抽屉底部的主按钮与最后几项，既看不到又点不到。
+  - 约定：`body:has(.rp-scrim.open)` 时通知堆叠改到顶部（`top: …; bottom: auto`），并限制同屏最多 3 条、留下关闭按钮；测试里等通知退场时只数 `.sc-toast:not(.is-leaving)`，否则会把正在淡出的节点也算进去。
 - **大屏模式对容器 `scale()` 时，宽度要按缩放比折算；别在 fit-content 的 flex 里测量宽度。**
   - 现象：多张牌让 `#cardScene` 变成 `width: 100%` 后，大屏模式再叠 `scale(1.3)`，视觉宽度变成内容区的 1.3 倍，`scrollWidth` 溢出、两侧被裁；且 `.rp-display-wrap` 在 `.rp-stage { align-items: center }` 下是 fit-content，`scene.clientWidth` 会随 `#display` 文案长短变化，3 张牌一度算成 86px、结果出来后又变样。
   - 约定：大屏下把 `.rp-display-wrap` 显式 `width: 100%`，场景宽度写 `76.923%`（= 100% / 1.3）再放大，正好铺满内容区；`layoutCardHand()` 只读折算后的场景宽。验收时在大屏模式断言 `scrollWidth <= clientWidth`、所有牌在视口内、操作按钮 bottom 不超出视口。
@@ -120,6 +123,18 @@
   - 约定：霓虹光谱聚光 / 渐变中奖字只在「结果落定」那一刻与大屏暗场出现，0.76s 单程不循环；浅底用较深的 `--ex-grad-spectrum-ink` 保对比度，深底 / 大屏用 `--ex-grad-neon-text`；排序 / 分组列表文字保持纯色；同屏最多 2 个主动效组件。
 - **渐变字不要用在长文本上。**
   - 约定：只用于结果那一处短强调，且提供 `@supports` 回退。
+- **规范升级是「整体换版本」，不是挑几条新样式缝进来。**
+  - 现象（v2.6.x → v4.6）：页面里的规范第二块 `<style>` 还是 v4.3 的快照，同时自拼了 `.rp-stepper` / `.rp-toast` / 深色 chip / 大字 chip；只补几条新规则会让同一组件两套实现并存，规范改了状态样式（禁用描边、轻弹、`is-entering`）页面也吃不到。
+  - 约定：核心样式整块从规范仓库覆盖替换（仅保留项目侧的必要追加，如 `.sc-switch:disabled`），再检查 `tokens.css` 差集；规范已有 `.sc-stepper` / `.sc-toast-stack` / `.sc-theme-toggle` / `.sc-switch` 的，删掉自拼的对应实现，按规范 DOM 骨架（`role` / `aria-valuenow` / `data-bump` / 子节点结构）重写，JS 里计时一律读 `--ui-dur-*` 令牌。
+- **`sc-theme-toggle` 的轨道会盖住内部 `input`。**
+  - 现象（v4.6）：`input` 绝对定位铺满 label，视觉轨道 `__track` 在 DOM 里排在 `input` 之后，Playwright 直接 `click('#setTheme')` 被 `__knob` 拦截；真人点 label 仍能切换，但自动化和辅助技术直点输入控件会失败。
+  - 约定：项目样式里给 `.sc-theme-toggle__track` 加 `pointer-events: none`（轨道不承载交互，点击仍由外层 label 触发）；顶栏用 `data-size="sm"`，外层 `min-width / min-height: var(--ui-tap-min)` 保证 44 热区；设置页用标准尺寸。
+- **说明文字别用 `--ui-fs-micro`（11px）+ `--ui-ink-3`。**
+  - 现象（v4.6）：axe-core 报 `#rpOriginNote` 对比度 serious；规范要求最小字号 12px、正文对比度 ≥4.5:1。
+  - 约定：说明 / 注释类文字统一 `--ui-fs-caption`、颜色用 `--ui-ink-2`；改完跑 axe（桌面 / 手机 × 各页与抽屉），serious / critical 必须为 0。
+- **量弹层位置要等入场动画结束。**
+  - 现象：`rpSheetUp` 用 `--ui-dur-enter` 从 `translateY(100%)` 滑入，点开 420ms 后测 `getBoundingClientRect().bottom` 比视口多出 2px，误报「抽屉超出视口」。
+  - 约定：测试里等 `--ui-dur-enter` 时长（约 800ms）后再量；抽屉本身有 `max-height: calc(100vh - 32px)` + `overflow-y: auto`，判断标准是「无横向溢出 + 动画结束后 top/bottom 在视口内」，不是内容全部展开。桌面双栏（`#view-history` / `#view-settings` 的 grid）必须给每个子项显式写 `grid-column` / `grid-row`，否则自动排布会把操作卡片排到列表下面。
 
 ---
 
