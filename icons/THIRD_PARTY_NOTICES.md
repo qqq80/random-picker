@@ -403,3 +403,43 @@ licenses.
 
 Creative Commons may be contacted at creativecommons.org.
 ```
+
+## CardMeister — `<playing-card>` SVG playing cards
+
+- Source: <https://github.com/cardmeister/cardmeister.github.io> (commit `0ce99ba7d497ffdcd25d6c0c4133f1193ab4fb6b`, file `elements.cardmeister.full.js`)
+- License: The Unlicense (public domain dedication) — <https://unlicense.org>
+- Author: Danny Engelman
+
+`random-picker.html` inlines `elements.cardmeister.full.js` in the third-party script section to render the 52-card deck used by the 抽纸牌 (card draw) mode. Two minimal modifications were made for the single-file, themed build:
+
+1. The hard-coded court-card frame colour `#44f` was replaced with the neutral `#9aa39e` (all occurrences) so the card frame matches the interface palette.
+2. `new URL(document.currentScript.src)` was changed to `new URL(document.currentScript.src || "https://cardmeister.inline/")` — the library reads an optional `?name=` parameter from its own script URL, and an inline script has an empty `src`, which made `new URL("")` throw and silently skip registering the custom element.
+
+No card artwork, API, or behaviour was otherwise altered. The court-card palette, rounded corners and border colour are supplied per element via the library's own attributes (`borderradius`, `bordercolor`, `cardcolor`, `courtcolors`). Card backs, the 3D flip, deck logic and history text are implemented locally in `random-picker.html`.
+
+```text
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to <https://unlicense.org>
+```

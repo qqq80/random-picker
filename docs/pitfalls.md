@@ -12,6 +12,8 @@
   - 现象：v2.5.0 的黑底点阵 R + 字腔金球，上线后被读成「一只眼睛」；v2.5.1 换回极简白 R 之后仍然反复返工；最后 v2.6.1 选了 Twemoji 的 🪙 金币 + 纯黑圆角底才定稿。
   - 根因：点阵、渐变、球、星芒这类「细节语言」在 48px 桌面图标上根本看不出设计意图，反而互相打架；自己手绘的造型（骰子、圆盘、美元符号）辨识度和完成度都不如成熟图标库。
   - 约定：图标优先从成熟开源图标库选（Twemoji，CC-BY 4.0，署名写进 `icons/THIRD_PARTY_NOTICES.md`）；构图上「一块底色 + 一个主体」，不用渐变 / 阴影 / 描边 / 点阵；一次给用户出多个方案对比，不要自顾自定稿。
+- **新功能先找成熟轮子，再决定自研。**
+  - 约定：抽纸牌的 52 张牌面没有手绘，选的是 CardMeister（Unlicense 公有领域，单文件自定义元素、52 张 SVG + 12 张各花色花牌，118★）；自研只保留与项目强相关的一层（主题令牌牌背、CSS 3D 翻牌、牌堆不放回与撤销）。选轮子时同时看许可、体积（raw / gzip：本库 149 KB / 59 KB gzip）、有无依赖、能否内联，以及视觉能否通过属性调整融进现有设计。
 - **图标必须在真实小尺寸下验收。**
   - 现象：预览图里 512px 很好看，缩到 32 / 16px 就糊成一团或看不出主体。
   - 约定：每次改图标都生成 512 / 128 / 64 / 32 / 16px 与浅底 / 深底 / Android 圆形遮罩 / 单色主题图标拼板，目检通过再发版。
@@ -115,6 +117,10 @@
 - **每次发版必须升 `sw.js` 的缓存版本。**
   - 根因：Service Worker 按 `VER` 分桶，不升版本老 PWA 用户会一直吃旧壳。
   - 约定：缓存版本随版本号一起改（`rp-v2.6.1` → `rp-v2.6.2`）；页面导航网络优先、静态资源缓存优先。
+- **内联第三方自定义元素库时，留意它对 `document.currentScript.src` 的假设。**
+  - 现象：CardMeister 内联进单文件后 `<playing-card>` 一直不升级、抽出的牌面空白，但控制台没有任何报错（`customElements.get('playing-card')` 为 `undefined`）。
+  - 根因：库在注册前执行 `new URL(document.currentScript.src).searchParams.get("name")` 读取可选元素名；外链脚本有 `.src`，内联后 `src` 是空字符串，`new URL("")` 抛错，连同后面的 `customElements.define` 一起被外层 `try/catch` 静默吞掉。
+  - 约定：内联第三方脚本前先搜 `document.currentScript` / `import.meta.url` / `location` 等外链假设；本次补了默认 URL `document.currentScript.src || "https://cardmeister.inline/"` 并在脚本头部注释写明。验收时不能只看「页面没报错」，要断言 `customElements.get(name)` 非空且真实渲染出牌面。
 - **新页面不能只更新 HTML 忘了 `manifest` / 图标。**
   - 约定：`sw.js` 的 `SHELL` 列表覆盖 `./`、`random-picker.html`、`manifest.webmanifest`、两张 SVG 图标；换图标时同步 favicon、manifest、Android 三处。
 

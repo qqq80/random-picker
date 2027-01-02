@@ -1,10 +1,10 @@
 # 随机抽取 · Random Picker
 
-一个**单文件、零外链、离线可用**的随机抽取器：抽奖、选择困难、抛硬币、摇骰子、随机排序、随机分组，一个 HTML 全搞定。
+一个**单文件、零外链、离线可用**的随机抽取器：抽奖、选择困难、抛硬币、摇骰子、随机排序、随机分组、抽纸牌，一个 HTML 全搞定。
 界面按 [soft-card-design-system](https://github.com/qqq80/soft-card-design-system)（v4.3）实现：浅灰底 + 大圆角白卡片 + 单一强调色（默认翡翠绿，设置页内置 8 套主题色预设）+ 悬浮毛玻璃胶囊；自带深色模式、大字模式与投影用大屏模式。表现层 Expressive Tier 在「结果落定」那一刻亮起霓虹光谱聚光与渐变中奖字，大屏模式则整体切到暗场投影。
 
 **在线体验**：https://qqq80.github.io/random-picker/
-**直接下载**：`random-picker.html`（约 368 KB，双击打开即可，可微信/网盘直接分享）
+**直接下载**：`random-picker.html`（约 540 KB，双击打开即可，可微信/网盘直接分享）
 **装成 App**：在线地址支持「安装到桌面」，独立窗口 + 离线可用，见[下文](#安装成-apppwa)
 
 | 抽奖结果（桌面双栏） | 奖项层级 | 摇骰子开盖 |
@@ -17,7 +17,7 @@
 
 ## 功能
 
-**六种模式（抽取页顶部的模式按钮 + 左右滑动切换，每种模式配一个线性图标）**
+**七种模式（抽取页顶部的模式按钮 + 左右滑动切换，每种模式配一个线性图标）**
 
 - **抽奖**：一次抽 1–99 个（`− / 数字 / +` 步进器 + `1 / 2 / 3 / 5 / 10` 快捷预设），支持「抽过的不再抽」不放回池、随时「重置不放回池」；可开启/关闭音效与彩带。
 - **选择困难**：从名单里随机挑一个替你拿主意，自动减速停稳。
@@ -25,6 +25,7 @@
 - **摇骰子**：可选 1–6 颗骰子；骰盅盖着摇，摇完主按钮变成「打开盖子」，点开才揭晓点数，显示每颗点数与合计，并写入记录。摇晃与开盖期间骰子数量控件自动锁定，避免数量与点数不一致。
 - **随机排序**：把当前名单顺序用 crypto 随机源打乱，结果直接落在抽取舞台（可滚动、一键复制、再打乱一次），同时写入记录。
 - **随机分组**：舞台上直接出现「分成 N 组」步进器（2–50 组），一键把名单均匀分成若干组，结果按组排在舞台输出区，可改组数再分一次或复制。
+- **抽纸牌**：标准 52 张扑克牌堆（不含大小王），crypto 洗牌、抽过不放回——徽标实时显示牌堆剩余，52 张抽完自动重洗；CSS 3D 翻牌揭晓，结果进入记录，可复制、可撤销（把牌放回牌堆），牌面采用 CardMeister 公有领域 SVG（见「技术栈与开源致谢」）。
 
 **抽取页只留舞台、摘要与凭证**
 
@@ -82,8 +83,8 @@
 
 **撤销与快捷键**
 
-- 「撤销上一次」：抽错可回滚——抽奖把中奖项放回不放回池（并退回奖项名额），抛硬币回滚正反面累计，摇骰子重置骰盅，同时移除刚写入的那条记录
-- 快捷键：`Space` / `Enter` 触发当前模式的主按钮，`1`–`6` 切换六种模式（抽奖 / 选择困难 / 抛硬币 / 摇骰子 / 随机排序 / 随机分组），`Esc` 关闭弹层 / 关闭设置抽屉 / 退出多选与大屏（输入框内不拦截）
+- 「撤销上一次」：抽错可回滚——抽奖把中奖项放回不放回池（并退回奖项名额），抛硬币回滚正反面累计，摇骰子重置骰盅，抽纸牌把刚抽的牌放回牌堆，同时移除刚写入的那条记录
+- 快捷键：`Space` / `Enter` 触发当前模式的主按钮，`1`–`7` 切换七种模式（抽奖 / 选择困难 / 抛硬币 / 摇骰子 / 随机排序 / 随机分组 / 抽纸牌），`Esc` 关闭弹层 / 关闭设置抽屉 / 退出多选与大屏（输入框内不拦截）
 - 模式也能在抽取页**左右滑动**切换（左滑下一个、右滑上一个），纵向滚动与按钮、结果列表内不误触
 
 **记录与设置（「记录」页 / 顶栏）**
@@ -149,6 +150,16 @@
 - 大名单输入做 160ms 防抖，且仅在内容变化时写 `localStorage`
 - 390px / 320px 移动端无横向溢出，深浅色 × 标准 / 大字六种组合均通过
 - 桌面宽屏（≥900px）自动切换双栏布局：抽取页舞台 + 设置并排、名单页候选 + 结果并排、记录页限宽居中；奖项弹层在桌面居中、手机为浮起底卡
+
+## 未发布（新增抽纸牌模式）
+
+抽取页模式列表新增第 7 种模式「抽纸牌」（快捷键 `7`）：标准 52 张扑克牌堆、抽过不放回、3D 翻牌揭晓；仍是单文件零外链。
+
+- **牌面复用了开源轮子**：牌面选用 [CardMeister](https://github.com/cardmeister/cardmeister.github.io)（Unlicense 公有领域，单文件自定义元素 `<playing-card>`，52 张 SVG 牌面，含 12 张各花色不同的花牌）；项目自己只做与主题强相关的部分——CSS 3D 翻牌、跟随 8 套主题色令牌的牌背、牌堆不放回与撤销、文案与无障碍。
+- **牌堆与随机**：52 张牌用现有 `random-js`（`crypto.getRandomValues`）洗牌，抽一张 `pop` 一张；舞台徽标显示「牌堆剩 N 张」，抽满 52 张后提示「牌堆已抽完」，再次点击自动重洗并给出 toast；切换模式后再切回，牌堆剩余张数保留（刷新页面重新洗牌）。
+- **交互**：主按钮「抽一张 / 再抽一张」；翻牌结束结果进入舞台展示（渐变中奖字 + 聚光 + 彩带）并写入「记录」（按「抽纸牌」分类、带线性卡牌图标），支持「复制结果」与「撤销上一次」（把牌随机插回牌堆、清空牌面回到背面朝上）；支持大屏模式、深色模式与 `prefers-reduced-motion`（直接翻到正面）。
+- **设置与无障碍**：抽纸牌模式下隐藏「每次数量」与「抽过不再抽」两行（固定 52 张不放回），抽取设置摘要显示「52 张牌堆 · 抽过不放回」；`<playing-card>` 由元素内部生成 `img alt`，舞台容器保持 `aria-hidden`，结果通过 `#display` 的 `aria-live` 以中文播报（如「红桃 Q」）；键盘 `7` 可切到该模式。
+- **实现**：CardMeister `elements.cardmeister.full.js`（148,770 B）内联在页面第三方脚本区，头部注释标明来源、提交与改动；内联时做了 2 处最小修改——花牌描边色 `#44f` 全部替换为中性色 `#9aa39e`，以及给 `document.currentScript.src` 补默认值（内联脚本 `src` 为空会让 `new URL('')` 抛错，导致自定义元素不注册）；牌面属性统一指定圆角、描边与配色（金 / 绛红 / 墨绿）。许可与改动记录见 `icons/THIRD_PARTY_NOTICES.md`。发版时再升版本号与 `sw.js` 缓存版本。
 
 ## v2.6.2 新增（设置页支持主题色预设）
 
@@ -290,7 +301,7 @@ v2.5.0 的点阵 R 上线后观感偏花、字腔里的金球被读成一只眼�
 
 装好后从桌面图标启动即为独立窗口；「偏好设置 → 安装到桌面」里也有入口，浏览器不支持时给提示，不出现僵尸按钮。Service Worker 只缓存外壳，数据仍只存本机 `localStorage`，不上传任何服务器。
 
-本地开发：直接编辑 `random-picker.html`，CSS 令牌、设计规范样式与七个开源库均已内联在文件中。开发踩坑记录与发版检查清单见 [docs/pitfalls.md](docs/pitfalls.md)。
+本地开发：直接编辑 `random-picker.html`，CSS 令牌、设计规范样式与八个开源库均已内联在文件中。开发踩坑记录与发版检查清单见 [docs/pitfalls.md](docs/pitfalls.md)。
 
 ## 技术栈与开源致谢
 
@@ -305,6 +316,7 @@ v2.5.0 的点阵 R 上线后观感偏花、字腔里的金球被读成一只眼�
 | [Papa Parse](https://github.com/mholt/PapaParse) | 5.7.2 | MIT | Excel 整列粘贴与 UTF-8 BOM CSV 模板解析、CSV 生成 |
 | [jsSHA](https://github.com/Caligatio/jsSHA) | 3.3.3 | BSD-3-Clause | 纯 JS SHA-256，用于公信力凭证与名单指纹（不依赖 `crypto.subtle`） |
 | [Clusterize.js](https://github.com/NeXTs/Clusterize.js) | 1.0.0 | MIT | 大名单虚拟滚动，可视 DOM ≤60 节点 |
+| [CardMeister](https://github.com/cardmeister/cardmeister.github.io) | commit `0ce99ba` | Unlicense（公有领域） | 抽纸牌模式的 52 张扑克牌 SVG 牌面（单文件自定义元素 `<playing-card>`，内联进页面；内联时改了 2 处：花牌描边色 `#44f` → `#9aa39e`、补齐空 `currentScript.src` 的默认 URL，详见 `icons/THIRD_PARTY_NOTICES.md`） |
 
 > 设计参考（未使用其代码）：加权抽取的「名字 + 权重」写法参考 [clevr.tools](https://www.clevr.tools/wheel) 与 [spin-wheel](https://github.com/CrazyTim/spin-wheel)；大屏演示与「先定结果、动画落到结果」的做法参考 [wheelofnames](https://wheelofnames.com/faq)；奖项分层与「同组不重复」的思路参考 [random.org](https://www.random.org/) 的分层抽样与常见年会抽奖工具。
 
@@ -329,4 +341,4 @@ Chrome / Edge / Safari / Firefox 近两年版本，以及主流 Android / iOS �
 
 ## License
 
-本仓库代码采用 [MIT License](LICENSE)。内联第三方库许可：random-js、soft-card-design-system、Papa Parse、Clusterize.js 为 MIT，jsSHA 为 BSD-3-Clause，canvas-confetti 为 ISC，GSAP 为 [GreenSock Standard License](https://gsap.com/standard-license/)（免费使用，条款见官网）。各库版权均归原作者所有，相应版权与许可声明已随文件保留。
+本仓库代码采用 [MIT License](LICENSE)。内联第三方库许可：random-js、soft-card-design-system、Papa Parse、Clusterize.js 为 MIT，jsSHA 为 BSD-3-Clause，canvas-confetti 为 ISC，CardMeister 为 Unlicense（公有领域），GSAP 为 [GreenSock Standard License](https://gsap.com/standard-license/)（免费使用，条款见官网）。各库版权均归原作者所有，相应版权与许可声明已随文件保留；图标与牌面素材的署名见 `icons/THIRD_PARTY_NOTICES.md`。
