@@ -452,6 +452,7 @@ html[data-bigfont]{
 .sc-switch::before { content: ""; position: absolute; inset: -12px -3px; }
 .sc-switch[aria-checked="true"] { background: var(--ui-primary); }
 .sc-switch[aria-checked="true"]::after { transform: translateX(18px); }
+.sc-switch:disabled { opacity: .45; cursor: not-allowed; }
 
 .sc-input {
   width: 100%;
@@ -2588,14 +2589,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
           <button class="sc-chip" type="button" data-qty="5">5 张</button>
         </div>
         <div class="rp-setting">
-          <span>抽牌方式</span>
-          <span class="rp-card-decknote" id="cardReplaceNote"></span>
-        </div>
-        <div class="sc-chips rp-qty-presets rp-card-decks" id="cardReplacePresets" role="group" aria-label="抽牌方式">
-          <button class="sc-chip" type="button" data-replace="0" title="抽过的牌移出牌堆，不会重复抽到；牌堆不足时自动重洗">不放回</button>
-          <button class="sc-chip" type="button" data-replace="1" title="每张都从完整牌堆独立抽，同一张牌可能再次抽到">放回</button>
-        </div>
-        <div class="rp-setting">
           <span>牌堆构成</span>
           <span class="rp-card-decknote">均不含大小王</span>
         </div>
@@ -2605,6 +2598,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
           <button class="sc-chip" type="button" data-deck="number" title="2–10 四个花色，去掉 A 与 J / Q / K，共 36 张">数字牌 36 张</button>
         </div>
         <p class="rp-card-deckdesc" id="cardDeckDesc"></p>
+        <div class="rp-setting">
+          <span>抽过的不再抽</span>
+          <button class="sc-switch" id="swCardNoReplace" type="button" role="switch" aria-checked="true" aria-label="抽过的不再抽"></button>
+        </div>
+        <p class="rp-card-deckdesc" id="cardReplaceNote"></p>
       </div>
       <div class="rp-setting" id="noRepeatRow">
         <span>抽过的不再抽</span>
@@ -3585,7 +3583,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     let txt;
     if(m==='coin') txt = '抛硬币 · 正反面累计';
     else if(m==='dice') txt = '骰子 ' + (parseInt($('diceCount').value,10)||3) + ' 颗 · 点数合计';
-    else if(m==='card') txt = '牌堆 ' + cardDeckDef().total + ' 张 · 每次 ' + cardQtyVal() + ' 张 · ' + (cardReplace() ? '放回可重复' : '抽过不放回');
+    else if(m==='card') txt = '牌堆 ' + cardDeckDef().total + ' 张 · 每次 ' + cardQtyVal() + ' 张 · ' + (cardReplace() ? '可重复抽中' : '抽过不再抽');
     else if(m==='shuffle') txt = '打乱当前名单顺序';
     else if(m==='group') txt = '分成 ' + (parseInt($('groups').value,10)||3) + ' 组';
     else{
@@ -4246,13 +4244,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.disabled = lock;
     });
-    $('cardReplacePresets').querySelectorAll('[data-replace]').forEach(b=>{
-      const on = (b.dataset.replace === '1') === cardReplace();
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.disabled = lock;
-    });
-    $('cardReplaceNote').textContent = cardReplace() ? '每张都从整副牌独立抽' : '抽过移出牌堆';
+    const sw = $('swCardNoReplace');
+    sw.setAttribute('aria-checked', cardReplace() ? 'false' : 'true');
+    sw.disabled = lock;
+    $('cardReplaceNote').textContent = cardReplace()
+      ? '已关闭：放回，每张独立抽，可重复出现'
+      : '开启中：不放回，抽过的移出牌堆';
     const def = cardDeckDef();
     $('cardDeckDesc').textContent = def.total + ' 张 · ' + def.note + ' · 四花色 · 不含大小王';
   }
@@ -4362,7 +4359,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     saveCardSettings();
     resetCardIdle();
     syncUndo();
-    toast(rep ? '已切换为放回：每张都从整副牌里抽' : '已切换为不放回：牌堆已重洗');
+    toast(rep ? '已关闭「抽过的不再抽」：放回抽取，每张独立从整副牌抽' : '已开启「抽过的不再抽」：不放回，牌堆已重洗');
   }
   function finishCardDraw(cids){
     state.rolling = false;
@@ -5382,10 +5379,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const b = e.target.closest('[data-deck]'); if(!b || b.disabled) return;
     onCardDeckChange(b.dataset.deck);
   });
-  $('cardReplacePresets').addEventListener('click', e=>{
-    const b = e.target.closest('[data-replace]'); if(!b || b.disabled) return;
-    onCardReplaceChange(b.dataset.replace === '1');
-  });
   $('btnReset').addEventListener('click',()=>{
     state.pool = state.items.filter((x,i)=>!state.absentKeys.has(state.keys[i]));
     state.drawn.clear(); state.drawnKeys.clear();
@@ -5595,6 +5588,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   });
 
   bindSwitch('swNoRepeat',()=>{ updateHint(); saveOpts(); });
+  bindSwitch('swCardNoReplace', on => onCardReplaceChange(!on));
   bindSwitch('swSound',saveOpts);
   bindSwitch('swConfetti',saveOpts);
   bindSwitch('swVoice',on=>{ saveOpts(); if(on) speak('语音播报已开启'); else if('speechSynthesis' in window) window.speechSynthesis.cancel(); });
