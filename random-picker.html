@@ -2588,6 +2588,14 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
           <button class="sc-chip" type="button" data-qty="5">5 张</button>
         </div>
         <div class="rp-setting">
+          <span>抽牌方式</span>
+          <span class="rp-card-decknote" id="cardReplaceNote"></span>
+        </div>
+        <div class="sc-chips rp-qty-presets rp-card-decks" id="cardReplacePresets" role="group" aria-label="抽牌方式">
+          <button class="sc-chip" type="button" data-replace="0" title="抽过的牌移出牌堆，不会重复抽到；牌堆不足时自动重洗">不放回</button>
+          <button class="sc-chip" type="button" data-replace="1" title="每张都从完整牌堆独立抽，同一张牌可能再次抽到">放回</button>
+        </div>
+        <div class="rp-setting">
           <span>牌堆构成</span>
           <span class="rp-card-decknote">均不含大小王</span>
         </div>
@@ -3128,7 +3136,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     rolling:false, rollTween:null, coinX:0,
     coin:{ n:0, heads:0, tails:0 },
     dice:{ count:3, phase:'idle', values:[], sum:0 },
-    card:{ deck:[], deckKey:'full', qty:1 },
+    card:{ deck:[], deckKey:'full', qty:1, replace:false },
     lastResult:null, lastText:'', history:[], histFilter:'all', histFold:{},
     prizes:[], prizeLeft:[], prizeIdx:0, prizeSel:'auto', filter:'',
     selKey:null, armKey:null, armTimer:null,
@@ -3577,7 +3585,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     let txt;
     if(m==='coin') txt = '抛硬币 · 正反面累计';
     else if(m==='dice') txt = '骰子 ' + (parseInt($('diceCount').value,10)||3) + ' 颗 · 点数合计';
-    else if(m==='card') txt = '牌堆 ' + cardDeckDef().total + ' 张 · 每次 ' + cardQtyVal() + ' 张 · 抽过不放回';
+    else if(m==='card') txt = '牌堆 ' + cardDeckDef().total + ' 张 · 每次 ' + cardQtyVal() + ' 张 · ' + (cardReplace() ? '放回可重复' : '抽过不放回');
     else if(m==='shuffle') txt = '打乱当前名单顺序';
     else if(m==='group') txt = '分成 ' + (parseInt($('groups').value,10)||3) + ' 组';
     else{
@@ -3612,7 +3620,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     }
     if(state.mode==='card'){
       const n = state.card.deck.length;
-      $('stageBadge').textContent = state.rolling ? '抽牌中…' : (n ? '牌堆剩 ' + n + ' 张' : '牌堆已抽完');
+      $('stageBadge').textContent = state.rolling ? '抽牌中…'
+        : (cardReplace() ? '牌堆 ' + n + ' 张 · 放回' : (n ? '牌堆剩 ' + n + ' 张' : '牌堆已抽完'));
       $('btnReset').classList.add('hidden');
       return;
     }
@@ -4218,6 +4227,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     return (s ? s[1] : '') + ' ' + (CARD_LABEL[r] || r);
   };
   const cardQtyVal = () => Math.max(1, Math.min(5, parseInt($('cardQty').value, 10) || 1));
+  const cardReplace = () => state.card.replace === true;
   const cardDeckDef = () => CARD_DECKS[state.card.deckKey] || CARD_DECKS.full;
   function deckCids(key){
     const def = CARD_DECKS[key] || CARD_DECKS.full;
@@ -4226,7 +4236,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     return out;
   }
   function saveCardSettings(){
-    try{ RP.Store.set(STORAGE.card, JSON.stringify({ deck:state.card.deckKey, qty:cardQtyVal() })); }catch(e){}
+    try{ RP.Store.set(STORAGE.card, JSON.stringify({ deck:state.card.deckKey, qty:cardQtyVal(), replace:cardReplace() })); }catch(e){}
   }
   function syncCardDeckChips(){
     const lock = state.rolling && state.mode === 'card';
@@ -4236,20 +4246,30 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.disabled = lock;
     });
+    $('cardReplacePresets').querySelectorAll('[data-replace]').forEach(b=>{
+      const on = (b.dataset.replace === '1') === cardReplace();
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.disabled = lock;
+    });
+    $('cardReplaceNote').textContent = cardReplace() ? '每张都从整副牌独立抽' : '抽过移出牌堆';
     const def = cardDeckDef();
     $('cardDeckDesc').textContent = def.total + ' 张 · ' + def.note + ' · 四花色 · 不含大小王';
   }
   // 花牌描边色 #44f 已在内联时统一为中性色 #9aa39e；courtcolors 取与界面协调的金 / 绛红 / 墨绿
   const CARD_ATTRS = 'borderradius="14" bordercolor="#c9cdc8" cardcolor="#fffdf9" courtcolors="#b98a3d,#b3402f,#2f6f5e,#1c2420,#1c2420,4"';
   function cardTip(){
-    const left = state.card.deck.length;
     const q = cardQtyVal();
+    if(cardReplace()){
+      return (q === 1 ? '从完整牌堆里随机抽一张' : '从完整牌堆里随机抽 ' + q + ' 张') + ' · 放回，可重复 · 牌堆 ' + cardDeckDef().total + ' 张';
+    }
+    const left = state.card.deck.length;
     if(!left) return '牌堆已抽完，再抽会自动重洗';
     if(left < q) return '牌堆还剩 ' + left + ' 张，不足 ' + q + ' 张，再抽会自动重洗';
     return (q === 1 ? '从牌堆里抽一张，不放回' : '从牌堆里抽 ' + q + ' 张，不放回') + ' · 还剩 ' + left + ' 张';
   }
   function syncCardDeck(){
-    $('cardScene').classList.toggle('is-empty', !state.card.deck.length);
+    $('cardScene').classList.toggle('is-empty', !cardReplace() && !state.card.deck.length);
   }
   // 按张数、可用宽度计算牌面尺寸：单行放不下就 2×2 / 3+2 折行；大屏模式场景宽度已按 1.3 倍缩放折算
   function layoutCardHand(){
@@ -4297,7 +4317,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   }
   function resetCardIdle(){
     state.rolling = false;
-    if(!state.card.deck.length) state.card.deck = shuffle(deckCids(state.card.deckKey));
+    if(!state.card.deck.length || (cardReplace() && state.card.deck.length !== cardDeckDef().total)){
+      state.card.deck = shuffle(deckCids(state.card.deckKey));
+    }
     const q = cardQtyVal();
     gsap.killTweensOf(Array.from($('cardHand').querySelectorAll('.rp-card, .rp-card-inner')));
     renderCardHand(null);
@@ -4331,13 +4353,24 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     syncUndo();
     toast('牌堆已换成' + CARD_DECKS[key].label);
   }
+  function onCardReplaceChange(rep){
+    if(state.mode !== 'card' || state.rolling) return;
+    if(cardReplace() === rep) return;
+    state.card.replace = rep;
+    state.card.deck = shuffle(deckCids(state.card.deckKey));
+    state.lastAction = null;
+    saveCardSettings();
+    resetCardIdle();
+    syncUndo();
+    toast(rep ? '已切换为放回：每张都从整副牌里抽' : '已切换为不放回：牌堆已重洗');
+  }
   function finishCardDraw(cids){
     state.rolling = false;
     const names = cids.map(cardName);
     const multi = names.length > 1;
-    const left = state.card.deck.length;
-    const q = cardQtyVal();
+    const rep = cardReplace();
     const total = cardDeckDef().total;
+    const left = rep ? total : state.card.deck.length;
     state.lastResult = names;
     state.lastText = names.join('、');
     $('btnGo').disabled = false;
@@ -4351,11 +4384,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     playWin();
     addHistory(names, '抽纸牌');
     speak(names.join('、'));
-    state.lastAction = { kind:'card', cids:cids.slice() };
+    state.lastAction = { kind:'card', cids:cids.slice(), replace:rep };
     updateHint();
     let tip;
-    if(left === 0) tip = '牌堆已抽完，再抽会自动重洗';
-    else if(left < q) tip = '抽了 ' + names.length + ' 张 · 牌堆还剩 ' + left + ' 张，再抽会自动重洗';
+    if(rep) tip = '抽了 ' + names.length + ' 张 · 放回模式，牌堆仍为 ' + total + ' 张';
+    else if(left === 0) tip = '牌堆已抽完，再抽会自动重洗';
+    else if(left < cardQtyVal()) tip = '抽了 ' + names.length + ' 张 · 牌堆还剩 ' + left + ' 张，再抽会自动重洗';
     else if(multi) tip = '抽了 ' + names.length + ' 张 · 牌堆还剩 ' + left + ' 张';
     else tip = '第 ' + (total - left) + ' 张 · 牌堆还剩 ' + left + ' 张';
     $('stageTip').textContent = tip;
@@ -4365,13 +4399,20 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   async function startCardDraw(){
     if(state.rolling) return;
     const q = cardQtyVal();
-    const had = state.card.deck.length;
-    if(had < q){
-      state.card.deck = shuffle(deckCids(state.card.deckKey));
-      toast(had ? '牌堆只剩 ' + had + ' 张，不够抽，已重洗' : '牌堆已重洗');
-    }
+    const rep = cardReplace();
     const cids = [];
-    for(let i=0;i<q;i++) cids.push(state.card.deck.pop());
+    if(rep){
+      // 放回：牌堆始终是整副牌，每张独立随机抽，抽到的牌仍留在牌堆里，同一手内也可能重复
+      state.card.deck = shuffle(deckCids(state.card.deckKey));
+      for(let i=0;i<q;i++) cids.push(rng.pick(state.card.deck));
+    }else{
+      const had = state.card.deck.length;
+      if(had < q){
+        state.card.deck = shuffle(deckCids(state.card.deckKey));
+        toast(had ? '牌堆只剩 ' + had + ' 张，不够抽，已重洗' : '牌堆已重洗');
+      }
+      for(let i=0;i<q;i++) cids.push(state.card.deck.pop());
+    }
     state.rolling = true;
     $('btnGo').disabled = true;
     $('btnGo').textContent = '抽牌中';
@@ -4714,10 +4755,12 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       setDisplay('');
       updateHint();
     }else if(a.kind==='card'){
-      const deck = state.card.deck;
-      (a.cids || (a.cid ? [a.cid] : [])).forEach(cid=>{
-        deck.splice(rng.integer(0, deck.length), 0, cid);
-      });
+      if(!a.replace){
+        const deck = state.card.deck;
+        (a.cids || (a.cid ? [a.cid] : [])).forEach(cid=>{
+          deck.splice(rng.integer(0, deck.length), 0, cid);
+        });
+      }
       state.lastResult = null;
       state.lastText = '';
       resetCardIdle();
@@ -5339,6 +5382,10 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const b = e.target.closest('[data-deck]'); if(!b || b.disabled) return;
     onCardDeckChange(b.dataset.deck);
   });
+  $('cardReplacePresets').addEventListener('click', e=>{
+    const b = e.target.closest('[data-replace]'); if(!b || b.disabled) return;
+    onCardReplaceChange(b.dataset.replace === '1');
+  });
   $('btnReset').addEventListener('click',()=>{
     state.pool = state.items.filter((x,i)=>!state.absentKeys.has(state.keys[i]));
     state.drawn.clear(); state.drawnKeys.clear();
@@ -5731,6 +5778,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(sc && typeof sc==='object'){
       if(CARD_DECKS[sc.deck]) state.card.deckKey = sc.deck;
       if(sc.qty){ setStepper('cardQty', Number(sc.qty)||1, false, true); state.card.qty = cardQtyVal(); }
+      if(typeof sc.replace === 'boolean') state.card.replace = sc.replace;
     }
     const o=JSON.parse(RP.Store.get(STORAGE.opts)||'{}');
     ['noRepeat','sound','confetti','voice','save'].forEach((k,i)=>{
