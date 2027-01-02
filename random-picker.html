@@ -2226,7 +2226,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 <main class="sc-wrap" id="wrap">
   <header class="sc-head">
     <h1>随机抽取</h1>
-    <p>抽奖、做决定、抛硬币、摇骰子、抽纸牌</p>
+    <p>抽奖、抛硬币、摇骰子、抽纸牌</p>
   </header>
 
   <!-- 抽取页 -->
@@ -3589,9 +3589,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     else{
       const qty = parseInt($('qty').value,10) || 1;
       const rep = $('swNoRepeat').getAttribute('aria-checked')==='true';
-      txt = '每次 ' + qty + ' 个 · ' + (m==='lottery' ? (rep ? '抽过不再抽' : '可重复抽中') : '从名单选 1 个');
-      if(m==='lottery' && state.prizes.length) txt += ' · 奖项 ' + state.prizes.length + ' 档';
-      if(m==='lottery' && state.entries.some(e=>e.tag) && (parseInt($('tagCap').value,10)||99) < 99) txt += ' · 每标签≤' + (parseInt($('tagCap').value,10)||99);
+      txt = '每次 ' + qty + ' 个 · ' + (rep ? '抽过不再抽' : '可重复抽中');
+      if(state.prizes.length) txt += ' · 奖项 ' + state.prizes.length + ' 档';
+      if(state.entries.some(e=>e.tag) && (parseInt($('tagCap').value,10)||99) < 99) txt += ' · 每标签≤' + (parseInt($('tagCap').value,10)||99);
     }
     el.textContent = txt;
   }
@@ -3688,7 +3688,6 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   const MODE_ICONS = {
     // 线性图标（24 视窗、1.9 笔触、圆头圆角），与规范 .sc-r-ico 的笔触一致
     lottery:'<path d="M12 3.2l2.3 5.5 5.9.5-4.5 3.9 1.3 5.8L12 15.8 7 18.9l1.3-5.8L3.8 9.2l5.9-.5z"/>',
-    decide:'<path d="M12 20.4v-5.2"/><path d="M12 15.2L6.6 9.8"/><path d="M12 15.2l5.4-5.4"/><path d="M10 9.8H6.6v3.4"/><path d="M14 9.8h3.4v3.4"/>',
     coin:'<circle cx="12" cy="12" r="8.5"/><path d="M9.4 9.4l2.6 3 2.6-3"/><path d="M12 12.4v3.8"/><path d="M9.8 13.3h4.4"/>',
     dice:'<rect x="3.8" y="3.8" width="16.4" height="16.4" rx="4"/><circle cx="8.6" cy="8.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.4" cy="15.4" r="1.05" fill="currentColor" stroke="none"/>',
     shuffle:'<path d="M3.6 7h3.2c3.9 0 6.6 10 10.5 10h2.9"/><path d="M3.6 17h3.2c1.4 0 2.6-1.3 3.6-3"/><path d="M13.6 9.5c1-1.5 2.2-2.5 3.7-2.5h2.9"/><path d="M18.1 4.3L20.8 7l-2.7 2.7"/><path d="M18.1 14.3l2.7 2.7-2.7 2.7"/>',
@@ -3697,12 +3696,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   };
   const MODES = [
     ['lottery','抽奖','随机抽 1–99 个'],
-    ['decide','选择困难','随机挑一个拿主意'],
     ['coin','抛硬币','正反面翻转累计'],
     ['dice','摇骰子','1–6 颗骰子开盖'],
     ['shuffle','随机排序','打乱名单顺序'],
     ['group','随机分组','均匀分成多组'],
-    ['card','抽纸牌','纸牌抽 1–5 张不放回']
+    ['card','抽纸牌','纸牌抽 1–5 张，可放回']
   ];
   const modeInfo = m => MODES.find(x=>x[0]===m) || MODES[0];
   const modeIcoHtml = m => '<svg class="rp-ico" viewBox="0 0 24 24" aria-hidden="true">' + (MODE_ICONS[m] || MODE_ICONS.lottery) + '</svg>';
@@ -3825,9 +3823,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       setDisplay('准备开始');
     }else{
       $('btnGo').disabled = false;
-      $('btnGo').textContent = m==='decide' ? '帮我决定' : '开始抽取';
+      $('btnGo').textContent = '开始抽取';
       $('btnAgain').textContent = '再抽一次';
-      $('stageTip').textContent = m==='decide' ? '从名单里选一个，交给随机决定' : '点击下方按钮开始抽取';
+      $('stageTip').textContent = '点击下方按钮开始抽取';
       setDisplay('准备开始');
     }
     updateHint();
@@ -4503,7 +4501,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     state._pending = null;
     state._pendingKeys = null;
     $('btnGo').disabled = false;
-    $('btnGo').textContent = state.mode==='decide' ? '帮我决定' : '开始抽取';
+    $('btnGo').textContent = '开始抽取';
 
     state.lastResult = picked;
     state.lastText = picked.join('、');
@@ -4529,7 +4527,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       setDisplay(picked[0],'won');
       $('stageBadge').className = 'sc-badge gold';
       $('stageBadge').textContent = prizeName || '本轮中奖';
-      $('stageTip').textContent = state.mode==='decide' ? '就决定是它了' : (prizeName ? prizeName + ' · 恭喜' : '本轮中奖');
+      $('stageTip').textContent = prizeName ? prizeName + ' · 恭喜' : '本轮中奖';
       $('winners').classList.add('hidden');
       $('winners').classList.remove('is-grid');
     }else{
@@ -4552,7 +4550,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('btnCopy').classList.remove('hidden');
     burst(); playWin();
     speak(prizeName ? prizeName + '，' + picked.join('、') : picked.join('、'));
-    addHistory(picked, prizeName ? '抽奖·' + prizeName : (state.mode==='decide' ? '选择困难' : '抽奖'));
+    addHistory(picked, prizeName ? '抽奖·' + prizeName : '抽奖');
     let auditId = null;
     if(state._preDraw){
       const c = RP.Audit.makeCredential(state._preDraw, state._resultKeys || picked);
@@ -4634,7 +4632,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       appVersion:'2.0.0'
     };
     const entropyOK = typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function';
-    state._preDraw = (state.mode === 'lottery' || state.mode === 'decide') && entropyOK
+    state._preDraw = state.mode === 'lottery' && entropyOK
       ? RP.Audit.makePreDraw({ activeKeys, ruleSnapshot, entropySource:'WebCrypto', ts:Date.now() })
       : null;
     state._resultKeys = frozen ? frozen.map(f=>f.key) : pickedKeys.slice();
@@ -4680,7 +4678,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     }
     const roll = { p:0, step:-1 };
     state.rollTween = gsap.to(roll,{
-      p:1, duration:state.mode==='decide' ? 1.9 : 2.4, ease:'none',
+      p:1, duration:2.4, ease:'none',
       onUpdate(){
         const step = Math.floor(Math.pow(roll.p, .42) * 46);
         if(step!==roll.step){
@@ -4730,13 +4728,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         state._credential = null;
       }
       $('stageBadge').className = 'sc-badge';
-      $('stageTip').textContent = state.mode==='decide' ? '从名单里选一个，交给随机决定' : '点击下方按钮开始抽取';
+      $('stageTip').textContent = '点击下方按钮开始抽取';
       $('winners').classList.add('hidden');
       $('winners').innerHTML = '';
       $('btnAgain').classList.add('hidden');
       $('btnCopy').classList.add('hidden');
       $('btnGo').disabled = false;
-      $('btnGo').textContent = state.mode==='decide' ? '帮我决定' : '开始抽取';
+      $('btnGo').textContent = '开始抽取';
       setDisplay('准备开始');
       renderChips(); updateHint();
     }else if(a.kind==='coin'){
@@ -4820,10 +4818,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
 
   /* ---------- 历史（按随机类型分组） ---------- */
   const HIST_MAX = 120;
-  const HIST_TAG = { '抽取':'抽奖', '决定':'选择困难' };
+  const HIST_TAG = { '抽取':'抽奖', '决定':'抽奖', '选择困难':'抽奖' };
   const HIST_ICONS = {
     '抽奖':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.4 5.8.5-4.4 3.9 1.3 5.7L12 15.6 7.1 18.5l1.3-5.7L4 8.9l5.8-.5z"/></svg>',
-    '选择困难':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5l9 10H20M4 17h3.5l9-10H20"/><path d="M17.5 4l2.5 3-2.5 3M17.5 14l2.5 3-2.5 3"/></svg>',
     '抛硬币':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/></svg>',
     '摇骰子':'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg>',
     '随机列表':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
@@ -5493,7 +5490,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     if(t && (t.tagName==='INPUT' || t.tagName==='TEXTAREA' || t.tagName==='SELECT' || t.isContentEditable)) return;
     if(e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
     if(e.code==='Space' || e.key===' '){ e.preventDefault(); if(state.view==='draw') onMainAction(); return; }
-    const map = { '1':'lottery', '2':'decide', '3':'coin', '4':'dice', '5':'shuffle', '6':'group', '7':'card' };
+    const map = { '1':'lottery', '2':'coin', '3':'dice', '4':'shuffle', '5':'group', '6':'card' };
     if(map[e.key] && state.mode !== map[e.key]) setMode(map[e.key]);
   });
   $('tplList').innerHTML = Object.keys(TEMPLATES).map(k=>'<button class="sc-chip" type="button" data-tpl="'+esc(k)+'">'+esc(k)+'</button>').join('');
