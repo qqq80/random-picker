@@ -1101,16 +1101,34 @@ body { margin: 0; }
 .rp-dice-presets .sc-chip {
   padding-left: var(--ui-space-8); padding-right: var(--ui-space-8);
 }
+.rp-card-decks { gap: var(--ui-space-4); }
+.rp-card-decks .sc-chip {
+  padding-left: var(--ui-space-8); padding-right: var(--ui-space-8);
+}
+.rp-setting .rp-card-decknote {
+  font-size: var(--ui-fs-caption); font-weight: 400; color: var(--ui-ink-3);
+}
+.rp-card-deckdesc {
+  margin: 0 0 var(--ui-space-4);
+  text-align: center; font-size: var(--ui-fs-caption); color: var(--ui-ink-3); line-height: 1.4;
+}
 
 /* 抽纸牌舞台：牌面用 CardMeister 公有领域 SVG（<playing-card>），牌背与阴影走主题令牌 */
 .rp-card-scene {
-  --rp-card-w: 152px; --rp-card-h: 212px;
+  --rp-card-w: 152px; --rp-card-h: 212px; --rp-card-gap: 10px;
   position: relative;
   display: flex; align-items: center; justify-content: center;
-  height: calc(var(--rp-card-h) + 24px);
+  width: 100%;
+  min-height: calc(var(--rp-card-h) + 24px);
   margin-top: var(--ui-space-16);
   perspective: 1100px;
 }
+.rp-card-hand {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: var(--rp-card-gap);
+  width: 100%;
+}
+.rp-card-hand .rp-card { flex: 0 0 auto; }
 .rp-card-deck {
   position: absolute; left: 50%; top: 50%;
   width: var(--rp-card-w); height: var(--rp-card-h);
@@ -1129,6 +1147,7 @@ body { margin: 0; }
   transition: opacity var(--ui-dur-fast) var(--ui-ease-standard);
 }
 .rp-card-scene.is-empty .rp-card-deck { opacity: 0; }
+.rp-card-scene.is-multi .rp-card-deck { opacity: 0; }
 .rp-card {
   position: relative; z-index: 1;
   width: var(--rp-card-w); height: var(--rp-card-h);
@@ -1172,11 +1191,21 @@ body { margin: 0; }
 }
 .rp-card-front playing-card { display: block; width: 100%; height: 100%; }
 .rp-card-front playing-card img { display: block; width: 100%; height: 100%; border-radius: 14px; }
-@media (max-width: 360px) {
-  .rp-card-scene { --rp-card-w: 136px; --rp-card-h: 190px; }
+.rp-display.is-hand {
+  font-size: clamp(20px, 5.4vw, 32px);
+  line-height: 1.3; letter-spacing: -.01em;
+}
+@media (min-width: 900px) {
+  #view-draw .rp-display.is-hand { font-size: clamp(24px, 2.6vw, 36px); }
 }
 html[data-stage] .rp-card-scene {
+  /* 舞台层整体 scale(1.3)，这里先把宽度缩回 1/1.3，放大后正好铺满内容区不横向溢出 */
+  width: 76.923%;
   transform: scale(1.3); transform-origin: center top; margin-bottom: 56px;
+}
+html[data-stage] #view-draw .rp-display.is-hand {
+  font-size: clamp(30px, 4.2vw, 76px);
+  line-height: 1.12; letter-spacing: -.02em;
 }
 .rp-textarea { min-height: 152px; resize: vertical; margin-top: var(--ui-space-12); font-size: max(16px, var(--ui-fs-body)); }
 
@@ -1481,7 +1510,7 @@ html[data-stage] .rp-modeswipe, html[data-stage] .rp-modedots { display: none; }
 html[data-stage] .rp-modebtn { font-size: clamp(15px, 1.6vw, 22px); min-height: 48px; gap: 10px; padding: 0 var(--ui-space-12) 0 8px; }
 html[data-stage] .rp-modebtn-ico { width: 34px; height: 34px; }
 html[data-stage] .rp-modebtn-ico .rp-ico { width: 22px; height: 22px; }
-html[data-stage] #view-draw .rp-stage .rp-display-wrap { flex: 0 1 auto; padding: 4vh 0 3vh; }
+html[data-stage] #view-draw .rp-stage .rp-display-wrap { flex: 0 1 auto; width: 100%; padding: 4vh 0 3vh; }
 /* F-07 轻量基线：关键姓名 ≥ letterbox 后内容展示区高度 / 15（以 7.2vh 下限兜底） */
 html[data-stage] #view-draw .rp-display { font-size: max(clamp(52px, 10.5vw, 156px), 7.2vh); line-height: .96; letter-spacing: -.04em; }
 .rp-stage-ratio { font-size: var(--ui-fs-micro); color: var(--ui-ink-3); margin: var(--ui-space-4) 0 0; }
@@ -2235,12 +2264,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         </div>
         <div class="rp-card-scene hidden" id="cardScene" aria-hidden="true">
           <div class="rp-card-deck" id="cardDeck"></div>
-          <div class="rp-card" id="card">
-            <div class="rp-card-inner" id="cardInner">
-              <div class="rp-card-face rp-card-front" id="cardFront"></div>
-              <div class="rp-card-face rp-card-back"></div>
-            </div>
-          </div>
+          <div class="rp-card-hand" id="cardHand"></div>
         </div>
         <div class="rp-display" id="display" aria-live="polite">准备开始</div>
         <p class="rp-stage-tip" id="stageTip">点击下方按钮开始抽取</p>
@@ -2547,6 +2571,32 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
           <button class="sc-chip" type="button" data-qty="5" aria-label="5 颗骰子">5</button>
           <button class="sc-chip" type="button" data-qty="6" aria-label="6 颗骰子">6</button>
         </div>
+      </div>
+      <div id="cardOptsBlock" class="hidden">
+        <div class="rp-setting rp-setting-qty">
+          <label for="cardQty">每次抽牌</label>
+          <div class="rp-stepper" role="group" aria-label="每次抽牌张数">
+            <button class="rp-step-btn" id="cardQty-minus" type="button" aria-label="减少抽牌张数">−</button>
+            <input class="rp-step-input" id="cardQty" type="number" inputmode="numeric" min="1" max="5" value="1">
+            <button class="rp-step-btn plus" id="cardQty-plus" type="button" aria-label="增加抽牌张数">+</button>
+          </div>
+        </div>
+        <div class="sc-chips rp-qty-presets" id="cardQtyPresets" role="group" aria-label="快速选择抽牌张数">
+          <button class="sc-chip on" type="button" data-qty="1">1 张</button>
+          <button class="sc-chip" type="button" data-qty="2">2 张</button>
+          <button class="sc-chip" type="button" data-qty="3">3 张</button>
+          <button class="sc-chip" type="button" data-qty="5">5 张</button>
+        </div>
+        <div class="rp-setting">
+          <span>牌堆构成</span>
+          <span class="rp-card-decknote">均不含大小王</span>
+        </div>
+        <div class="sc-chips rp-qty-presets rp-card-decks" id="cardDeckPresets" role="group" aria-label="牌堆构成">
+          <button class="sc-chip" type="button" data-deck="full" title="A、2–10、J、Q、K 四个花色，共 52 张，不含大小王">标准 52 张</button>
+          <button class="sc-chip" type="button" data-deck="noface" title="A、2–10 四个花色，去掉 J / Q / K，共 40 张">无花牌 40 张</button>
+          <button class="sc-chip" type="button" data-deck="number" title="2–10 四个花色，去掉 A 与 J / Q / K，共 36 张">数字牌 36 张</button>
+        </div>
+        <p class="rp-card-deckdesc" id="cardDeckDesc"></p>
       </div>
       <div class="rp-setting" id="noRepeatRow">
         <span>抽过的不再抽</span>
@@ -3047,7 +3097,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   'use strict';
   const $ = id => document.getElementById(id);
   const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const STORAGE = { list:'rp_list_v2', hist:'rp_hist_v2', opts:'rp_opts_v2', ui:'rp_ui_v2', coin:'rp_coin_v2', dice:'rp_dice_v2', prize:'rp_prize_v2', lock:'rp_lock_v1' };
+  const STORAGE = { list:'rp_list_v2', hist:'rp_hist_v2', opts:'rp_opts_v2', ui:'rp_ui_v2', coin:'rp_coin_v2', dice:'rp_dice_v2', card:'rp_card_v2', prize:'rp_prize_v2', lock:'rp_lock_v1' };
   // v4.3 主题色预设（对齐 soft-card-design-system：7 套官方预设 + 默认雾靛蓝）；默认沿用翡翠绿
   const DEFAULT_ACCENT = 'emerald';
   const ACCENTS = [
@@ -3078,7 +3128,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     rolling:false, rollTween:null, coinX:0,
     coin:{ n:0, heads:0, tails:0 },
     dice:{ count:3, phase:'idle', values:[], sum:0 },
-    card:{ deck:[] },
+    card:{ deck:[], deckKey:'full', qty:1 },
     lastResult:null, lastText:'', history:[], histFilter:'all', histFold:{},
     prizes:[], prizeLeft:[], prizeIdx:0, prizeSel:'auto', filter:'',
     selKey:null, armKey:null, armTimer:null,
@@ -3498,7 +3548,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     });
   }
   sizeFx();
-  addEventListener('resize', ()=>{ sizeFx(); clearFx(); });
+  addEventListener('resize', ()=>{ sizeFx(); clearFx(); layoutCardHand(); });
   document.addEventListener('visibilitychange', ()=>{ if(document.hidden) clearFx(); });
   addEventListener('pagehide', clearFx);
 
@@ -3527,7 +3577,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     let txt;
     if(m==='coin') txt = '抛硬币 · 正反面累计';
     else if(m==='dice') txt = '骰子 ' + (parseInt($('diceCount').value,10)||3) + ' 颗 · 点数合计';
-    else if(m==='card') txt = '52 张牌堆 · 抽过不放回';
+    else if(m==='card') txt = '牌堆 ' + cardDeckDef().total + ' 张 · 每次 ' + cardQtyVal() + ' 张 · 抽过不放回';
     else if(m==='shuffle') txt = '打乱当前名单顺序';
     else if(m==='group') txt = '分成 ' + (parseInt($('groups').value,10)||3) + ' 组';
     else{
@@ -3645,7 +3695,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     ['dice','摇骰子','1–6 颗骰子开盖'],
     ['shuffle','随机排序','打乱名单顺序'],
     ['group','随机分组','均匀分成多组'],
-    ['card','抽纸牌','52 张牌堆抽一张']
+    ['card','抽纸牌','纸牌抽 1–5 张不放回']
   ];
   const modeInfo = m => MODES.find(x=>x[0]===m) || MODES[0];
   const modeIcoHtml = m => '<svg class="rp-ico" viewBox="0 0 24 24" aria-hidden="true">' + (MODE_ICONS[m] || MODE_ICONS.lottery) + '</svg>';
@@ -3737,6 +3787,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     $('cardScene').classList.toggle('hidden', !isCard);
     $('qtyBlock').classList.toggle('hidden', isCoin || isDice || isCard || isListOut);
     $('diceCountBlock').classList.toggle('hidden', !isDice);
+    $('cardOptsBlock').classList.toggle('hidden', !isCard);
     $('noRepeatRow').classList.toggle('hidden', isCoin || isDice || isCard || isListOut);
     $('groupsRow').classList.toggle('hidden', !isGroup);
     syncModeRows();
@@ -3779,6 +3830,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   const STEPPERS = {
     qty:    { min:1, max:99, presets:'qtyPresets' },
     diceCount: { min:1, max:6, presets:'dicePresets' },
+    cardQty: { min:1, max:5, presets:'cardQtyPresets' },
     groups: { min:2, max:50, presets:null },
     tagCap: { min:1, max:99, presets:null }
   };
@@ -3789,7 +3841,8 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   }
   function syncStepper(id){
     const cfg = STEPPERS[id];
-    const lock = id==='diceCount' && state.rolling && state.mode==='dice';
+    const lock = (id==='diceCount' && state.rolling && state.mode==='dice') ||
+      (id==='cardQty' && state.rolling && state.mode==='card');
     const v = Math.max(cfg.min, Math.min(cfg.max, stepVal(id)));
     $(id+'-minus').disabled = lock || v <= cfg.min;
     $(id+'-plus').disabled = lock || v >= cfg.max;
@@ -3802,12 +3855,13 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
         c.disabled = lock;
       });
     }
-    if(id === 'qty' || id === 'groups' || id === 'diceCount') syncSetSummary();
+    if(id === 'qty' || id === 'groups' || id === 'diceCount' || id === 'cardQty') syncSetSummary();
   }
   function setStepper(id, v, animate, quiet){
     const cfg = STEPPERS[id];
     const el = $(id);
     if(id==='diceCount' && state.rolling && state.mode==='dice') return stepVal(id);
+    if(id==='cardQty' && state.rolling && state.mode==='card') return stepVal(id);
     v = Math.max(cfg.min, Math.min(cfg.max, v || cfg.min));
     const changed = String(el.value) !== String(v);
     el.value = v;
@@ -3818,6 +3872,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       if(!quiet) playTick();
     }
     if(changed && id==='diceCount') onDiceCountChange();
+    if(changed && id==='cardQty') onCardQtyChange();
     return v;
   }
   function bindStepper(id){
@@ -4151,99 +4206,210 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   /* ---------- 抽纸牌（CardMeister 公有领域牌面 + CSS 3D 翻牌，random-js 洗牌） ---------- */
   const CARD_RANKS = ['a','2','3','4','5','6','7','8','9','10','j','q','k'];
   const CARD_SUITS = [['s','黑桃'],['h','红桃'],['d','方块'],['c','梅花']];
-  const CARD_DECK = [];
-  CARD_SUITS.forEach(([s])=>{ CARD_RANKS.forEach(r=>CARD_DECK.push(r+s)); });
+  const CARD_DECKS = {
+    full:   { label:'标准 52 张', note:'A–K', total:52, ranks:CARD_RANKS },
+    noface: { label:'无花牌 40 张', note:'A–10', total:40, ranks:CARD_RANKS.slice(0, 10) },
+    number: { label:'数字牌 36 张', note:'2–10', total:36, ranks:CARD_RANKS.slice(1, 10) }
+  };
   const CARD_LABEL = { a:'A', j:'J', q:'Q', k:'K' };
   const cardName = cid => {
     const s = CARD_SUITS.find(x=>cid.endsWith(x[0]));
     const r = cid.slice(0, -1);
     return (s ? s[1] : '') + ' ' + (CARD_LABEL[r] || r);
   };
+  const cardQtyVal = () => Math.max(1, Math.min(5, parseInt($('cardQty').value, 10) || 1));
+  const cardDeckDef = () => CARD_DECKS[state.card.deckKey] || CARD_DECKS.full;
+  function deckCids(key){
+    const def = CARD_DECKS[key] || CARD_DECKS.full;
+    const out = [];
+    CARD_SUITS.forEach(([s])=>{ def.ranks.forEach(r=>out.push(r+s)); });
+    return out;
+  }
+  function saveCardSettings(){
+    try{ RP.Store.set(STORAGE.card, JSON.stringify({ deck:state.card.deckKey, qty:cardQtyVal() })); }catch(e){}
+  }
+  function syncCardDeckChips(){
+    const lock = state.rolling && state.mode === 'card';
+    $('cardDeckPresets').querySelectorAll('[data-deck]').forEach(b=>{
+      const on = b.dataset.deck === state.card.deckKey;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.disabled = lock;
+    });
+    const def = cardDeckDef();
+    $('cardDeckDesc').textContent = def.total + ' 张 · ' + def.note + ' · 四花色 · 不含大小王';
+  }
   // 花牌描边色 #44f 已在内联时统一为中性色 #9aa39e；courtcolors 取与界面协调的金 / 绛红 / 墨绿
   const CARD_ATTRS = 'borderradius="14" bordercolor="#c9cdc8" cardcolor="#fffdf9" courtcolors="#b98a3d,#b3402f,#2f6f5e,#1c2420,#1c2420,4"';
   function cardTip(){
-    const n = state.card.deck.length;
-    if(!n) return '52 张已抽完，再抽会自动重洗';
-    return '从牌堆里抽一张，不放回 · 还剩 ' + n + ' 张';
+    const left = state.card.deck.length;
+    const q = cardQtyVal();
+    if(!left) return '牌堆已抽完，再抽会自动重洗';
+    if(left < q) return '牌堆还剩 ' + left + ' 张，不足 ' + q + ' 张，再抽会自动重洗';
+    return (q === 1 ? '从牌堆里抽一张，不放回' : '从牌堆里抽 ' + q + ' 张，不放回') + ' · 还剩 ' + left + ' 张';
   }
   function syncCardDeck(){
     $('cardScene').classList.toggle('is-empty', !state.card.deck.length);
   }
+  // 按张数、可用宽度计算牌面尺寸：单行放不下就 2×2 / 3+2 折行；大屏模式场景宽度已按 1.3 倍缩放折算
+  function layoutCardHand(){
+    const scene = $('cardScene'), hand = $('cardHand');
+    const n = hand.children.length;
+    if(!n) return;
+    const W = scene.clientWidth;
+    if(!W) return;
+    const gap = 10;
+    const stage = document.documentElement.hasAttribute('data-stage');
+    const usable = W;
+    const maxW = 152;
+    let cols = n;
+    let w = Math.min(maxW, Math.floor((usable - gap * (n - 1)) / n));
+    if(w < 90 && n > 1){
+      cols = n === 4 ? 2 : 3;
+      const rows = Math.ceil(n / cols);
+      w = Math.min(rows > 1 ? 124 : maxW, Math.floor((usable - gap * (cols - 1)) / cols));
+    }
+    w = Math.max(48, w);
+    const h = Math.round(w * 212 / 152);
+    scene.style.setProperty('--rp-card-w', w + 'px');
+    scene.style.setProperty('--rp-card-h', h + 'px');
+    scene.style.setProperty('--rp-card-gap', gap + 'px');
+    scene.classList.toggle('is-multi', n > 1);
+    syncCardDeck();
+    if(stage && n > 1) scene.style.marginBottom = Math.round(scene.offsetHeight * 0.3) + 'px';
+    else scene.style.marginBottom = '';
+  }
+  function renderCardHand(cids){
+    const hand = $('cardHand');
+    const list = cids && cids.length ? cids : new Array(cardQtyVal()).fill(null);
+    hand.innerHTML = list.map(cid =>
+      '<div class="rp-card"><div class="rp-card-inner">' +
+        '<div class="rp-card-face rp-card-front">' +
+          (cid ? '<playing-card cid="' + cid + '" ' + CARD_ATTRS + '></playing-card>' : '') +
+        '</div>' +
+        '<div class="rp-card-face rp-card-back"></div>' +
+      '</div></div>'
+    ).join('');
+    Array.from(hand.querySelectorAll('.rp-card-inner')).forEach(inner=>{
+      gsap.set(inner, { rotationY:180, rotationZ:0, y:0, scale:1 });
+    });
+    layoutCardHand();
+  }
   function resetCardIdle(){
     state.rolling = false;
-    if(!state.card.deck.length) state.card.deck = shuffle(CARD_DECK.slice());
-    const inner = $('cardInner');
-    gsap.killTweensOf(inner);
-    gsap.set(inner, { rotationY:180, rotationZ:0, y:0, scale:1 });
-    gsap.killTweensOf($('card'));
-    gsap.set($('card'), { y:0, scale:1, rotationZ:0 });
-    $('cardFront').innerHTML = '';
-    syncCardDeck();
+    if(!state.card.deck.length) state.card.deck = shuffle(deckCids(state.card.deckKey));
+    const q = cardQtyVal();
+    gsap.killTweensOf(Array.from($('cardHand').querySelectorAll('.rp-card, .rp-card-inner')));
+    renderCardHand(null);
+    syncStepper('cardQty');
     $('btnGo').disabled = false;
-    $('btnGo').textContent = '抽一张';
+    $('btnGo').textContent = q === 1 ? '抽一张' : '抽 ' + q + ' 张';
     $('btnCopy').classList.add('hidden');
     $('btnAgain').classList.add('hidden');
     $('stageBadge').className = 'sc-badge';
     $('stageTip').textContent = cardTip();
     setDisplay('');
+    syncCardDeckChips();
     updateHint();
   }
-  function finishCardDraw(cid){
+  function onCardQtyChange(){
+    if(state.mode !== 'card' || state.rolling) return;
+    state.card.qty = cardQtyVal();
+    saveCardSettings();
+    state.lastAction = null;
+    resetCardIdle();
+    syncUndo();
+  }
+  function onCardDeckChange(key){
+    if(!CARD_DECKS[key] || state.mode !== 'card' || state.rolling) return;
+    if(state.card.deckKey === key) return;
+    state.card.deckKey = key;
+    state.card.deck = shuffle(deckCids(key));
+    state.lastAction = null;
+    saveCardSettings();
+    resetCardIdle();
+    syncUndo();
+    toast('牌堆已换成' + CARD_DECKS[key].label);
+  }
+  function finishCardDraw(cids){
     state.rolling = false;
-    const name = cardName(cid);
+    const names = cids.map(cardName);
+    const multi = names.length > 1;
     const left = state.card.deck.length;
-    state.lastResult = [name];
-    state.lastText = name;
+    const q = cardQtyVal();
+    const total = cardDeckDef().total;
+    state.lastResult = names;
+    state.lastText = names.join('、');
     $('btnGo').disabled = false;
-    $('btnGo').textContent = '再抽一张';
+    $('btnGo').textContent = multi ? '再抽 ' + names.length + ' 张' : '再抽一张';
     $('btnCopy').classList.remove('hidden');
     $('stageBadge').className = 'sc-badge gold';
-    setDisplay(name, 'won');
+    setDisplay(names.join('、'), 'won' + (multi ? ' is-hand' : ''));
     popBadge($('stageBadge'));
     revealAnimate($('display'));
     burst($('cardScene'));
     playWin();
-    addHistory([name], '抽纸牌');
-    speak(name);
-    state.lastAction = { kind:'card', cid:cid };
+    addHistory(names, '抽纸牌');
+    speak(names.join('、'));
+    state.lastAction = { kind:'card', cids:cids.slice() };
     updateHint();
-    $('stageTip').textContent = left ? ('第 ' + (52 - left) + ' 张 · 牌堆还剩 ' + left + ' 张') : '52 张已抽完，再抽会自动重洗';
+    let tip;
+    if(left === 0) tip = '牌堆已抽完，再抽会自动重洗';
+    else if(left < q) tip = '抽了 ' + names.length + ' 张 · 牌堆还剩 ' + left + ' 张，再抽会自动重洗';
+    else if(multi) tip = '抽了 ' + names.length + ' 张 · 牌堆还剩 ' + left + ' 张';
+    else tip = '第 ' + (total - left) + ' 张 · 牌堆还剩 ' + left + ' 张';
+    $('stageTip').textContent = tip;
+    syncCardDeckChips();
     syncUndo();
   }
   async function startCardDraw(){
     if(state.rolling) return;
-    if(!state.card.deck.length){
-      state.card.deck = shuffle(CARD_DECK.slice());
-      toast('牌堆已重洗');
+    const q = cardQtyVal();
+    const had = state.card.deck.length;
+    if(had < q){
+      state.card.deck = shuffle(deckCids(state.card.deckKey));
+      toast(had ? '牌堆只剩 ' + had + ' 张，不够抽，已重洗' : '牌堆已重洗');
     }
-    const cid = state.card.deck.pop();
+    const cids = [];
+    for(let i=0;i<q;i++) cids.push(state.card.deck.pop());
     state.rolling = true;
     $('btnGo').disabled = true;
     $('btnGo').textContent = '抽牌中';
     $('btnCopy').classList.add('hidden');
     $('btnAgain').classList.add('hidden');
     $('stageBadge').className = 'sc-badge';
-    $('stageTip').textContent = '从牌堆里抽一张…';
+    $('stageTip').textContent = q === 1 ? '从牌堆里抽一张…' : '从牌堆里抽 ' + q + ' 张…';
     setDisplay('');
-    syncCardDeck();
+    syncCardDeckChips();
+    syncUndo();
     updateHint();
-    // 先把牌面渲染并解码好，再开始翻，避免翻到一半才出现牌面
-    $('cardFront').innerHTML = '<playing-card cid="' + cid + '" ' + CARD_ATTRS + '></playing-card>';
-    const img = $('cardFront').querySelector('img');
-    if(img && img.decode){ try{ await img.decode(); }catch(e){} }
+    // 先按新张数渲染牌背并解码好牌面，再开始翻，避免翻到一半才出现牌面
+    const hand = $('cardHand');
+    gsap.killTweensOf(Array.from(hand.querySelectorAll('.rp-card, .rp-card-inner')));
+    renderCardHand(cids);
+    const cards = Array.from(hand.querySelectorAll('.rp-card'));
+    const imgs = Array.from(hand.querySelectorAll('.rp-card-front img'));
+    if(imgs.length) await Promise.all(imgs.map(img => img.decode ? img.decode().catch(()=>{}) : Promise.resolve()));
     if(state.mode !== 'card' || !state.rolling) return;
-    const inner = $('cardInner'), card = $('card');
     if(reduceMotion()){
-      gsap.set(inner, { rotationY:0 });
-      finishCardDraw(cid);
+      cards.forEach(cardEl => gsap.set(cardEl.querySelector('.rp-card-inner'), { rotationY:0 }));
+      finishCardDraw(cids);
       return;
     }
     playTick();
-    const tl = gsap.timeline({ onComplete(){ finishCardDraw(cid); } });
-    tl.to(inner, { rotationY:0, rotationZ:0, duration:.78, ease:'power3.inOut' }, 0)
-      .fromTo(card, { y:0, scale:.94 }, { y:-12, scale:1, duration:.4, ease:'power2.out' }, 0)
-      .to(card, { y:0, duration:.34, ease:'power2.in' }, .42)
-      .call(()=>playTick(), null, .36);
+    const single = cards.length === 1;
+    const dur = single ? .78 : .62;
+    const step = single ? 0 : .16;
+    const tl = gsap.timeline({ onComplete(){ finishCardDraw(cids); } });
+    cards.forEach((cardEl, i)=>{
+      const inner = cardEl.querySelector('.rp-card-inner');
+      const at = i * step;
+      tl.to(inner, { rotationY:0, rotationZ:0, duration:dur, ease:'power3.inOut' }, at)
+        .fromTo(cardEl, { y:0, scale:.94 },
+          { y: single ? -12 : -7, scale:1, duration: single ? .4 : .28, ease:'power2.out' }, at)
+        .to(cardEl, { y:0, duration: single ? .34 : .24, ease:'power2.in' }, at + (single ? .42 : .3))
+        .call(()=>playTick(), null, at + (single ? .36 : .28));
+    });
   }
 
   /* ---------- 抽取核心（GSAP + random-js） ---------- */
@@ -4549,7 +4715,9 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
       updateHint();
     }else if(a.kind==='card'){
       const deck = state.card.deck;
-      deck.splice(rng.integer(0, deck.length), 0, a.cid);
+      (a.cids || (a.cid ? [a.cid] : [])).forEach(cid=>{
+        deck.splice(rng.integer(0, deck.length), 0, cid);
+      });
       state.lastResult = null;
       state.lastText = '';
       resetCardIdle();
@@ -5155,12 +5323,21 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
   };
   $('btnGo').addEventListener('click', onMainAction);
   $('btnAgain').addEventListener('click', onMainAction);
-  bindStepper('qty'); bindStepper('diceCount'); bindStepper('groups'); bindStepper('tagCap');
+  bindStepper('qty'); bindStepper('diceCount'); bindStepper('cardQty'); bindStepper('groups'); bindStepper('tagCap');
   $('diceCount').addEventListener('input', ()=>{
     if(state.mode!=='dice' || state.rolling) return;
     const count = diceCountVal();
     if(count === state.dice.count) return;
     onDiceCountChange();
+  });
+  $('cardQty').addEventListener('input', ()=>{
+    if(state.mode!=='card' || state.rolling) return;
+    if(cardQtyVal() === state.card.qty) return;
+    onCardQtyChange();
+  });
+  $('cardDeckPresets').addEventListener('click', e=>{
+    const b = e.target.closest('[data-deck]'); if(!b || b.disabled) return;
+    onCardDeckChange(b.dataset.deck);
   });
   $('btnReset').addEventListener('click',()=>{
     state.pool = state.items.filter((x,i)=>!state.absentKeys.has(state.keys[i]));
@@ -5382,6 +5559,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     const on = document.documentElement.hasAttribute('data-stage');
     $('btnStage').textContent = on ? '退出大屏' : '大屏';
     $('btnStage').classList.toggle('on', on);
+    if(state.mode === 'card') requestAnimationFrame(layoutCardHand);
     const ratio = $('stageRatio');
     if(on){
       requestAnimationFrame(()=>{
@@ -5549,6 +5727,11 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. */
     }
     const sd=JSON.parse(RP.Store.get(STORAGE.dice)||'null');
     if(sd && sd.count) setStepper('diceCount', Number(sd.count)||3, false, true);
+    const sc=JSON.parse(RP.Store.get(STORAGE.card)||'null');
+    if(sc && typeof sc==='object'){
+      if(CARD_DECKS[sc.deck]) state.card.deckKey = sc.deck;
+      if(sc.qty){ setStepper('cardQty', Number(sc.qty)||1, false, true); state.card.qty = cardQtyVal(); }
+    }
     const o=JSON.parse(RP.Store.get(STORAGE.opts)||'{}');
     ['noRepeat','sound','confetti','voice','save'].forEach((k,i)=>{
       const id=['swNoRepeat','swSound','swConfetti','swVoice','swSave'][i];
