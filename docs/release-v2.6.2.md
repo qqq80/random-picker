@@ -29,3 +29,13 @@
 - Playwright 自动化验证：8 主题点选与方向键切换、计算值匹配、刷新后持久化（含 violet + dark 组合）、旧数据无 `accent` 回退翡翠绿、非法 `accent` 兜底、大字 + 暗色 + 主题色组合、390 / 320 宽度无横向溢出、控制台无报错。
 - 截图目检：设置页主题卡片、抽取页主按钮 / 模式图标 / 结果落定聚光 / 彩带 / 长图导出随强调色变化，无残留默认绿色。
 - 未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
+
+## 发布后核验记录（2027-01-02）
+
+- tag `v2.6.2`（附注标签，对象 `6c00f676`）→ `8107832`；提交链 `349f10a`（设置页新增主题色预设）→ `8107832`（chore 升版 2.6.2 与发版说明）→ 本核验提交；Release APK CI run `53222806008` completed success；Pages 部署 run `53222803865` completed success（`8107832`）。
+- Release：[`v2.6.2`](https://github.com/qqq80/random-picker/releases/tag/v2.6.2)（Release ID `507066366`），资产 3 件：`random-picker-v2.6.2.apk`（268,219 B）、`random-picker-v2.6.2.apk.sha256`、`random-picker.html`（390,356 B）；资产 digest 与本地实算一致，Release 说明与 `docs/release-v2.6.2.md` 逐字节一致。
+- APK：SHA-256 `9747d71508434cc73adf948e9e211b79e8ac5dc0d3339e92d9cd6269ee382e92`（与 Release asset digest 及 `.sha256` 文件一致）。
+- 签名：APK Signing Block 含 v2 / v3 签名方案（证书 SHA-256 `3e1eb84d8eac27e9f37ad3ef23cba370432dbe842dcf14dec4ed022bf8650bf2`）；`jarsigner -verify` 输出 `jar verified.`；与 v2.6.1 同一密钥，可直接覆盖安装。
+- 包信息：包名 `io.github.qqq80.randompicker`，`versionCode=16` / `versionName=2.6.2`（与 `android/version.env` 一致）。
+- 页面一致性：tag `v2.6.2:random-picker.html`、Release `random-picker.html`、APK 内 `assets/random-picker.html` 与线上 Pages 页面四者 SHA-256 均为 `d28f7742fe2a089b1bf9c419de2c7634f08760c3b86fa596636e448d542a1a91`（390,356 B）；线上 `sw.js` 缓存版本为 `rp-v2.6.2`。
+- 未做真机安装与启动器实机观感确认（待装 APK 后在桌面复核）。
